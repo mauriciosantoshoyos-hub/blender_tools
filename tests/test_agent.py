@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import socket
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -283,6 +286,19 @@ def test_terminal(context: bpy.types.Context, tmp_path: Path, capsys: pytest.Cap
     assert command.main(["do", str(steps), "--open", str(scene)]) == 0
     assert command.main(["list", "shape"]) == 0
     assert command.main(["do", str(tmp_path / "missing.json")]) == 2
+
+
+def test_the_terminal_prints_nothing_but_answers(tmp_path: Path) -> None:
+    program = [bpy.app.binary_path, "--background", "--python-expr"] if bpy.app.binary_path else [sys.executable, "-c"]
+    code = (
+        f"import sys; sys.path.insert(0, {str(Path(command.__file__).parents[2])!r}); import blender_tools; blender_tools.register(); "
+        "from blender_tools.agent.command import main; main(['do', 'steps.json', '--save', 'out.blend'])"
+    )
+    (tmp_path / "steps.json").write_text('[{"do": "shape", "shape": "box"}, {"do": "picture", "size": 64}]')
+    done = subprocess.run([*program, code], cwd=tmp_path, capture_output=True, text=True, timeout=120, env={**os.environ, "XDG_DATA_HOME": str(tmp_path)})
+    # The Blender program greets and says goodbye by itself, outside of ours.
+    printed = done.stdout[done.stdout.index("[\n") : done.stdout.rindex("]") + 1]
+    assert [a["ok"] for a in json.loads(printed)] == [True, True, True]
 
 
 def test_the_window_only_answers_with_the_key(context: bpy.types.Context, tmp_path: Path) -> None:

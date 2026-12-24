@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from .run import describe, do
@@ -28,6 +31,20 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--keep-going", action="store_true", help="carry on after a step that couldn't be done")
     parts.add_parser("mcp", help="serve an AI assistant over MCP")
     return parser
+
+
+@contextmanager
+def _only_answers() -> Iterator[None]:
+    """Send Blender's own messages to the log, so what's printed can be read as JSON."""
+    sys.stdout.flush()
+    kept = os.dup(1)
+    os.dup2(2, 1)
+    try:
+        yield
+    finally:
+        sys.stdout.flush()
+        os.dup2(kept, 1)
+        os.close(kept)
 
 
 def main(words: list[str]) -> int:
@@ -54,9 +71,10 @@ def main(words: list[str]) -> int:
         return 2
     steps = steps if isinstance(steps, list) else [steps]
     first = [{"do": "open", "path": asked.open}] if asked.open else []
-    answers = do(*first, *steps, keep_going=asked.keep_going)
-    if asked.save:
-        # What did work is worth keeping even when a later step didn't.
-        answers += do({"do": "save_file", "path": asked.save})
+    with _only_answers():
+        answers = do(*first, *steps, keep_going=asked.keep_going)
+        if asked.save:
+            # What did work is worth keeping even when a later step didn't.
+            answers += do({"do": "save_file", "path": asked.save})
     print(json.dumps(answers, indent=1, ensure_ascii=False))
     return 0 if all(a["ok"] for a in answers) else 1
