@@ -21,6 +21,9 @@ class Session:
         self.fresh = False
         self.workers: dict[int, Worker] = {}
         self.points = -1
+        # Steps an assistant took with no window: True for a step, False for the state before one.
+        self.marks: list[bool] = []
+        self.undone: list[int] = []
 
     def entries(self, folder: Path, words: str = "", kind: Kind | None = None) -> tuple[Entry, ...]:
         """Return what's in the library. The folder is only read again after something changed."""

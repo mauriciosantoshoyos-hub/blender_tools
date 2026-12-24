@@ -232,6 +232,26 @@ def test_one_step_is_one_undo(context: bpy.types.Context) -> None:
     assert fingerprint() != before
 
 
+def test_looking_is_not_a_step_to_undo(context: bpy.types.Context) -> None:
+    good({"do": "shape", "shape": "box", "name": "One"}, {"do": "shape", "shape": "box", "name": "Two"}, {"do": "picture", "size": 64}, {"do": "report"})
+    good({"do": "undo"})
+    assert "Two" not in bpy.data.objects and "One" in bpy.data.objects
+    good({"do": "undo"})
+    assert "One" not in bpy.data.objects
+    assert not do({"do": "undo"})[0]["ok"]
+    good({"do": "redo", "steps": 2})
+    assert {"One", "Two"} <= set(bpy.data.objects.keys())
+    good({"do": "undo", "steps": 2}, {"do": "redo"})
+    assert "Two" not in bpy.data.objects and "One" in bpy.data.objects
+
+
+def test_going_back_keeps_what_a_script_did(context: bpy.types.Context) -> None:
+    good({"do": "shape", "shape": "box", "name": "One"})
+    bpy.data.objects["One"].location.x = 5.0
+    assert not do({"do": "link", "link": "attach", "things": ["One"], "to": "Nobody"})[0]["ok"]
+    assert bpy.data.objects["One"].location.x == 5.0
+
+
 def test_a_bug_is_told_and_undone(context: bpy.types.Context, monkeypatch: pytest.MonkeyPatch) -> None:
     def broken(context: bpy.types.Context, op: object) -> None:
         bpy.data.objects.new("Junk", None)

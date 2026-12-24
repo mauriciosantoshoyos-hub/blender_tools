@@ -39,6 +39,7 @@ from ..shell.common import Role, now
 from ..shell.subject import role_of
 from ..ui.base import library_folder, options, output_folder
 from ..ui.pictures import session
+from . import history
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,6 +102,7 @@ def _things(context: Context, names: Sequence[str]) -> Result[tuple[Object, ...]
 
 def _new(context: Context, op: Any) -> Result[Any]:
     bpy.ops.wm.read_homefile(app_template="", use_empty=True, load_ui=False)
+    history.forget()
     return Ok("A new, empty scene")
 
 
@@ -109,6 +111,7 @@ def _open(context: Context, op: Any) -> Result[Any]:
     if not path.is_file():
         return Err(Problem.NOT_FOUND, f"{path} isn't there")
     bpy.ops.wm.open_mainfile(filepath=str(path), load_ui=False)
+    history.forget()
     return Ok(f"{path.name} is open")
 
 
@@ -122,20 +125,13 @@ def _save_file(context: Context, op: Any) -> Result[Any]:
     return Ok(Reply(f"Saved {path.name}", {"path": str(path)}))
 
 
-def _undo(context: Context, op: Any) -> Result[Any]:
-    for _ in range(op.steps):
-        if not bpy.ops.ed.undo.poll():
-            return Err(Problem.UNAVAILABLE, "There's nothing to undo")
-        bpy.ops.ed.undo()
-    return Ok("Undone")
-
-
-def _redo(context: Context, op: Any) -> Result[Any]:
-    for _ in range(op.steps):
-        if not bpy.ops.ed.redo.poll():
-            return Err(Problem.UNAVAILABLE, "There's nothing to redo")
-        bpy.ops.ed.redo()
-    return Ok("Done again")
+def _repeat(times: int, once: Callable[[], Result[str]]) -> Result[Any]:
+    done: Result[str] = Ok("")
+    for _ in range(times):
+        done = once()
+        if isinstance(done, Err):
+            return done
+    return done
 
 
 def _frames(context: Context, op: Any) -> Result[Any]:
@@ -482,8 +478,8 @@ HANDS: Mapping[str, Hand] = dict((
     _hand("new", "file", "Start over with an empty scene. Anything not saved is lost", _new, changes=False),
     _hand("open", "file", "Open a .blend file. Anything not saved is lost", _open, Arg("path", Form.TEXT, "The file", needed=True), changes=False),
     _hand("save_file", "file", "Save the .blend file", _save_file, Arg("path", Form.TEXT, "Where; leave out to save it where it is", ""), changes=False),
-    _hand("undo", "file", "Take back the last steps", _undo, Arg("steps", Form.WHOLE, "How many", 1, low=1, high=50), changes=False),
-    _hand("redo", "file", "Do undone steps again", _redo, Arg("steps", Form.WHOLE, "How many", 1, low=1, high=50), changes=False),
+    _hand("undo", "file", "Take back the last steps", lambda c, o: _repeat(o.steps, history.undo), Arg("steps", Form.WHOLE, "How many", 1, low=1, high=50), changes=False),
+    _hand("redo", "file", "Do undone steps again", lambda c, o: _repeat(o.steps, history.redo), Arg("steps", Form.WHOLE, "How many", 1, low=1, high=50), changes=False),
     _hand("report", "scene", "Say what's in the scene: names, places, sizes, materials, rigs, cameras and what's selected", _report, changes=False),
     _hand("picture", "scene", "Take a quick picture to look at. Check your work with this", _picture,
           Arg("view", Form.TEXT, "From where; camera shows the real shot with its own lights", "angle", choices=(*VIEWS, "camera")),

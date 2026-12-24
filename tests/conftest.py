@@ -30,5 +30,7 @@ def context(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> bpy.types.Contex
     from blender_tools.ui.pictures import session
 
     session().fresh = False
+    session().marks.clear()
+    session().undone.clear()
     bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = 192, 108
     return bpy.context

@@ -15,7 +15,7 @@ from ..core.codec import Json
 from ..core.result import Err, Ok, Problem, Result
 from ..shell.arranging import select_ends
 from ..ui.base import Button, redraw
-from . import actions
+from . import actions, history
 from .hands import Reply
 
 # These replace the open file or walk through its history, so they don't add a step of their own.
@@ -97,9 +97,10 @@ def _check(action: Action, step: Step) -> Result[tuple[Mapping[str, Json], Mappi
 
 def _perform(context: Context, action: Action, step: Step, ready: tuple[Mapping[str, Json], Mapping[str, Json]]) -> dict[str, Json]:
     before = _tops()
-    # What was selected, set and done so far has to be in the history, or going back would lose it.
-    if action.name not in _OWN_HISTORY:
-        bpy.ops.ed.undo_push(message="Before")
+    # Selecting things or going to another frame is a change too, as it is for a person.
+    kept = action.name not in _OWN_HISTORY and (action.changes or step.select is not None or step.frame is not None or bool(ready[1]))
+    if kept:
+        history.before()
     try:
         done = _prepare(context, step, ready[1])
         if isinstance(done, Ok):
@@ -108,13 +109,15 @@ def _perform(context: Context, action: Action, step: Step, ready: tuple[Mapping[
                 _finish_queue()
     except Exception as error:
         traceback.print_exc()
-        _go_back(action)
+        if kept:
+            history.discard()
         return _failed(action.name, Err(Problem.UNAVAILABLE, f"Something went wrong inside {action.name}, and it was undone: {type(error).__name__}: {error}"))
     if isinstance(done, Err):
-        _go_back(action)
+        if kept:
+            history.discard()
         return _failed(action.name, done)
-    if action.changes and action.name not in _OWN_HISTORY:
-        bpy.ops.ed.undo_push(message=_label(action.name))
+    if kept:
+        history.after(_label(action.name))
     context = bpy.context
     redraw(context)
     return _answer(action, done.value, before, before if action.name in _OWN_HISTORY else _tops())
@@ -123,13 +126,6 @@ def _perform(context: Context, action: Action, step: Step, ready: tuple[Mapping[
 def _label(name: str) -> str:
     button: Button | None = actions.buttons().get(name)
     return button.label if button else name.replace("_", " ").capitalize()
-
-
-def _go_back(action: Action) -> None:
-    """Put the scene back the way it was before a step that didn't work."""
-    if action.name not in _OWN_HISTORY and action.changes:
-        bpy.ops.ed.undo_push(message="Didn't work")
-        bpy.ops.ed.undo()
 
 
 def _prepare(context: Context, step: Step, chosen: Mapping[str, Json]) -> Result[str]:

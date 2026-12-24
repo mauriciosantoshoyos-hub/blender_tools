@@ -323,7 +323,7 @@ def _frame_the_cut() -> None:
             if area.type != "SEQUENCE_EDITOR":
                 continue
             for region in area.regions:
-                if region.type == "UI" and region.width > 1:
+                if region.type == "UI" and not region.is_property_readonly("active_panel_category"):
                     region.active_panel_category = "Tools"
                 if region.type == "WINDOW" and editing.pictures(window.scene):
                     with bpy.context.temp_override(window=window, area=area, region=region):
