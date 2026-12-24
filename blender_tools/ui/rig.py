@@ -297,7 +297,7 @@ def _draw_poses(layout: UILayout, context: Context, rig: Object, role: Role) -> 
         for shown in layers:
             row.operator("bt.rig_layer", text=shown.name, depress=shown.is_visible).layer = shown.name
     body.prop(context.scene.bt, "pose_amount")
-    shelf_strip(body, context, Kind.POSE, "Poses you save show up here")
+    shelf_strip(body, context, Kind.POSE, "Poses you save show up here", role.value)
     save_row(body, Kind.POSE, "pose")
 
 

@@ -184,9 +184,9 @@ def save_row(layout: UILayout, kind: Kind, what: str) -> None:
     row.operator("bt.export_file", text="", icon="EXPORT").kind = kind.value
 
 
-def shelf_strip(layout: UILayout, context: Context, kind: Kind, empty: str) -> None:
-    """Draw the newest saved things of one kind, ready to use."""
-    entries = session().entries(library_folder(context), kind=kind)
+def shelf_strip(layout: UILayout, context: Context, kind: Kind, empty: str, rig: str = "") -> None:
+    """Draw the newest saved things of one kind, ready to use; for poses, only those for one kind of rig."""
+    entries = tuple(e for e in session().entries(library_folder(context), kind=kind) if not rig or e.rig in ("", rig))
     if not entries:
         note(layout, empty)
         return

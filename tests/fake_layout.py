@@ -53,6 +53,9 @@ class Layout:
     def column(self, align: bool = False, **more: Any) -> Layout:
         return self._child("column", align=align)
 
+    def split(self, factor: float = 0.5, align: bool = False) -> Layout:
+        return self._child("split", factor=factor, align=align)
+
     def box(self) -> Layout:
         return self._child("box", align=False)
 

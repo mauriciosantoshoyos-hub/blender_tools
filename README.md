@@ -10,6 +10,10 @@ Nineteen production tools for Blender 5.2 and newer, in one sidebar panel.
 | | | Constraints | Cameras | Editor |
 | | | | | Export |
 
+![Six of the panels](docs/panels.png)
+
+*Drawn from the panels' own code, so Blender's version may differ slightly.*
+
 ## Install
 
 1. Run `python scripts/build.py`. It writes `dist/blender_tools-1.0.0.zip`.

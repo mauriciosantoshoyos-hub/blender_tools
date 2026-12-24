@@ -40,7 +40,7 @@ def read_pose(rig: Object, name: str, keep: Callable[[PoseBone], bool] = is_cont
         keep: Says which bones to include.
     """
     bones = {b.name: _read_bone(b) for b in rig.pose.bones if keep(b)}
-    return Pose(name, bones, rig_size(rig))
+    return Pose(name, bones, rig_size(rig), str(rig.get("bt_role", "")))
 
 
 def _rotation(bone: PoseBone) -> Quaternion:

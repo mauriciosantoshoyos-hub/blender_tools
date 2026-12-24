@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
 
 from bpy.types import Context
@@ -85,7 +86,7 @@ def pack_poses(entries: tuple[Entry, ...], name: str, target: Path) -> Result[in
         document = read(Path(entry.path)) if entry.kind is Kind.POSE else None
         pose = open_as(document.value, Kind.POSE, Pose) if isinstance(document, Ok) else None
         if isinstance(pose, Ok):
-            poses.append(Pose(entry.name, pose.value.bones, pose.value.size))
+            poses.append(replace(pose.value, name=entry.name))
     if not poses:
         return Err(Problem.NOT_FOUND, "There are no poses in the library yet")
     done = write(Captured(name, PoseLibrary(name, tuple(poses)), lambda path: False), Kind.POSE_LIBRARY, name, target.parent, target)

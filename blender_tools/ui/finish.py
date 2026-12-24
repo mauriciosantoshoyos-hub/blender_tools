@@ -283,13 +283,14 @@ def draw_compositing(layout: UILayout, context: Context) -> None:
     if node is None:
         note(layout, "Pick a look, then fine-tune it")
     else:
-        column = layout.column(align=True)
-        for dial in LOOK_DIALS:
-            column.prop(node.inputs[dial.name], "default_value", text=dial.name, slider=True)
-        row = layout.row(align=True)
-        row.prop(node.inputs["Shadows"], "default_value", text="Shadows")
-        row.prop(node.inputs["Highlights"], "default_value", text="Lights")
         layout.prop(node, "mute", text="Show without the look", toggle=True)
+        if body := section(layout, "look_dials", "Fine-tune", True):
+            column = body.column(align=True)
+            for dial in LOOK_DIALS:
+                column.prop(node.inputs[dial.name], "default_value", text=dial.name, slider=True)
+            row = body.row(align=True)
+            row.prop(node.inputs["Shadows"], "default_value", text="Shadows")
+            row.prop(node.inputs["Highlights"], "default_value", text="Lights")
     save_row(layout, Kind.LOOK, "look")
 
 

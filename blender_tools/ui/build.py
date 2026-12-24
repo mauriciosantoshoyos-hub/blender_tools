@@ -169,8 +169,9 @@ def _findings(layout: UILayout, rows: list[dict[str, Any]]) -> None:
         head.progress(factor=mine[0]["score"] / 100.0, text=f"{mine[0]['score']}", type="BAR")
         for row in mine:
             about = ABOUT[Trouble(row["trouble"])]
-            line = box.row(align=True)
-            line.label(text=about.title + (f"  ({row['count']})" if row["count"] > 1 else ""), icon=icons[about.weight])
+            split = box.split(factor=0.76, align=True)
+            split.label(text=about.title + (f"  ({row['count']})" if row["count"] > 1 else ""), icon=icons[about.weight])
+            line = split.row(align=True)
             if row["count"] > 1 or row["trouble"] in ("doubles", "loose", "holes"):
                 look = line.operator("bt.show", text="", icon="RESTRICT_SELECT_OFF", emboss=False)
                 look.thing, look.trouble = name, row["trouble"]

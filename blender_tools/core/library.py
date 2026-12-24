@@ -10,18 +10,24 @@ from .document import KIND_LABELS, Document, Kind
 
 @dataclass(frozen=True, slots=True)
 class Entry:
-    """One saved thing. `picture` is empty when it has no thumbnail."""
+    """One saved thing. `picture` is empty when it has no thumbnail.
+
+    `rig` is the kind of rig a pose is for, and empty for everything else.
+    """
 
     path: str
     kind: Kind
     name: str
     created: str
     picture: str = ""
+    rig: str = ""
 
 
 def entry_for(path: str, document: Document, picture: str) -> Entry:
     """Return the library entry for a saved file."""
-    return Entry(path, document.kind, document.name, document.created, picture)
+    data = document.data
+    rig = data.get("rig", "") if document.kind is Kind.POSE and isinstance(data, Mapping) else ""
+    return Entry(path, document.kind, document.name, document.created, picture, str(rig))
 
 
 def search(entries: Iterable[Entry], words: str, kind: Kind | None = None) -> tuple[Entry, ...]:

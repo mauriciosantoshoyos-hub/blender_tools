@@ -25,11 +25,16 @@ class BonePose:
 
 @dataclass(frozen=True, slots=True)
 class Pose:
-    """A named pose. `size` is the rig's height, used to fit other characters."""
+    """A named pose.
+
+    `size` is the rig's height, used to fit other characters. `rig` says what
+    kind of rig it's for, so a car isn't offered a character's poses.
+    """
 
     name: str
     bones: Mapping[str, BonePose]
     size: float = 1.0
+    rig: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,7 +69,7 @@ def fit_pose(pose: Pose, size: float) -> Pose:
     """
     ratio = size / pose.size if pose.size > 0.0 else 1.0
     bones = {n: replace(b, location=scale(b.location, ratio)) for n, b in pose.bones.items()}
-    return Pose(pose.name, bones, size)
+    return Pose(pose.name, bones, size, pose.rig)
 
 
 def blend_poses(current: Pose, target: Pose, amount: float) -> Pose:
@@ -89,7 +94,7 @@ def blend_poses(current: Pose, target: Pose, amount: float) -> Pose:
             settings,
         )
 
-    return Pose(target.name, {n: mixed(n, b) for n, b in target.bones.items()}, target.size)
+    return Pose(target.name, {n: mixed(n, b) for n, b in target.bones.items()}, target.size, target.rig)
 
 
 def only_bones(pose: Pose, keep: Callable[[str], bool]) -> Pose:

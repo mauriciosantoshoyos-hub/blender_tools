@@ -213,19 +213,26 @@ def draw_lights(layout: UILayout, context: Context) -> None:
         column.prop(settings, "brightness", slider=True)
         column.prop(settings, "warmth", slider=True)
         column.prop(rig, "rotation_euler", index=2, text="Turn")
-        box = layout.column(align=True)
-        for light in lighting.rig_lights(rig):
-            row = box.row(align=True)
-            row.prop(light, "hide_render", text="", icon="LIGHT" if not light.hide_render else "OUTLINER_OB_LIGHT", emboss=False)
-            row.label(text=light.name)
-            row.prop(light.data, "color", text="")
-            row.prop(light.data, "energy", text="")
-        layout.operator("bt.drop_lights", text="Remove light rig", icon="TRASH")
+        if body := section(layout, "each_light", "Each light", True):
+            _draw_each_light(body, rig)
     if body := section(layout, "light_setups", "Setups", False):
         gallery(body, context, [(k, s.label) for k, s in SETUPS.items()], "lights", "lights", "setup")
     if body := section(layout, "light_saved", "Your setups", True):
         shelf_strip(body, context, Kind.LIGHT_RIG, "Setups you save show up here")
     save_row(layout, Kind.LIGHT_RIG, "lights")
+
+
+def _draw_each_light(layout: UILayout, rig: Any) -> None:
+    box = layout.column(align=True)
+    for light in lighting.rig_lights(rig):
+        row = box.row(align=True)
+        row.prop(light, "hide_render", text="", icon="HIDE_ON" if light.hide_render else "HIDE_OFF", emboss=False)
+        row.label(text=light.name)
+        # The color shown is what the light really gives off, warmth included.
+        row.prop(light.data, "temperature_color", text="")
+        row.prop(light.data, "temperature", text="")
+        row.prop(light.data, "energy", text="")
+    layout.operator("bt.drop_lights", text="Remove light rig", icon="TRASH")
 
 
 # Cameras

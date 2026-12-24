@@ -494,3 +494,13 @@ def test_pose_libraries_are_shared_as_one_file(context: bpy.types.Context, tmp_p
     assert shelf.pack_poses(entries, "Mine", tmp_path / "mine.json") == Ok(2)
     assert shelf.unpack_poses(tmp_path / "mine.json", tmp_path / "b") == Ok(2)
     assert {entry.name for _, entry in shelf.scan(tmp_path / "b", {}).values()} == {"Wave", "Sit"}
+
+
+def test_poses_are_only_offered_to_the_right_kind_of_rig(context: bpy.types.Context, tmp_path: Path) -> None:
+    rig, _ = hero(context)
+    activate(context, rig)
+    shelf.keep(context, Kind.POSE, "Wave", tmp_path)
+    car, _ = rigged(context, Role.VEHICLE, "car", "car")
+    activate(context, car)
+    shelf.keep(context, Kind.POSE, "Doors open", tmp_path)
+    assert {e.name: e.rig for _, e in shelf.scan(tmp_path, {}).values()} == {"Wave": "character", "Doors open": "vehicle"}
