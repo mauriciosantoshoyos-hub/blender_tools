@@ -167,13 +167,13 @@ def _queue_start(context: Context, op: Any) -> Result[str]:
     if next_waiting(queue) is None and not session().workers:
         return Err(Problem.INVALID_INPUT, "Everything in the queue is finished")
     name = context.scene.name
-    if not bpy.app.timers.is_registered(_watch):
+    if not bpy.app.timers.is_registered(watch_queue):
         bpy.app.driver_namespace["bt_queue_scene"] = name
-        bpy.app.timers.register(_watch, first_interval=0.1)
+        bpy.app.timers.register(watch_queue, first_interval=0.1)
     return Ok("Rendering in the background. Keep working")
 
 
-def _watch() -> float | None:
+def watch_queue() -> float | None:
     """Look after the queue twice a second: note progress, and start the next job."""
     scene = bpy.data.scenes.get(str(bpy.app.driver_namespace.get("bt_queue_scene", "")))
     if scene is None:

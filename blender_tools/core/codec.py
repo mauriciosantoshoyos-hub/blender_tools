@@ -114,7 +114,7 @@ def _read_dataclass(target: type, data: Json, path: str) -> object:
     for field in dataclasses.fields(target):
         if field.name in data:
             values[field.name] = _read(hints[field.name], data[field.name], f"{path}.{field.name}")
-        elif field.default is dataclasses.MISSING:
+        elif field.default is dataclasses.MISSING and field.default_factory is dataclasses.MISSING:
             raise _BadValue(f"{path}.{field.name} is missing")
     return target(**values)
 

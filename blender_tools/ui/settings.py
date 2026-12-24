@@ -72,6 +72,14 @@ _MATCHES = (
 )
 
 
+def _assistant(self: Any, context: Context) -> None:
+    # Loaded here because the assistant's actions are made from the panels, which are made from these settings.
+    from ..agent import live
+    from .base import home_folder
+
+    live.switch(self.assistant, home_folder())
+
+
 class BT_Settings(PropertyGroup):
     """The panels' settings, saved with the scene."""
 
@@ -132,6 +140,9 @@ class BT_Preferences(AddonPreferences):
     bl_idname = PACKAGE
     library: StringProperty(name="Library folder", description="Leave empty for the usual place", subtype="DIR_PATH")
     renders: StringProperty(name="Render folder", description="Leave empty to render next to the project", subtype="DIR_PATH")
+    assistant: BoolProperty(
+        name="Let an AI assistant use the tools", default=False, update=_assistant,
+        description="Programs on this computer can then use every tool in this window. They can't run code, and nothing is open to other computers")
 
     def draw(self, context: Context) -> None:
         """Draw the preferences."""
@@ -139,6 +150,7 @@ class BT_Preferences(AddonPreferences):
         layout.use_property_split = True
         layout.prop(self, "library")
         layout.prop(self, "renders")
+        layout.prop(self, "assistant")
 
 
 CLASSES = (BT_Settings, BT_Preferences)

@@ -58,20 +58,3 @@ def page_of(entries: tuple[Entry, ...], page: int, size: int) -> tuple[tuple[Ent
     pages = max(1, -(-len(entries) // size))
     at = min(max(page, 0), pages - 1)
     return entries[at * size : (at + 1) * size], pages
-
-
-def data_folder(platform: str, environment: Mapping[str, str], home: str) -> str:
-    """Return where this computer keeps an app's data, so every Blender version shares one library.
-
-    Args:
-        platform: `sys.platform`.
-        environment: The environment variables.
-        home: The user's home folder.
-    """
-    if platform == "win32":
-        base = environment.get("APPDATA") or f"{home}/AppData/Roaming"
-    elif platform == "darwin":
-        base = f"{home}/Library/Application Support"
-    else:
-        base = environment.get("XDG_DATA_HOME") or f"{home}/.local/share"
-    return f"{base}/blender_tools"

@@ -16,9 +16,24 @@ Nineteen production tools for Blender 5.2 and newer, in one sidebar panel.
 
 ## Install
 
-1. Run `python scripts/build.py`. It writes `dist/blender_tools-1.0.0.zip`.
+1. Run `python scripts/build.py`. It writes `dist/blender_tools-1.1.0.zip`.
 2. In Blender, open Edit > Preferences > Get Extensions, choose Install from Disk in the top right menu, and pick the zip.
 3. In the 3D view, press N and open the **Tools** tab.
+
+## Let an AI assistant drive
+
+Every tool can be used without the panels, so you can say "Using blender_tools, make a car drive past a crate at sunset" and it happens. Each request is a list of steps:
+
+```json
+[{"do": "starter", "starter": "crate"}, {"do": "shader", "shader": "oak"}, {"do": "picture"}]
+```
+
+Each step is one undo step. A step that can't be done says why and changes nothing.
+
+- **In your open Blender window:** in Preferences > Add-ons > Blender Tools, tick "Let an AI assistant use the tools". Only programs on this computer can connect, and they can't run code.
+- **From an assistant that speaks MCP:** have it run `python3 blender_tools/agent/mcp.py`. It uses the open window, or works without one if the `bpy` package is installed.
+- **From a terminal:** `blender --command blender_tools do steps.json --save scene.blend`, or the same with `python -m blender_tools`. Use `list` to see everything there is.
+- **From Python:** `from blender_tools.agent import do, describe`.
 
 ### On Guix
 
@@ -34,7 +49,7 @@ guix shell --container --emulate-fhs --network --manifest=manifest.scm \
 ## Test
 
 ```sh
-pip install bpy==5.2.6 pytest hypothesis mypy ruff
+pip install bpy==5.3.1 pytest hypothesis mypy ruff
 ruff check . && mypy && python -m pytest tests
 ```
 
@@ -45,5 +60,6 @@ The gallery pictures come from the presets themselves: `python scripts/make_thum
 - `blender_tools/core` is all the thinking: plain functions on plain data, with no Blender in it.
 - `blender_tools/shell` is the thin layer that reads from and writes to Blender.
 - `blender_tools/ui` is the panels and buttons.
+- `blender_tools/agent` lets an assistant press every button. It's made from the same list, so nothing is missing from it.
 
 Licensed under the GPL, version 3 or later.

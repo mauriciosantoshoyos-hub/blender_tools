@@ -19,7 +19,7 @@ from .common import box_points
 SIZE = 256
 
 
-def picture_of(objects: Sequence[Object], path: Path, turn: float = 32.0, rise: float = 12.0) -> bool:
+def picture_of(objects: Sequence[Object], path: Path, turn: float = 32.0, rise: float = 12.0, size: int = SIZE) -> bool:
     """Take a picture of some objects on their own, nicely lit.
 
     Args:
@@ -27,6 +27,7 @@ def picture_of(objects: Sequence[Object], path: Path, turn: float = 32.0, rise: 
         path: Where to save it, as a PNG.
         turn: Degrees around from the front.
         rise: Degrees up from level.
+        size: Its width and height in pixels.
 
     Returns:
         Whether a picture was made.
@@ -36,7 +37,7 @@ def picture_of(objects: Sequence[Object], path: Path, turn: float = 32.0, rise: 
         return False
     low, high = bounds(box_points(shown))
     center, reach = (Vector(low) + Vector(high)) / 2.0, max((Vector(high) - Vector(low)).length / 2.0, 1e-4)
-    scene = _studio(reach, center, turn, rise)
+    scene = _studio(reach, center, turn, rise, size)
     for obj in {o.name: o for o in objects}.values():
         scene.collection.objects.link(obj)
     try:
@@ -70,14 +71,20 @@ def picture_of_material(material: Material, path: Path) -> bool:
         bpy.data.meshes.remove(mesh)
 
 
-def picture_through(scene: Scene, path: Path) -> bool:
-    """Take a small picture of a scene through its own camera."""
+def picture_through(scene: Scene, path: Path, size: int = SIZE) -> bool:
+    """Take a small picture of a scene through its own camera.
+
+    Args:
+        scene: The scene.
+        path: Where to save it, as a PNG.
+        size: How long its longest side is, in pixels.
+    """
     if scene.camera is None:
         return False
     render = scene.render
     kept = (render.filepath, render.resolution_x, render.resolution_y, render.resolution_percentage, render.engine, scene.cycles.samples)
     form, media = render.image_settings.file_format, render.image_settings.media_type
-    scale = SIZE / max(render.resolution_x, render.resolution_y)
+    scale = size / max(render.resolution_x, render.resolution_y)
     try:
         render.resolution_x, render.resolution_y = max(4, round(kept[1] * scale)), max(4, round(kept[2] * scale))
         render.resolution_percentage = 100
@@ -89,8 +96,11 @@ def picture_through(scene: Scene, path: Path) -> bool:
     return path.exists()
 
 
-def _studio(reach: float, center: Vector, turn: float, rise: float) -> Scene:
+def _studio(reach: float, center: Vector, turn: float, rise: float, size: int) -> Scene:
     scene = bpy.data.scenes.new("bt_thumb")
+    # Rendering plays the scene's own frame, so this one has to be on the same frame.
+    scene.frame_start, scene.frame_end = bpy.context.scene.frame_start, bpy.context.scene.frame_end
+    scene.frame_set(bpy.context.scene.frame_current)
     view = Euler((math.radians(90.0 - rise), 0.0, math.radians(turn)), "XYZ")
     camera = bpy.data.objects.new("bt_thumb_camera", bpy.data.cameras.new("bt_thumb_camera"))
     camera.data.lens = 70.0
@@ -99,16 +109,16 @@ def _studio(reach: float, center: Vector, turn: float, rise: float) -> Scene:
     camera.data.clip_end, camera.data.clip_start = reach * 40.0, reach * 0.01
     scene.collection.objects.link(camera)
     scene.camera = camera
-    for angle, lift, size, power in ((-42.0, 40.0, 1.6, 95.0), (55.0, 10.0, 2.4, 30.0), (165.0, 45.0, 1.2, 110.0)):
+    for angle, lift, spread, power in ((-42.0, 40.0, 1.6, 95.0), (55.0, 10.0, 2.4, 30.0), (165.0, 45.0, 1.2, 110.0)):
         lamp = bpy.data.objects.new("bt_thumb_light", bpy.data.lights.new("bt_thumb_light", "AREA"))
         aim = Euler((math.radians(90.0 - lift), 0.0, math.radians(turn + angle)), "XYZ")
         lamp.rotation_euler, lamp.location = aim, center + aim.to_matrix() @ Vector((0.0, 0.0, reach * 3.0))
-        lamp.data.energy, lamp.data.size = power * reach * reach, reach * size
+        lamp.data.energy, lamp.data.size = power * reach * reach, reach * spread
         scene.collection.objects.link(lamp)
     scene.world = bpy.data.worlds.new("bt_thumb")
     background = next(n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND")
     background.inputs["Color"].default_value = (0.055, 0.06, 0.07, 1.0)
-    scene.render.resolution_x = scene.render.resolution_y = SIZE
+    scene.render.resolution_x = scene.render.resolution_y = size
     return scene
 
 
@@ -167,6 +177,30 @@ def save_picture(page: np.ndarray, path: Path) -> bool:
     image.save()
     bpy.data.images.remove(image)
     return path.exists()
+
+
+def sheet(sources: Sequence[Path], path: Path) -> bool:
+    """Put several pictures of the same size next to each other in one, in reading order."""
+    pages = [load_picture(source) for source in sources]
+    tall, wide, _ = pages[0].shape
+    across = math.ceil(math.sqrt(len(pages)))
+    down = math.ceil(len(pages) / across)
+    whole = np.zeros((tall * down, wide * across, 3), dtype=np.float32)
+    for index, page in enumerate(pages):
+        # Pictures start at the bottom, but reading starts at the top.
+        row, column = down - 1 - index // across, index % across
+        whole[row * tall : (row + 1) * tall, column * wide : (column + 1) * wide] = page
+    return save_picture(whole, path)
+
+
+def load_picture(path: Path) -> np.ndarray:
+    """Read a picture as an array of colors, bottom row first."""
+    image = bpy.data.images.load(str(path))
+    pixels = np.empty(image.size[0] * image.size[1] * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    page = pixels.reshape(image.size[1], image.size[0], 4)[..., :3].copy()
+    bpy.data.images.remove(image)
+    return page
 
 
 def _draw(page: np.ndarray, spots: Sequence[tuple[float, float]], widths: Sequence[float], color: np.ndarray) -> None:

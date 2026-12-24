@@ -125,8 +125,11 @@ def key_bone(bone: PoseBone, frame: float | None = None) -> None:
 
 
 def refresh(rig: Object) -> None:
-    """Recalculate a rig right away, so what's read next is up to date."""
-    rig.update_tag(refresh={"OBJECT", "DATA", "TIME"})
+    """Recalculate a rig right away, so what's read next is up to date.
+
+    Its animation isn't played again, because that would undo a pose that has no keys yet.
+    """
+    rig.update_tag(refresh={"OBJECT", "DATA"})
     bpy.context.view_layer.update()
 
 

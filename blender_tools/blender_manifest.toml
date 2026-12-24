@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "blender_tools"
-version = "1.0.0"
+version = "1.1.0"
 name = "Blender Tools"
 tagline = "Production tools from storyboard to final cut"
 maintainer = "mauriciosantoshoyos-hub"
@@ -12,6 +12,7 @@ license = ["SPDX:GPL-3.0-or-later"]
 
 [permissions]
 files = "Save, import and export rigs, poses, renders and other assets"
+network = "Let an AI assistant on this computer use the tools"
 
 [build]
 paths_exclude_pattern = ["__pycache__/", "*.pyc"]

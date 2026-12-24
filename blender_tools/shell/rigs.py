@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 
@@ -194,7 +195,8 @@ def build_from_markers(context: Context, options: Mapping[str, bool | int]) -> R
     meshes = [bpy.data.objects[n] for n in root[MESHES] if n in bpy.data.objects]
     existing = bpy.data.objects.get(str(root.get(REBUILD, "")))
     clear_markers(context)
-    name = existing.name if existing else f"{meshes[0].name if meshes else role.value.capitalize()} Rig"
+    biggest = max(meshes, key=lambda m: math.prod(m.dimensions)).name if meshes else role.value.capitalize()
+    name = existing.name if existing else f"{biggest} Rig"
     rig = build_rig(context, spec.value, name, existing)
     set_role(rig, role)
     remember(rig, KINDS[role], plan)

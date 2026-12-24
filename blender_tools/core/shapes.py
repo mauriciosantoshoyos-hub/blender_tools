@@ -199,6 +199,16 @@ def _car() -> Model:
     return Model(tuple(pieces))
 
 
+def _joined(name: str, pieces: Sequence[Piece]) -> Piece:
+    """Return pieces as one, for things that never come apart. The first one's finish is used for all."""
+    points: list[Vec3] = []
+    faces: list[Face] = []
+    for piece in pieces:
+        faces += [tuple(i + len(points) for i in face) for face in piece.faces]
+        points += piece.points
+    return Piece(name, tuple(points), tuple(faces), pieces[0].smooth, pieces[0].bevel)
+
+
 def _crate() -> Model:
     pieces = [box("Crate", (-0.46, -0.46, 0.04), (0.46, 0.46, 0.96), 0.01)]
     for axis in range(3):
@@ -212,7 +222,7 @@ def _crate() -> Model:
                     inside, outside = 0.38, 0.5 if axis == 0 else 0.494 - 0.004 * axis
                     low[other], high[other] = (inside, outside) if flag else (-outside, -inside)
                 pieces.append(box(f"Edge {len(pieces)}", (low[0], low[1], low[2] + 0.5), (high[0], high[1], high[2] + 0.5), 0.012))
-    return Model(tuple(pieces))
+    return Model((_joined("Crate", pieces),))
 
 
 def _barrel() -> Model:
@@ -222,7 +232,7 @@ def _barrel() -> Model:
     for i, h in enumerate((0.12, 0.34, 0.66, 0.88)):
         radius = 0.27 + 0.07 * math.sin(math.pi * h) + 0.008
         pieces.append(tube(f"Hoop {i + 1}", [(0, 0, h - 0.025), (0, 0, h + 0.025)], (radius, radius), 40))
-    return Model(tuple(pieces))
+    return Model((_joined("Barrel", pieces),))
 
 
 def _stairs() -> Model:

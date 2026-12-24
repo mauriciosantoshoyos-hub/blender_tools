@@ -29,6 +29,7 @@ from blender_tools.core import (
     looks,
     mesh_checks,
     model_recipes,
+    places,
     poses,
     prop,
     render,
@@ -457,7 +458,7 @@ def test_the_library_finds_things() -> None:
     assert [e.name for e in library.search(entries, "")] == ["Rust", "Wave"]
     assert [e.name for e in library.search(entries, "wave pose")] == ["Wave"]
     assert library.page_of(tuple(entries * 10), 99, 12)[1] == 2
-    assert library.data_folder("linux", {}, "/home/me") == "/home/me/.local/share/blender_tools"
+    assert places.data_folder("linux", {}, "/home/me") == "/home/me/.local/share/blender_tools"
 
 
 def test_sizes_read_well() -> None:

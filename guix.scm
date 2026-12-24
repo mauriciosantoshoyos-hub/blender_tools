@@ -10,7 +10,7 @@
 
 (package
   (name "blender-tools")
-  (version "1.0.0")
+  (version "1.1.0")
   (source (local-file "." "blender-tools-checkout"
                       #:recursive? #t
                       #:select? (git-predicate (current-source-directory))))

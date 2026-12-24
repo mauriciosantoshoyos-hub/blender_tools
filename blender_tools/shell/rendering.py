@@ -168,3 +168,55 @@ def clean_up(job: Job) -> None:
         copy.unlink()
 
 
+
+
+def can_draw() -> bool:
+    """Whether this Blender can use EEVEE. Without a window that depends on the computer."""
+    if not bpy.app.background:
+        return True
+    import gpu
+
+    try:
+        gpu.init()
+    except (RuntimeError, SystemError):
+        return False
+    return True
+
+
+def render_now(scene: Scene, target: Path, frames: tuple[int, int] | None) -> Result[tuple[Path, str]]:
+    """Render a picture or a movie, and wait for it.
+
+    Args:
+        scene: The scene, or the edit.
+        target: The file to write, without its ending.
+        frames: The first and last frame of a movie, or None for one picture of the current frame.
+
+    Returns:
+        The file, and a remark when something had to be done another way.
+    """
+    render, images = scene.render, scene.render.image_settings
+    kept = (render.engine, render.filepath, render.use_overwrite, scene.frame_start, scene.frame_end, images.media_type, images.file_format)
+    remark = ""
+    if render.engine != "CYCLES" and not can_draw():
+        render.engine, remark = "CYCLES", "There's no graphics card here, so Cycles rendered this instead of EEVEE"
+    ending = ".mp4" if frames else ".png"
+    file = target.with_name(target.name + ending)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    render.filepath, render.use_overwrite = str(file), True
+    try:
+        if frames:
+            scene.frame_start, scene.frame_end = frames
+            images.media_type = "VIDEO"
+            render.ffmpeg.format, render.ffmpeg.codec = "MPEG4", "H264"
+            render.ffmpeg.constant_rate_factor, render.ffmpeg.audio_codec = "HIGH", "AAC"
+            bpy.ops.render.render(animation=True, scene=scene.name)
+        else:
+            images.media_type, images.file_format = "IMAGE", "PNG"
+            bpy.ops.render.render(write_still=True, scene=scene.name)
+    except (RuntimeError, TypeError) as error:
+        return Err(Problem.UNAVAILABLE, f"Rendering didn't work: {error}")
+    finally:
+        render.engine, render.filepath, render.use_overwrite, scene.frame_start, scene.frame_end = kept[:5]
+        images.media_type = kept[5]
+        images.file_format = kept[6]
+    return Ok((file, remark)) if file.exists() else Err(Problem.UNAVAILABLE, "Blender finished without writing a file")

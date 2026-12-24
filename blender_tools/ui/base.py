@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 import traceback
 from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -13,12 +14,26 @@ from bpy.props import StringProperty
 from bpy.types import Context, Operator, UILayout
 
 from ..core.document import Kind
-from ..core.library import data_folder
+from ..core.places import data_folder
 from ..core.result import Err, Result
 from ..shell.documents import Options
 from .pictures import icon_for, session
 
 type Action = Callable[[Context, Any], Result[str]]
+
+
+@dataclass(frozen=True, slots=True)
+class Button:
+    """How a button was made, so an assistant can use it without a window."""
+
+    name: str
+    label: str
+    tip: str
+    run: Action
+    props: Mapping[str, Any]
+    undo: bool
+
+
 PRESETS = Path(__file__).resolve().parents[1] / "thumbnails"
 
 
@@ -87,6 +102,7 @@ def operator(
         "bl_idname": f"bt.{name}", "bl_label": label, "bl_description": tip,
         "bl_options": {"REGISTER", "UNDO"} if undo else {"INTERNAL"},
         "__annotations__": fields, "execute": execute, "invoke": invoke, "__module__": __name__,
+        "bt_button": Button(name, label, tip, run, fields, undo),
     }
     if ready:
         body["poll"] = classmethod(lambda cls, context: ready(context))
