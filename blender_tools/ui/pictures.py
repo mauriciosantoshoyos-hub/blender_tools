@@ -20,6 +20,7 @@ class Session:
         self.known: Known = {}
         self.fresh = False
         self.workers: dict[int, Worker] = {}
+        self.points = -1
 
     def entries(self, folder: Path, words: str = "", kind: Kind | None = None) -> tuple[Entry, ...]:
         """Return what's in the library. The folder is only read again after something changed."""

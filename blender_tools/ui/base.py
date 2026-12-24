@@ -7,6 +7,7 @@ import traceback
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from textwrap import wrap
 from typing import Any
 
 import bpy
@@ -93,20 +94,30 @@ def operator(
             return set(context.window_manager.invoke_confirm(self, event, title=label, message=confirm, confirm_text=label))
         return execute(self, context)
 
-    fields: dict[str, object] = dict(props or {})
+    fields: dict[str, object] = {name: _forgetful(prop) for name, prop in (props or {}).items()}
     if pick == "folder":
         fields |= {"directory": StringProperty(subtype="DIR_PATH"), "filter_folder": bpy.props.BoolProperty(default=True, options={"HIDDEN"})}
     elif pick:
         fields |= {"filepath": StringProperty(subtype="FILE_PATH"), "filter_glob": StringProperty(default=pick, options={"HIDDEN"})}
     body: dict[str, object] = {
         "bl_idname": f"bt.{name}", "bl_label": label, "bl_description": tip,
-        "bl_options": {"REGISTER", "UNDO"} if undo else {"INTERNAL"},
+        # The corner of the view only gets a box for settings when there are some to change.
+        "bl_options": {"UNDO", *(("REGISTER",) if _shown(fields) else ())} if undo else {"INTERNAL"},
         "__annotations__": fields, "execute": execute, "invoke": invoke, "__module__": __name__,
         "bt_button": Button(name, label, tip, run, fields, undo),
     }
     if ready:
         body["poll"] = classmethod(lambda cls, context: ready(context))
     return type(f"BT_OT_{name}", (Operator,), body)
+
+
+def _forgetful(prop: Any) -> object:
+    """Keep Blender from filling in a setting with its value from last time, which would carry one press over into the next."""
+    return prop.function(**{**prop.keywords, "options": {*prop.keywords.get("options", {"ANIMATABLE"}), "SKIP_SAVE"}})
+
+
+def _shown(fields: Mapping[str, Any]) -> bool:
+    return any("HIDDEN" not in prop.keywords.get("options", ()) for prop in fields.values())
 
 
 def redraw(context: Context) -> None:
@@ -218,7 +229,17 @@ def shelf_strip(layout: UILayout, context: Context, kind: Kind, empty: str, rig:
 
 
 def note(layout: UILayout, text: str, icon: str = "INFO") -> None:
-    """Draw a quiet hint."""
-    row = layout.row()
-    row.active = False
-    row.label(text=text, icon=icon)
+    """Draw a quiet hint, on more than one line when the sidebar is narrow."""
+    column = layout.column(align=True)
+    column.active = False
+    for index, line in enumerate(wrap(text, _letters())):
+        row = column.row()
+        row.scale_y = 1.0 if index == 0 else 0.75
+        row.label(text=line, icon=icon if index == 0 else "BLANK1")
+
+
+def _letters() -> int:
+    """Return about how many letters fit on a line, beside an icon."""
+    region, chosen = bpy.context.region, bpy.context.preferences
+    scale = (chosen.system.ui_scale if chosen else 0.0) or 1.0
+    return max(16, int((region.width - 100 * scale) / (6.1 * scale))) if region and region.width > 1 else 200

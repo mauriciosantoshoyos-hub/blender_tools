@@ -17,7 +17,7 @@ from ..core.result import Err, Ok, Problem, Result
 from ..core.scene import Item, Sort, arrange, count, headline
 from ..core.story import TONES, Panel, inserted, moved, next_name, total_seconds, without
 from ..shell import documents, overview, shelf, storyboard, thumbs
-from .base import big, library_folder, note, operator, options, save_row, section
+from .base import big, library_folder, note, operator, options, redraw, save_row, section
 from .pictures import icon_for, session
 
 # Storyboard
@@ -161,6 +161,28 @@ def _board_film(context: Context, op: Any) -> Result[str]:
     return storyboard.make_shots(context, board, context.scene)
 
 
+def _notice_drawing(scene: Any) -> None:
+    """Take the panels' pictures again soon after something new is drawn."""
+    page, live = storyboard.page_of(scene), session()
+    # Counting points is quick, and changes with every line, undo and erasure.
+    points = sum(len(f.drawing.attributes["position"].data) for layer in page.data.layers for f in layer.frames if "position" in f.drawing.attributes) if page else 0
+    if points == live.points or bpy.app.background:
+        return
+    live.points = points
+    if not bpy.app.timers.is_registered(_picture_soon):
+        bpy.app.timers.register(_picture_soon, first_interval=0.3)
+
+
+def _picture_soon() -> None:
+    scene = storyboard.board_scene()
+    if scene:
+        index = storyboard.current_panel(scene)
+        path, panels = _panel_picture(index), storyboard.read_board(scene).panels
+        thumbs.picture_of_panel(panels[index], path, scene.render.resolution_x / scene.render.resolution_y)
+        session().forget_picture(path)
+        redraw(bpy.context)
+
+
 def draw_storyboard(layout: UILayout, context: Context) -> None:
     """Draw the storyboard tool."""
     scene = storyboard.board_scene()
@@ -174,6 +196,7 @@ def draw_storyboard(layout: UILayout, context: Context) -> None:
         _board_actions(layout)
         return
     _pens(layout, context)
+    _notice_drawing(scene)
     current, infos = storyboard.current_panel(scene), scene["bt_panels"]
     settings = context.scene.bt
     box = layout.column()
@@ -195,7 +218,7 @@ def draw_storyboard(layout: UILayout, context: Context) -> None:
         if picture:
             cell.template_icon(icon_value=picture, scale=4.0)
         cell.operator("bt.board_go", text=f"{info['name']}  {float(info['seconds']):.1f}s", depress=index == current).index = index
-    note(layout, f"{len(infos)} panels, {total_seconds(storyboard.read_board(scene)):.1f} seconds", "TIME")
+    note(layout, f"{len(infos)} panel{'s' if len(infos) != 1 else ''}, {total_seconds(storyboard.read_board(scene)):.1f} seconds", "TIME")
     _board_actions(layout)
     layout.operator("bt.board_close", text="Back to the scene", icon="LOOP_BACK")
 
@@ -278,7 +301,7 @@ def draw_scene(layout: UILayout, context: Context) -> None:
         opened = settings.scene_group == group.role or bool(settings.scene_words)
         head = column.row(align=True)
         head.scale_y = 1.15
-        faces = f"   {count(group.faces)} faces" if group.faces else ""
+        faces = f"   {count(group.faces)}" if group.faces else ""
         head.operator("bt.scene_group", text=f"{group.label}  ({len(group.items)}){faces}", icon=group.icon, depress=opened).role = group.role
         _flags(head, group.role, "", all(i.hidden for i in group.items), any(i.renders for i in group.items), False)
         if opened:

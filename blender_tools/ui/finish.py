@@ -224,13 +224,13 @@ def _open_folder(context: Context, op: Any) -> Result[str]:
 def draw_render(layout: UILayout, context: Context) -> None:
     """Draw the render manager."""
     render, queue = context.scene.render, read_queue(context.scene)
-    grid = layout.grid_flow(row_major=True, columns=3, even_columns=True, align=True)
+    grid = layout.grid_flow(row_major=True, columns=2, even_columns=True, align=True)
     for key, preset in PRESETS.items():
         grid.operator("bt.render_preset", text=preset.label).preset = key
     size = f"{render.resolution_x * render.resolution_percentage // 100} x {render.resolution_y * render.resolution_percentage // 100}"
     note(layout, f"{size}, {rendering.read_preset(context.scene, '').samples} samples, frames {context.scene.frame_start} to {context.scene.frame_end}", "RENDER_STILL")
     row = layout.row(align=True)
-    for text, icon, still, every in (("This shot", "RENDER_ANIMATION", False, False), ("Still", "RENDER_STILL", True, False), ("Every camera", "CAMERA_DATA", False, True)):
+    for text, icon, still, every in (("This shot", "RENDER_ANIMATION", False, False), ("Still", "RENDER_STILL", True, False), ("Cameras", "CAMERA_DATA", False, True)):
         button = row.operator("bt.queue_add", text=text, icon=icon)
         button.still, button.every, button.edit = still, every, False
     if queue.entries:
@@ -303,13 +303,31 @@ def _edit_open(context: Context, op: Any) -> Result[str]:
         if context.scene != scene:
             scene["bt_from"] = context.scene.name
         context.window.scene = scene
+        # The video editor shows whichever scene its workspace names, not the one that's open.
+        context.window.workspace.sequencer_scene = scene
         scene.bt.tool = "editor"
         area = next((a for a in context.screen.areas if a.type == "SEQUENCE_EDITOR"), None) or context.area
         if area and area.type != "SEQUENCE_EDITOR":
             area.type = "SEQUENCE_EDITOR"
             area.spaces.active.view_type = "SEQUENCER_PREVIEW"
             area.spaces.active.show_region_ui = True
+            # Its regions only get their size once it has been drawn.
+            bpy.app.timers.register(_frame_the_cut, first_interval=0.2)
     return Ok("")
+
+
+def _frame_the_cut() -> None:
+    """Show our tools beside the edit, and fit every clip in view."""
+    for window in bpy.context.window_manager.windows:
+        for area in window.screen.areas:
+            if area.type != "SEQUENCE_EDITOR":
+                continue
+            for region in area.regions:
+                if region.type == "UI" and region.width > 1:
+                    region.active_panel_category = "Tools"
+                if region.type == "WINDOW" and editing.pictures(window.scene):
+                    with bpy.context.temp_override(window=window, area=area, region=region):
+                        bpy.ops.sequencer.view_all()
 
 
 def _edit_close(context: Context, op: Any) -> Result[str]:
@@ -326,6 +344,12 @@ def _edit(context: Context) -> Any:
     return editing.make_edit(context.scene)
 
 
+def _fit_soon() -> None:
+    """Fit new clips in view, once Blender has drawn them."""
+    if not bpy.app.background:
+        bpy.app.timers.register(_frame_the_cut, first_interval=0.1)
+
+
 def _edit_folder(context: Context, op: Any) -> Result[str]:
     folder = Path(op.directory)
     found = editing.look_in(folder)
@@ -333,6 +357,7 @@ def _edit_folder(context: Context, op: Any) -> Result[str]:
         return Err(Problem.NOT_FOUND, "There's no footage in that folder")
     for media in found:
         editing.add_media(_edit(context), folder, media)
+    _fit_soon()
     gaps = sum(len(m.missing) for m in found)
     return Ok(f"{len(found)} clips added" + (f"; {gaps} frames are missing" if gaps else ""))
 
@@ -340,6 +365,7 @@ def _edit_folder(context: Context, op: Any) -> Result[str]:
 def _edit_scene(context: Context, op: Any) -> Result[str]:
     source = bpy.data.scenes.get(op.scene)
     done = editing.add_scene(_edit(context), source) if source else Err(Problem.NOT_FOUND, "That scene is gone")
+    _fit_soon()
     return done if isinstance(done, Err) else Ok(f"{op.scene} is in the edit, live")
 
 
@@ -349,7 +375,10 @@ def _scene_items(self: Any, context: Context | None) -> list[tuple[str, str, str
 
 def _edit_storyboard(context: Context, op: Any) -> Result[str]:
     done = editing.add_storyboard(_edit(context))
-    return done if isinstance(done, Err) else Ok(f"{done.value} panels are in the edit, live")
+    if isinstance(done, Err):
+        return done
+    _fit_soon()
+    return Ok(f"{done.value} panels are in the edit, live")
 
 
 def _edit_line_up(context: Context, op: Any) -> Result[str]:

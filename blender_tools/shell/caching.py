@@ -10,7 +10,7 @@ from bpy.types import CacheFile, Context, Modifier, NodeTree, Object, PointCache
 
 from ..core.caches import Cache, CacheSetup, CacheState
 from ..core.result import Err, Ok, Problem, Result
-from .common import activate, object_mode, skinned_meshes
+from .common import activate, can, object_mode, skinned_meshes
 
 FILE_MODIFIER = "Cached motion"
 
@@ -139,6 +139,8 @@ def write_motion(context: Context, rig: Object, path: Path) -> Result[str]:
     meshes = skinned_meshes(context, rig)
     if not meshes:
         return Err(Problem.WRONG_SELECTION, f"{rig.name} doesn't move any meshes")
+    if not can("alembic"):
+        return Err(Problem.UNAVAILABLE, "This Blender was built without Alembic")
     drop_motion(context, rig)
     path.parent.mkdir(parents=True, exist_ok=True)
     activate(context, meshes[0], meshes[1:])

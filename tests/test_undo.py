@@ -110,3 +110,13 @@ def test_a_refusal_changes_nothing(context: bpy.types.Context) -> None:
     for button, settings in (("shader", {"shader": "gold"}), ("markers", {"role": "character", "style": "human"}), ("build_rig", {}), ("motion", {"motion": "walk"}), ("grab", {})):
         assert getattr(bpy.ops.bt, button)(**settings) == {"CANCELLED"}
     assert fingerprint() == before
+
+
+def test_a_press_forgets_its_settings() -> None:
+    from blender_tools import CLASSES
+
+    remembered = [
+        f"{cls.bl_idname}.{name}" for cls in CLASSES if hasattr(cls, "bt_button")
+        for name, prop in cls.bt_button.props.items() if name not in ("filepath", "directory", "filter_glob", "filter_folder") and "SKIP_SAVE" not in prop.keywords["options"]
+    ]
+    assert not remembered

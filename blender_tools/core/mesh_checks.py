@@ -62,7 +62,7 @@ ABOUT: Mapping[Trouble, About] = {
     Trouble.INNER_FACES: About("Edges with 3 or more faces", "Often a hidden inside wall", Weight.WARNS),
     Trouble.HOLES: About("Open holes", "Not watertight for printing or fluids", Weight.WARNS),
     Trouble.NORMALS: About("Faces pointing the wrong way", "Look black or see-through", Weight.BREAKS),
-    Trouble.NGONS: About("Faces with 5 or more sides", "Bend badly on characters", Weight.TIP),
+    Trouble.NGONS: About("Many-sided faces", "Bend badly on characters", Weight.TIP),
     Trouble.NO_UVS: About("No UV map", "Image textures won't work", Weight.WARNS),
     Trouble.NO_MATERIAL: About("No material", "Shows up plain gray", Weight.TIP),
     Trouble.ORIGIN: About("Origin far away", "Turns and scales around the wrong spot", Weight.WARNS),

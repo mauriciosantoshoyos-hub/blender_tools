@@ -235,10 +235,10 @@ def draw_rig(role: Role) -> Any:
             if shelf:
                 shelf_strip(shelf, context, KINDS[role], "Rigs you save show up here")
             return
+        layout.label(text=rig.name, icon="ARMATURE_DATA")
         row = layout.row(align=True)
-        row.label(text=rig.name, icon="ARMATURE_DATA")
-        row.operator("bt.edit_rig", text="Adjust", icon="EMPTY_AXIS").role = role.value
-        row.operator("bt.attach", text="Attach", icon="LINKED").role = role.value
+        row.operator("bt.edit_rig", text="Adjust joints", icon="EMPTY_AXIS").role = role.value
+        row.operator("bt.attach", text="Attach mesh", icon="LINKED").role = role.value
         if role is Role.VEHICLE:
             _draw_driving(layout, settings)
         _draw_poses(layout, context, rig, role)

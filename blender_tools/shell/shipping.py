@@ -11,7 +11,7 @@ from bpy.types import Context, Object
 from ..core.exporting import Concern, ExportPreset, Format, concerns
 from ..core.result import Err, Ok, Problem, Result
 from ..core.weights import inspect
-from .common import activate, object_mode, selected, skinned_meshes
+from .common import activate, can, object_mode, selected, skinned_meshes
 from .materials import layer_nodes
 from .modeling import check_object
 from .skin import read_weights
@@ -59,6 +59,8 @@ def export(context: Context, preset: ExportPreset, path: Path) -> Result[str]:
     objects = things_to_export(context)
     if not any(o.type == "MESH" for o in objects):
         return Err(Problem.WRONG_SELECTION, "There's nothing to export; select a mesh or a rig")
+    if preset.file_format is Format.USD and not can("usd"):
+        return Err(Problem.UNAVAILABLE, "This Blender was built without USD")
     object_mode(context)
     target = path.with_suffix(f".{preset.file_format.value}")
     target.parent.mkdir(parents=True, exist_ok=True)

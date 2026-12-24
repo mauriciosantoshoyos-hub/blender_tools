@@ -27,7 +27,10 @@ def _header(layout: UILayout, context: Context) -> str:
     row = layout.row(align=True)
     row.scale_y = 1.25
     for key, label in STAGES.items():
-        row.operator("bt.tool", text=label, depress=key == stage).tool = current if key == stage else tools_in(key)[0][0]
+        cell = row.row(align=True)
+        # Longer names get more room, so none is cut off in a narrow sidebar.
+        cell.ui_units_x = 1.0 + 0.42 * len(label)
+        cell.operator("bt.tool", text=label, depress=key == stage).tool = current if key == stage else tools_in(key)[0][0]
     row = layout.row(align=True)
     row.scale_y = 1.4
     for key, tool in tools_in(stage):

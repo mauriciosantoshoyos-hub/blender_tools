@@ -12,7 +12,7 @@ Nineteen production tools for Blender 5.2 and newer, in one sidebar panel.
 
 ![Six of the panels](docs/panels.png)
 
-*Drawn from the panels' own code, so Blender's version may differ slightly.*
+*Blender 5.3.1.*
 
 ## Install
 
@@ -37,13 +37,32 @@ Each step is one undo step. A step that can't be done says why and changes nothi
 
 ### On Guix
 
-Guix's own Blender package is too old, so use the official download from blender.org inside a container. Unpack it, then from this folder run:
+This repository is also a Guix channel, with Blender 5.3.1 and these tools. Add it to `~/.config/guix/channels.scm`:
+
+```scheme
+(cons (channel
+       (name 'blender-tools)
+       (url "https://github.com/mauriciosantoshoyos-hub/blender_tools")
+       (branch "main"))
+      %default-channels)
+```
+
+Then:
+
+```sh
+guix pull
+guix install blender@5.3.1 blender-tools
+```
+
+In Blender, open Edit > Preferences > Add-ons and tick Blender Tools once.
+
+Guix builds Blender from source, which takes a few hours the first time. This build has no Cycles on the graphics card, no USD, no motion tracking and no Wayland. If you need those, run the official download in a container instead. Unpack it, then from this folder run:
 
 ```sh
 guix shell --container --emulate-fhs --network --manifest=manifest.scm \
   --preserve='^DISPLAY$' --preserve='^XAUTHORITY$' --expose=$XAUTHORITY \
   --expose=/tmp/.X11-unix --expose=/sys --share=/dev/dri --share=/dev/shm \
-  --share=$HOME -- ./path/to/blender-5.2/blender
+  --share=$HOME -- ./path/to/blender-5.3.1/blender
 ```
 
 ## Test

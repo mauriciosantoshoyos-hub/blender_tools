@@ -84,7 +84,7 @@ def _source(obj: Object, kind: str, behavior: str) -> FluidFlowSettings:
 def _gas(context: Context, effect: Effect, objects: Sequence[Object]) -> list[Object]:
     low, high, size = _box(objects)
     reach = size * (2.4 if effect.burst else 1.1)
-    top = high[2] + size * (4.0 if effect.burst else 4.5)
+    top = high[2] + size * (6.0 if effect.burst else 4.5)
     floor = low[2] - size * (0.6 if effect.burst else 0.15)
     domain = _domain(context, effect.label, (low[0] - reach, low[1] - reach, floor), (high[0] + reach, high[1] + reach, top), "GAS")
     settings = domain.modifiers["Fluid"].domain_settings

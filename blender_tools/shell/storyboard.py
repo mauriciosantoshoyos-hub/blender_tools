@@ -44,6 +44,8 @@ def make_board(like: Scene) -> Scene:
     scene.world = bpy.data.worlds.new("Paper")
     background = next(n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND")
     background.inputs["Color"].default_value = (0.90, 0.89, 0.86, 1.0)
+    # The video editor previews scenes without rendering them, and takes its background from here.
+    scene.world.color, scene.display.shading.background_type = (0.90, 0.89, 0.86), "WORLD"
     camera = bpy.data.objects.new("Page Camera", bpy.data.cameras.new("Page Camera"))
     camera.data.type, camera.data.ortho_scale = "ORTHO", max(1.0, render.resolution_y / render.resolution_x)
     camera.location, camera.rotation_euler = (0.0, -2.0, 0.0), (1.5707963, 0.0, 0.0)

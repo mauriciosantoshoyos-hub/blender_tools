@@ -41,6 +41,11 @@ def now() -> str:
     return datetime.now().strftime("%Y-%m-%dT%H%M%S")
 
 
+def can(feature: str) -> bool:
+    """Whether this Blender was built with an optional part, such as `usd` or `alembic`."""
+    return bool(getattr(bpy.app.build_options, feature, True))
+
+
 def set_role(obj: Object, role: Role) -> None:
     """Mark what an object is, for the scene manager and the other tools."""
     obj[ROLE_KEY] = role.value

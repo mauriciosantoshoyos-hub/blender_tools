@@ -369,6 +369,8 @@ def test_the_edit_takes_sequences_with_any_name(context: bpy.types.Context, tmp_
 
 def fake_blender(folder: Path) -> str:
     """A stand-in for the Blender program, made from the Blender module."""
+    if bpy.app.binary_path:
+        return bpy.app.binary_path
     script = folder / "blender"
     script.write_text(
         f"#!{sys.executable}\nimport sys, bpy, runpy\na = sys.argv\nbpy.ops.wm.open_mainfile(filepath=a[2])\n"
@@ -414,6 +416,8 @@ def test_a_cached_character_moves_exactly_like_the_live_one(context: bpy.types.C
 
 @pytest.mark.parametrize("target", exporting.EXPORTS)
 def test_every_export_writes_a_file(context: bpy.types.Context, tmp_path: Path, target: str) -> None:
+    if target == "usd" and not bpy.app.build_options.usd:
+        pytest.skip("this Blender was built without USD")
     rig, body = hero(context)
     motion.add_motion(context, rig, "walk", False, 1.0)
     context.scene.frame_end = 5

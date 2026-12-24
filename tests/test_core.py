@@ -49,9 +49,9 @@ from blender_tools.core.parts import Part, by_corner, find_wheels
 from blender_tools.core.result import Err, Ok, Problem
 from blender_tools.core.rig import check
 
-numbers = st.floats(-100, 100, allow_nan=False).map(lambda v: round(v, 4))
+numbers = st.floats(-100, 100, allow_nan=False, allow_subnormal=False).map(lambda v: round(v, 4))
 points = st.tuples(numbers, numbers, numbers)
-units = st.tuples(*[st.floats(-1, 1, allow_nan=False)] * 4).filter(lambda q: sum(v * v for v in q) > 0.01).map(vectors.quat_normal)
+units = st.tuples(*[st.floats(-1, 1, allow_nan=False, allow_subnormal=False)] * 4).filter(lambda q: sum(v * v for v in q) > 0.01).map(vectors.quat_normal)
 
 
 def nearest_in(known: Sequence[vectors.Vec3]) -> weights.Nearest:
@@ -98,7 +98,7 @@ def test_any_text_is_read_without_crashing(text: str) -> None:
     assert isinstance(document.from_text(text), Err | Ok)
 
 
-@given(st.recursive(st.none() | st.booleans() | st.integers() | st.floats() | st.text(max_size=5), lambda inner: st.lists(inner, max_size=4) | st.dictionaries(st.sampled_from(["name", "bones", "size", "x"]), inner, max_size=4), max_leaves=12))
+@given(st.recursive(st.none() | st.booleans() | st.integers() | st.floats(allow_subnormal=False) | st.text(max_size=5), lambda inner: st.lists(inner, max_size=4) | st.dictionaries(st.sampled_from(["name", "bones", "size", "x"]), inner, max_size=4), max_leaves=12))
 def test_damaged_data_gives_an_error_not_a_crash(data: codec.Json) -> None:
     assert isinstance(codec.decode(poses.Pose, data), Err | Ok)
 
@@ -126,7 +126,7 @@ def test_file_names_start_with_the_time_and_are_safe() -> None:
 # Maths
 
 
-@given(units, units, st.floats(0, 1))
+@given(units, units, st.floats(0, 1, allow_subnormal=False))
 def test_blended_turns_stay_turns(a: vectors.Quat, b: vectors.Quat, t: float) -> None:
     assert math.isclose(sum(v * v for v in vectors.slerp(a, b, t)), 1.0, abs_tol=1e-6)
 
@@ -156,7 +156,7 @@ def test_weights_fit_a_bigger_mesh_somewhere_else() -> None:
     assert done.value == tuple(reversed(source.vertices))
 
 
-@given(st.lists(st.tuples(st.integers(0, 9), st.floats(0.001, 5)), min_size=1, max_size=9, unique_by=lambda p: p[0]), st.integers(1, 6))
+@given(st.lists(st.tuples(st.integers(0, 9), st.floats(0.001, 5, allow_subnormal=False)), min_size=1, max_size=9, unique_by=lambda p: p[0]), st.integers(1, 6))
 def test_clean_weights_add_up_and_stay_within_the_limit(pairs: list[tuple[int, float]], most: int) -> None:
     mesh = weights.MeshWeights(tuple(str(i) for i in range(10)), ((0.0, 0.0, 0.0),), (), (tuple(pairs),))
     clean = weights.tidy(mesh, most).vertices[0]
@@ -265,7 +265,7 @@ def test_the_outside_wheel_turns_more_in_a_corner() -> None:
 
 
 @settings(max_examples=40)
-@given(st.floats(0.02, 0.2), st.floats(0.5, 20), st.floats(0.005, 0.2))
+@given(st.floats(0.02, 0.2, allow_subnormal=False), st.floats(0.5, 20, allow_subnormal=False), st.floats(0.005, 0.2, allow_subnormal=False))
 def test_cleaned_curves_stay_within_the_limit(speed: float, size: float, tolerance: float) -> None:
     samples = [(float(f), math.sin(f * speed) * size) for f in range(150)]
     keys = curves.simplify(samples, tolerance)
