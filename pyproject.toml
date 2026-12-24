@@ -1,0 +1,40 @@
+[project]
+name = "blender-tools"
+version = "1.0.0"
+description = "Production tools for Blender, from storyboard to final cut"
+requires-python = ">=3.13"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unused_ignores = false
+packages = ["blender_tools"]
+
+[tool.ruff]
+line-length = 150
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501", "RUF012"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+# Blender publishes no type information, so what comes from it counts as untyped.
+# Everything these tools define themselves is still checked strictly.
+[[tool.mypy.overrides]]
+module = ["bpy.*", "bmesh.*", "mathutils.*"]
+follow_imports = "skip"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["blender_tools.shell.*", "blender_tools.ui.*", "blender_tools"]
+disallow_subclassing_any = false
+warn_return_any = false
+
+# Blender's way of declaring settings is a call where a type would go.
+[[tool.mypy.overrides]]
+module = "blender_tools.ui.settings"
+disable_error_code = ["valid-type"]

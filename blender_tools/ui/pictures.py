@@ -1,0 +1,69 @@
+"""Pictures for the galleries, and what the window remembers while Blender runs."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import bpy.utils.previews
+
+from ..core.document import Kind
+from ..core.library import Entry, search
+from ..shell.rendering import Worker
+from ..shell.shelf import Known, scan
+
+
+class Session:
+    """What lasts while Blender is open: loaded pictures, the library's contents, running renders."""
+
+    def __init__(self) -> None:
+        self.pictures = bpy.utils.previews.new()
+        self.known: Known = {}
+        self.fresh = False
+        self.workers: dict[int, Worker] = {}
+
+    def entries(self, folder: Path, words: str = "", kind: Kind | None = None) -> tuple[Entry, ...]:
+        """Return what's in the library. The folder is only read again after something changed."""
+        if not self.fresh:
+            self.known, self.fresh = scan(folder, self.known), True
+        return search((entry for _, entry in self.known.values()), words, kind)
+
+    def picture(self, path: Path) -> int:
+        """Return the number Blender shows a picture by, or 0 when there's no such file."""
+        key = str(path)
+        if key not in self.pictures:
+            if not path.exists():
+                return 0
+            self.pictures.load(key, key, "IMAGE")
+        return int(self.pictures[key].icon_id)
+
+    def forget_picture(self, path: Path) -> None:
+        """Load a picture again next time, because it changed."""
+        if str(path) in self.pictures:
+            del self.pictures[str(path)]
+
+    def close(self) -> None:
+        """Let go of the pictures."""
+        bpy.utils.previews.remove(self.pictures)
+
+
+# Blender calls panels without a way to hand them anything, so the one live
+# session has to be reachable from here. It's made and closed by `register`.
+_OPEN: list[Session] = []
+
+
+def session() -> Session:
+    """Return the live session, opening one if needed."""
+    if not _OPEN:
+        _OPEN.append(Session())
+    return _OPEN[0]
+
+
+def close_session() -> None:
+    """Close the live session."""
+    while _OPEN:
+        _OPEN.pop().close()
+
+
+def icon_for(path: Path) -> int:
+    """Return the number Blender shows a picture by, or 0."""
+    return session().picture(path)
