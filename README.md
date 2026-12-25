@@ -36,6 +36,21 @@ It also works on any mesh with shape keys for talking, such as game avatars and 
 2. In Blender, open Edit > Preferences > Get Extensions, choose Install from Disk in the top right menu, and pick the zip.
 3. In the 3D view, press N and open the **Tools** tab.
 
+## Install on Guix
+
+This installs Blender 5.3 and these tools:
+
+```sh
+git clone https://github.com/mauriciosantoshoyos-hub/blender_tools
+guix install -L blender_tools/guix blender5.3 blender-tools
+```
+
+Or run `blender_tools/start.scm`, which does the same, ticks the add-on for you and opens Blender. Run it again any time to update.
+
+It's the official build from blender.org, so nothing has to be compiled. Cycles can use an NVIDIA or AMD graphics card only when the maker's own software (CUDA, or ROCm 7) is on the system. Everything else on the graphics card works with the normal drivers.
+
+To compile Blender yourself instead, which takes hours and leaves some parts out: `guix install -L blender_tools/guix-from-source blender5.3-from-source`.
+
 ## Let an AI assistant drive
 
 Every tool can be used without the panels, so you can say "Using blender_tools, make a car drive past a crate at sunset" and it happens. Each request is a list of steps:
@@ -50,36 +65,6 @@ Each step is one undo step. A step that can't be done says why and changes nothi
 - **From an assistant that speaks MCP:** have it run `python3 blender_tools/agent/mcp.py`. It uses the open window, or works without one if the `bpy` package is installed.
 - **From a terminal:** `blender --command blender_tools do steps.json --save scene.blend`, or the same with `python -m blender_tools`. Use `list` to see everything there is.
 - **From Python:** `from blender_tools.agent import do, describe`.
-
-### On Guix
-
-This repository is also a Guix channel, with Blender 5.3.1 and these tools. Add it to `~/.config/guix/channels.scm`:
-
-```scheme
-(cons (channel
-       (name 'blender-tools)
-       (url "https://github.com/mauriciosantoshoyos-hub/blender_tools")
-       (branch "main"))
-      %default-channels)
-```
-
-Then:
-
-```sh
-guix pull
-guix install blender@5.3.1 blender-tools
-```
-
-In Blender, open Edit > Preferences > Add-ons and tick Blender Tools once.
-
-Guix builds Blender from source, which takes a few hours the first time. This build has no Cycles on the graphics card, no USD, no motion tracking and no Wayland. If you need those, run the official download in a container instead. Unpack it, then from this folder run:
-
-```sh
-guix shell --container --emulate-fhs --network --manifest=manifest.scm \
-  --preserve='^DISPLAY$' --preserve='^XAUTHORITY$' --expose=$XAUTHORITY \
-  --expose=/tmp/.X11-unix --expose=/sys --share=/dev/dri --share=/dev/shm \
-  --share=$HOME -- ./path/to/blender-5.3.1/blender
-```
 
 ## Test
 
