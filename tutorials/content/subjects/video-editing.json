@@ -1,0 +1,504 @@
+{
+	"id": "video-editing",
+	"title": "Video editing",
+	"icon": "✂️",
+	"hue": 100,
+	"position": 15,
+	"summary": "Cutting shots, sound, titles and effects in the Video Sequencer, and writing the finished movie.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "cutting",
+			"title": "Cutting",
+			"track": "main",
+			"stage": "Editing",
+			"summary": "Strips, channels, and the art of the cut.",
+			"lessons": [
+				{
+					"id": "strips",
+					"title": "Strips on a timeline",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "The **Video Sequencer** holds **strips**: movies, pictures, sounds, titles, even whole 3D scenes. Time runs to the right. **Channels** are stacked, and the higher one covers the lower."
+						},
+						{
+							"t": "visual",
+							"v": "StripLab",
+							"caption": "Drag the playhead. Move the cut. Slip shot B: same length and place, different moment."
+						},
+						{
+							"t": "p",
+							"text": "Start with **File → New → Video Editing**. Then `Shift A` to add, or drag files in."
+						},
+						{
+							"t": "list",
+							"items": [
+								"A strip only **points** to its file. Cutting never changes your footage.",
+								"Sound comes in as a strip of its own.",
+								"Set the **frame rate** to that of your footage first. Otherwise sound and picture drift apart.",
+								"In Blender 5, the sequencer edits its **own scene**, chosen in its header. So your edit can sit next to the 3D scenes it shows."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"K",
+										"Cut at the playhead"
+									],
+									[
+										"G",
+										"Move"
+									],
+									[
+										"Shift D",
+										"Duplicate"
+									],
+									[
+										"X",
+										"Delete"
+									],
+									[
+										"Shift X",
+										"Delete and close the gap"
+									],
+									[
+										"H",
+										"Mute"
+									],
+									[
+										"Ctrl G",
+										"Pack into a meta strip"
+									],
+									[
+										"Page Up / Page Down",
+										"Jump to the next cut"
+									]
+								]
+							}
+						}
+					],
+					"quiz": [
+						{
+							"q": "Two strips are on the same frame. Which one do you see?",
+							"choices": [
+								"The one on the higher channel",
+								"The one added first",
+								"The longer one"
+							],
+							"answer": 0,
+							"why": "Unless it's see-through, has blending, or is muted."
+						},
+						{
+							"q": "You cut away half of a strip. What happens to your movie file?",
+							"choices": [
+								"Nothing",
+								"It gets shorter"
+							],
+							"answer": 0,
+							"why": "The strip only says which part to show. Pull its handle, and the rest is back."
+						}
+					]
+				},
+				{
+					"id": "all-strips",
+					"title": "Every kind of strip",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "There are only three families of strips: things **from a file**, things **made on the spot**, and **effects** that need other strips to work on."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Movie, Image, Image Sequence, Sound",
+									"Files from your disk."
+								],
+								[
+									"Scene",
+									"Another scene, live or rendered. Change the 3D, and the edit updates."
+								],
+								[
+									"Clip, Mask",
+									"From the tracking and mask editors."
+								],
+								[
+									"Color, Text",
+									"Made on the spot. Text has fonts, outlines, shadows and boxes."
+								],
+								[
+									"Adjustment Layer",
+									"No picture of its own. Its modifiers change everything below."
+								],
+								[
+									"Meta",
+									"A bag of strips that acts as one. Tab to look inside."
+								],
+								[
+									"Multicam Selector",
+									"Switches between channels. For things filmed with several cameras."
+								],
+								[
+									"Crossfade, Gamma Crossfade, Wipe",
+									"From one to the other."
+								],
+								[
+									"Alpha Over, Alpha Under, Add, Subtract, Multiply, Color Mix",
+									"Combine two strips."
+								],
+								[
+									"Glow, Gaussian Blur, Speed",
+									"Change one strip."
+								],
+								[
+									"Compositor",
+									"A node group as an effect."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "**Retiming** (Strip → Retiming) sets keys on a strip, and dragging them makes parts slower or faster. A freeze frame is one of them."
+						},
+						{
+							"t": "p",
+							"text": "**Blend modes** on each strip work as in a paint program: Replace, Alpha Over, Multiply, Screen and more."
+						},
+						{
+							"t": "p",
+							"text": "**Strip modifiers** are fixes on a single strip: Brightness/Contrast, Color Balance, Curves, Hue Correct, White Balance, Tone Map, Mask, Compositor. For sound: Equalizer, Pitch and Echo."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want the same color look over twenty shots. What do you use?",
+							"choices": [
+								"An adjustment layer above all of them",
+								"Twenty sets of modifiers",
+								"A meta strip"
+							],
+							"answer": 0,
+							"why": "Change it once, and all of them follow."
+						},
+						{
+							"q": "A shot should run at half speed in its middle. What do you use?",
+							"choices": [
+								"The render settings",
+								"Retiming keys"
+							],
+							"answer": 1,
+							"why": "The part between two keys gets its own speed."
+						}
+					]
+				},
+				{
+					"id": "the-cut",
+					"title": "Where to cut",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A cut works when the viewer doesn't notice it, or when they're supposed to. Think about **why** each shot ends."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"label": "On movement",
+										"text": "Cut while someone sits down. The eye follows the movement across the cut."
+									},
+									{
+										"label": "On a look",
+										"text": "She looks up. Cut. We see what she sees."
+									},
+									{
+										"label": "Sound first (J cut)",
+										"text": "We hear the next scene before we see it."
+									},
+									{
+										"label": "Sound last (L cut)",
+										"text": "The voice goes on while we see the listener."
+									},
+									{
+										"label": "On the beat",
+										"text": "Montages and music. Not on every beat, or it turns into a march."
+									},
+									{
+										"label": "Match cut",
+										"text": "A round moon becomes a round plate. Form links the two."
+									}
+								]
+							},
+							"caption": "Six reasons to cut."
+						},
+						{
+							"t": "list",
+							"items": [
+								"If you wonder whether a shot is too long, it is.",
+								"**180 degree rule**: keep the camera on one side of the line between two people. Otherwise they swap sides.",
+								"Change the size or the angle clearly between two shots of the same thing. A small change looks like a mistake.",
+								"Watch it once with no sound. Then listen with no picture."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "What's an L cut?",
+							"choices": [
+								"A cut in the shape of an L",
+								"A cut with a fade",
+								"The sound of the first shot goes on under the second"
+							],
+							"answer": 2,
+							"why": "On the timeline, the sound strip sticks out below the next picture."
+						},
+						{
+							"q": "Two shots of the same face, nearly the same size, look jumpy. Why?",
+							"choices": [
+								"The frame rate is wrong",
+								"The change is too small, so it looks like an error"
+							],
+							"answer": 1,
+							"why": "Change the angle by 30 degrees or more, or the size clearly."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "finishing",
+			"title": "Finishing",
+			"track": "main",
+			"stage": "Editing",
+			"summary": "Sound, titles and the final file.",
+			"lessons": [
+				{
+					"id": "sound",
+					"title": "Sound is half the film",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "People forgive a grainy picture. They don't forgive bad sound."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Show Waveform** on sound strips, so you can see words and hits.",
+								"**Volume** can be keyed. For a fade: **Strip → Fades**.",
+								"**Pan** needs mono sound.",
+								"Clean the voice with the **Equalizer**: cut everything below 80 Hz.",
+								"Music under speech: 12 to 18 decibels quieter.",
+								"**Room tone**: a quiet recording of \"nothing\" under everything, so that cuts don't fall into dead silence."
+							]
+						},
+						{
+							"t": "math",
+							"text": "quieter by 6 dB = half the volume number",
+							"note": "1.0 → 0.5 → 0.25 is 0, −6, −12 dB."
+						},
+						{
+							"t": "visual",
+							"v": "FunctionPlot",
+							"props": {
+								"fns": [
+									{
+										"expr": "sin(12*x)*e^(-0.15*(x-5)^2)",
+										"label": "a word"
+									},
+									{
+										"expr": "a*sin(3*x)",
+										"label": "music"
+									}
+								],
+								"params": [
+									{
+										"name": "a",
+										"label": "music volume",
+										"min": 0,
+										"max": 1,
+										"step": 0.05,
+										"value": 0.7
+									}
+								],
+								"x": [
+									0,
+									10
+								],
+								"y": [
+									-1.2,
+									1.2
+								]
+							},
+							"caption": "Turn the music down until the word stands clear."
+						},
+						{
+							"t": "p",
+							"text": "**Speaker** objects place sound in the 3D scene: it gets louder as the camera comes near, and shifts in pitch as it passes. **Mixdown** (Render → Render Audio) writes only the sound."
+						},
+						{
+							"t": "note",
+							"text": "Playback out of sync? Set it to **Sync to Audio** in the playback menu, and make **proxies**, small stand-ins for big footage."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why put room tone under a scene?",
+							"choices": [
+								"To make it louder",
+								"So cuts don't drop into complete silence",
+								"To hide the actors' voices"
+							],
+							"answer": 1,
+							"why": "Every place has a sound. Missing it sounds like a fault."
+						},
+						{
+							"q": "Big footage plays with a stutter. What helps?",
+							"choices": [
+								"A higher frame rate",
+								"Proxies"
+							],
+							"answer": 1,
+							"why": "You edit with small copies, and the originals are used for the final file."
+						}
+					]
+				},
+				{
+					"id": "titles",
+					"title": "Titles and moving graphics",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A **Text** strip has font, size, color, shadow, outline and box, wrap width and alignment. `Tab` in the preview edits the words right there."
+						},
+						{
+							"t": "p",
+							"text": "You can key everything: position, size, opacity. Drag text around in the preview with `G`, `S` and `R`."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Leave a margin. Turn on **Safe Areas** in the overlays.",
+								"Read it aloud, twice, slowly. That's how long it should stay.",
+								"One font, two sizes. That's enough.",
+								"Movement: in within 8 to 12 frames, easing out. It leaves faster than it came."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "title-bad",
+								"b": "title-good",
+								"la": "Crowded",
+								"lb": "Calm"
+							},
+							"caption": "The same words."
+						},
+						{
+							"t": "p",
+							"text": "For more, build titles as **3D text** or with geometry nodes (String to Curves gives you every letter as an instance), render with a transparent film, and lay them over the shot."
+						}
+					],
+					"quiz": [
+						{
+							"q": "How long should a title stay?",
+							"choices": [
+								"Long enough to read it twice, calmly",
+								"Exactly 2 seconds",
+								"Until the music ends"
+							],
+							"answer": 0,
+							"why": "You know the words. The viewer doesn't."
+						},
+						{
+							"q": "How do you animate each letter of a word separately?",
+							"choices": [
+								"String to Curves in geometry nodes",
+								"One text strip per letter"
+							],
+							"answer": 0,
+							"why": "Each letter is an instance, with an index for the delay."
+						}
+					]
+				},
+				{
+					"id": "output",
+					"title": "Writing the movie",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Now join everything into a file. For frames rendered as pictures: **Add → Image/Sequence**, select all, done."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"In **Output Properties**, set resolution and frame rate, and the first and last frame.",
+								"**Media Type → Video**. Container **MPEG-4**, codec **H.264**, quality **High**. That plays everywhere.",
+								"**Audio codec AAC**, 192 kbit/s or more. By default there's **no sound**, so this is easy to forget.",
+								"Choose the folder, and press `Ctrl F12`.",
+								"Watch the finished file, with sound, all the way through. Always."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "PixelLab",
+							"caption": "What compression takes away."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Container",
+									"The box: MP4, MKV, WebM, MOV. Holds picture and sound together."
+								],
+								[
+									"Codec",
+									"How it's packed: H.264, H.265, AV1, ProRes."
+								],
+								[
+									"Bitrate, quality",
+									"How much room it may use per second. Too little gives blocks in dark areas and fast movement."
+								]
+							]
+						},
+						{
+							"t": "note",
+							"text": "The sequencer has its own color setting. Rendered PNGs already have their look in them, so set the view transform to **Standard** before writing, or AgX is applied twice and everything turns pale."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your movie has no sound. What did you forget?",
+							"choices": [
+								"To choose an audio codec",
+								"To turn the volume up",
+								"To render in color"
+							],
+							"answer": 0,
+							"why": "It starts at No Audio."
+						},
+						{
+							"q": "Your movie looks paler than the PNG frames. Why?",
+							"choices": [
+								"The codec is bad",
+								"The view transform was applied a second time"
+							],
+							"answer": 1,
+							"why": "Use Standard when the pictures are finished already."
+						}
+					]
+				}
+			]
+		}
+	]
+}

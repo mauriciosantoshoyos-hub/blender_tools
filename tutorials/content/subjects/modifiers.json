@@ -1,0 +1,846 @@
+{
+	"id": "modifiers",
+	"title": "Modifiers",
+	"icon": "🪄",
+	"hue": 45,
+	"position": 4,
+	"summary": "Rules laid on top of a shape. How the stack works, and what every modifier is good for.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "stack",
+			"title": "How the stack works",
+			"track": "main",
+			"stage": "The idea",
+			"summary": "Order, applying, and controlling where a modifier acts.",
+			"lessons": [
+				{
+					"id": "what-is-a-modifier",
+					"title": "A rule instead of a change",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A modifier says \"whatever the shape is, **also do this**\". Mirror it. Round it. Repeat it. Your own mesh stays as simple as you left it."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "mod-base",
+								"b": "mod-stack",
+								"la": "What you edit",
+								"lb": "What you see"
+							},
+							"caption": "Eight points and five modifiers."
+						},
+						{
+							"t": "p",
+							"text": "That gives you three gifts. You can change the base and everything follows. You can change any setting, any time. And you can switch it off to work faster."
+						},
+						{
+							"t": "p",
+							"text": "You find them in the **Properties editor**, on the wrench tab. Each one has three little switches worth knowing: show in **Edit Mode**, show in the **viewport**, use in **renders**."
+						},
+						{
+							"t": "note",
+							"text": "**Apply** (`Ctrl A` with the mouse over the modifier) makes the result real and removes the rule. Do it late, or never. Good reasons: you need to edit the new points by hand, or export to a program that can't read it."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does a modifier change in your original mesh?",
+							"choices": [
+								"Nothing",
+								"It adds points to it",
+								"It deletes the old faces"
+							],
+							"answer": 0,
+							"why": "It works on a copy each time. Your mesh is only changed if you apply it."
+						},
+						{
+							"q": "When should you apply a modifier?",
+							"choices": [
+								"When you need to edit its result by hand",
+								"As soon as it looks right"
+							],
+							"answer": 0,
+							"why": "Until then, keeping it live costs nothing and saves you later."
+						}
+					]
+				},
+				{
+					"id": "order",
+					"title": "Order changes everything",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Modifiers run from **top to bottom**. Each one works on what the one above handed over. \"Put on socks, then shoes\" isn't the same as the other way around."
+						},
+						{
+							"t": "visual",
+							"v": "ModifierLab",
+							"caption": "Array then Twist: one long twisted bar. Now move Twist above Array: three twisted bars."
+						},
+						{
+							"t": "p",
+							"text": "Useful orders to remember:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Mirror first**, then Bevel, then Subdivision: the seam in the middle gets welded before it's rounded.",
+								"**Bevel after Boolean**: so the new edges from the cut are rounded too.",
+								"**Subdivision near the end**: everything after it has far more points to deal with.",
+								"**Armature before Subdivision**: bend the light mesh, then smooth the bent result."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Drag a modifier by the dots at its right end. The small arrow menu has **Pin to Last** for one that must stay at the bottom."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want an even bevel on edges made by a boolean. Where does Bevel go?",
+							"choices": [
+								"Above the Boolean",
+								"Below the Boolean"
+							],
+							"answer": 1,
+							"why": "Above it, the cut edges don't exist yet."
+						},
+						{
+							"q": "Why put Armature above Subdivision Surface?",
+							"choices": [
+								"Bones need smooth meshes",
+								"Fewer points to bend, and the result is smoothed afterward",
+								"Otherwise the bones disappear"
+							],
+							"answer": 1,
+							"why": "Bending 2,000 points is faster than bending 32,000, and it looks better."
+						}
+					]
+				},
+				{
+					"id": "vertex-groups",
+					"title": "Only here, and only this much",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Most modifiers have a small field called **Vertex Group**. A vertex group is a list of points with a number from 0 to 1 for each. It answers \"**where** and **how much**?\""
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "vgroup-paint",
+								"b": "vgroup-result",
+								"la": "Painted weight",
+								"lb": "Solidify follows it"
+							},
+							"caption": "Blue is 0, red is 1."
+						},
+						{
+							"t": "p",
+							"text": "Make one in **Edit Mode** by assigning selected points, or paint it in **Weight Paint** mode. The little arrows beside the field swap inside and outside."
+						},
+						{
+							"t": "p",
+							"text": "The same groups carry bones' influence, cloth pinning, hair density and more. One idea, used everywhere."
+						},
+						{
+							"t": "p",
+							"text": "Three modifiers exist only to **make** groups for the next ones: **Vertex Weight Edit** reshapes the numbers with a curve, **Vertex Weight Mix** combines two groups, and **Vertex Weight Proximity** sets them by distance to another object."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What's stored in a vertex group?",
+							"choices": [
+								"A copy of the points",
+								"A number from 0 to 1 for each point in it",
+								"A color for each face"
+							],
+							"answer": 1,
+							"why": "That's why it can express \"a little\" as well as yes and no."
+						},
+						{
+							"q": "You want snow to be thick only near a moving fire's edge. Which helper sets the weight?",
+							"choices": [
+								"Vertex Weight Proximity",
+								"Vertex Weight Mix"
+							],
+							"answer": 0,
+							"why": "It turns distance to an object into weights, live."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "build",
+			"title": "Modifiers that build",
+			"track": "main",
+			"stage": "Every modifier",
+			"summary": "Make more geometry out of less.",
+			"lessons": [
+				{
+					"id": "repeat-and-mirror",
+					"title": "Mirror, Array, Screw and Build",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "**Mirror** makes the other half. Turn on **Clipping**, and points can't cross the middle. Use another object as the mirror center for wheels and wings."
+						},
+						{
+							"t": "p",
+							"text": "**Array** repeats. By a count, to fill a length, or along a curve. The step can be a distance, a multiple of the object's size, or **another object's transform**, which makes spirals and circles."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "array-stairs",
+								"alt": "An Array whose step comes from an empty that's raised and turned a little."
+							},
+							"caption": "An Array whose step comes from an empty that's raised and turned a little."
+						},
+						{
+							"t": "p",
+							"text": "**Screw** turns an outline around an axis while raising it: threads, springs, spiral stairs. With no rise it's a lathe."
+						},
+						{
+							"t": "p",
+							"text": "**Build** makes faces appear one after another over time."
+						},
+						{
+							"t": "note",
+							"text": "In Blender 5 the Array modifier is built with geometry nodes, so you can open it up and look inside. The older one is still there for old files."
+						}
+					],
+					"quiz": [
+						{
+							"q": "How do you make a circular array of 12 seats?",
+							"choices": [
+								"Move each one by hand",
+								"Array with an empty turned by 30 degrees as Object Offset"
+							],
+							"answer": 1,
+							"why": "Each copy adds the empty's rotation again: 12 × 30 = 360."
+						},
+						{
+							"q": "What does Clipping in Mirror prevent?",
+							"choices": [
+								"The camera cutting off the model",
+								"Points crossing the middle and leaving a gap or overlap"
+							],
+							"answer": 1,
+							"why": "Points that reach the center stay on it."
+						}
+					]
+				},
+				{
+					"id": "thickness-and-edges",
+					"title": "Solidify, Bevel, Wireframe, Skin",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "**Solidify** gives a sheet some thickness: paper, cloth, sheet metal, walls."
+						},
+						{
+							"t": "p",
+							"text": "**Bevel** rounds edges by rule. **Limit Method: Angle** bevels only sharp ones. Set it to **Weight** and choose the edges yourself."
+						},
+						{
+							"t": "p",
+							"text": "**Wireframe** turns every edge into a bar. **Skin** wraps a stick figure in a rough body, with a size for each point, and can build a skeleton for it."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "skin-before",
+								"b": "skin-after",
+								"la": "A few edges",
+								"lb": "Skin and Subdivision"
+							},
+							"caption": "A creature in two minutes."
+						},
+						{
+							"t": "p",
+							"text": "**Edge Split** cuts edges to make them look sharp. It's from an earlier time. Marking edges sharp is cleaner."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A single-sided curtain disappears from behind in a game. What helps?",
+							"choices": [
+								"Wireframe",
+								"Solidify",
+								"Skin"
+							],
+							"answer": 1,
+							"why": "It gives the sheet a real back and edge."
+						},
+						{
+							"q": "Which one bevels only the edges sharper than 30 degrees?",
+							"choices": [
+								"Bevel with a vertex group",
+								"Bevel with Limit Method set to Angle"
+							],
+							"answer": 1,
+							"why": "It measures the angle between faces and leaves gentle ones alone."
+						}
+					]
+				},
+				{
+					"id": "combine",
+					"title": "Boolean: shapes made of shapes",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A solid is a region of space. **Boolean** treats two of them as sets: what's in either, in one but not the other, or in both."
+						},
+						{
+							"t": "visual",
+							"v": "BooleanLab",
+							"caption": "Move the ball. Then soften the join, which mesh booleans can't do but SDFs can."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "bool-before",
+								"b": "bool-after",
+								"la": "Block and cutters",
+								"lb": "Difference"
+							},
+							"caption": "Hard-surface modeling in a nutshell."
+						},
+						{
+							"t": "p",
+							"text": "Booleans need to know what's **inside**. If either mesh has holes, inner faces or flipped normals, the answer is nonsense. When a boolean fails, look at the cutter first."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Exact**: slower and dependable, also when faces lie on each other.",
+								"**Manifold**: very fast, but both must be proper closed solids.",
+								"**Float**: quick and simple, fails when faces overlap exactly."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Set the cutter to display as **Bounds** or **Wire** in Object Properties → Viewport Display, and hide it in renders."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A boolean makes the whole object vanish. What's a likely cause?",
+							"choices": [
+								"There are too few lamps",
+								"The object has a material",
+								"The normals of one object point the wrong way"
+							],
+							"answer": 2,
+							"why": "Then \"inside\" and \"outside\" are swapped, and the difference removes everything else."
+						},
+						{
+							"q": "What does Intersect keep?",
+							"choices": [
+								"Everything from both",
+								"Only the space both share"
+							],
+							"answer": 1,
+							"why": "Union keeps everything, and Difference takes one away from the other."
+						}
+					]
+				},
+				{
+					"id": "more-or-less",
+					"title": "More detail or less",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A mesh can have too few points for its job, or far too many. These modifiers change **how many** there are, while the shape stays about the same."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Subdivision Surface",
+									"Smooth surface from a rough cage. Catmull-Clark rounds, Simple only splits."
+								],
+								[
+									"Multiresolution",
+									"Subdivision you can sculpt on, at several levels at once."
+								],
+								[
+									"Remesh",
+									"Throws the old faces away and builds new even ones."
+								],
+								[
+									"Decimate",
+									"Fewer faces, similar shape. Collapse removes the least important edges, Planar cleans flat areas, Un-Subdivide reverses a subdivision."
+								],
+								[
+									"Triangulate",
+									"Cuts everything into tris, for export."
+								],
+								[
+									"Weld",
+									"Merges points that are close, live."
+								],
+								[
+									"Mask",
+									"Shows only part of a mesh, by vertex group or bone."
+								],
+								[
+									"Mesh to Volume, Volume to Mesh",
+									"Turn a solid into a cloud of numbers and back. Together they melt parts into one."
+								],
+								[
+									"Volume Displace",
+									"Roughens smoke or clouds with a texture."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "decimate-before",
+								"b": "decimate-after",
+								"la": "20,480 faces",
+								"lb": "1,024 faces"
+							},
+							"caption": "Decimate, at 5 percent."
+						},
+						{
+							"t": "visual",
+							"v": "RemeshLab",
+							"caption": "What Remesh does. Smaller voxels follow the shape more closely."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Which one lets you sculpt pores and still change the big shape later?",
+							"choices": [
+								"Decimate",
+								"Triangulate",
+								"Multiresolution"
+							],
+							"answer": 2,
+							"why": "It keeps several levels of detail, and you can work on any of them."
+						},
+						{
+							"q": "A flat wall has 10,000 needless faces. Which Decimate mode?",
+							"choices": [
+								"Collapse",
+								"Planar"
+							],
+							"answer": 1,
+							"why": "It merges faces that lie in the same plane."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "deform",
+			"title": "Modifiers that bend",
+			"track": "main",
+			"stage": "Every modifier",
+			"summary": "Same points, new places.",
+			"lessons": [
+				{
+					"id": "bend-by-cage",
+					"title": "Bend it with something else",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "These don't add geometry. They move the points you have, steered by another object."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Armature",
+									"Bones move points by weight. The heart of characters."
+								],
+								[
+									"Lattice",
+									"A soft box around the object."
+								],
+								[
+									"Mesh Deform",
+									"Any closed mesh as the cage. Better for complicated bodies."
+								],
+								[
+									"Surface Deform",
+									"Sticks to another surface. Buttons on simulated cloth."
+								],
+								[
+									"Curve",
+									"Bends the object along a curve. Trains, snakes, text on an arc."
+								],
+								[
+									"Hook",
+									"Ties some points to an object. Pull the object, and they follow."
+								],
+								[
+									"Shrinkwrap",
+									"Pulls the surface onto another one. Clothes, stickers, retopology."
+								],
+								[
+									"Warp",
+									"Moves whatever is near one object toward another."
+								],
+								[
+									"Laplacian Deform",
+									"Moves a few points and lets the rest follow naturally, keeping details."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "curve-train",
+								"alt": "One straight train, an Array and a Curve modifier."
+							},
+							"caption": "One straight train, an Array and a Curve modifier."
+						},
+						{
+							"t": "note",
+							"text": "These need **enough points** to bend. A cube on a curve stays a cube until you give it loops."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A pipe bends in a sharp corner instead of an arc. Why?",
+							"choices": [
+								"The curve is too smooth",
+								"It has too few loops along its length",
+								"It has no material"
+							],
+							"answer": 1,
+							"why": "Only points can move, so a pipe with rings only at its ends can't curve."
+						},
+						{
+							"q": "Which modifier makes a logo hug a bottle?",
+							"choices": [
+								"Hook",
+								"Shrinkwrap"
+							],
+							"answer": 1,
+							"why": "It moves the logo's points onto the bottle, with a small offset if you like."
+						}
+					]
+				},
+				{
+					"id": "bend-by-math",
+					"title": "Bend it with a formula",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Some bends need no helper object at all. A formula says where each point goes, based on where it is now."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Simple Deform",
+									"Twist, Bend, Taper or Stretch around an axis. Limits say which part."
+								],
+								[
+									"Displace",
+									"Pushes points by the brightness of a texture. Rough ground in seconds."
+								],
+								[
+									"Wave",
+									"Ripples that travel. A quick pond or flag."
+								],
+								[
+									"Cast",
+									"Pulls a shape toward a ball, cylinder or box."
+								],
+								[
+									"Smooth, Laplacian Smooth",
+									"Even out bumps. Laplacian keeps volume better."
+								],
+								[
+									"Corrective Smooth",
+									"Repairs ugly dents after an Armature."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "displace-before",
+								"b": "displace-after",
+								"la": "A flat grid",
+								"lb": "Displace with clouds"
+							},
+							"caption": "The same grid, 40,000 points."
+						},
+						{
+							"t": "p",
+							"text": "Bend confuses everybody once. It bends around an axis **in the object's own space**, so if it goes the wrong way, change the axis or use an empty as its origin."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A bent character's elbow has dents. Which modifier after Armature helps?",
+							"choices": [
+								"Corrective Smooth",
+								"Cast"
+							],
+							"answer": 0,
+							"why": "It smooths the change that the pose made, not the shape itself."
+						},
+						{
+							"q": "What decides how far Displace pushes a point?",
+							"choices": [
+								"The brightness of the texture there",
+								"The size of its face"
+							],
+							"answer": 0,
+							"why": "White goes out, black goes in, and the middle gray stays."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "data-physics",
+			"title": "Modifiers for surfaces, motion and drawings",
+			"track": "main",
+			"stage": "Every modifier",
+			"summary": "The ones that carry data, run physics or work on drawings.",
+			"lessons": [
+				{
+					"id": "surface-data",
+					"title": "Normals, UVs and data",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Some modifiers leave the shape alone and change the **information** on it."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Weighted Normal",
+									"Makes big flat faces look flat and pushes the blend into the bevels. A must for hard surfaces in games."
+								],
+								[
+									"Normal Edit",
+									"Aims the normals by rule, such as out from a center. Makes tree leaves light like one soft ball."
+								],
+								[
+									"Data Transfer",
+									"Copies weights, colors, UVs or normals from another mesh."
+								],
+								[
+									"UV Project",
+									"Throws a picture on like a slide projector."
+								],
+								[
+									"UV Warp",
+									"Slides, turns or scales UVs. Animate it for tank tracks and conveyor belts."
+								],
+								[
+									"Mesh Cache, Mesh Sequence Cache",
+									"Play back a shape animated somewhere else, from MDD, PC2, Alembic or USD files."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "wn-before",
+								"b": "wn-after",
+								"la": "Plain smooth shading",
+								"lb": "Weighted Normal"
+							},
+							"caption": "The shape is the same. Watch the flat areas."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A smooth-shaded gadget has cloudy gradients on its flat sides. What do you add?",
+							"choices": [
+								"Mesh Cache",
+								"Weighted Normal",
+								"UV Warp"
+							],
+							"answer": 1,
+							"why": "Big faces then decide the direction, so they look flat again."
+						},
+						{
+							"q": "How do you give a new jacket the same weights as the body?",
+							"choices": [
+								"Paint them again",
+								"Data Transfer"
+							],
+							"answer": 1,
+							"why": "It reads the nearest point on the body and copies its weights."
+						}
+					]
+				},
+				{
+					"id": "physics-modifiers",
+					"title": "Physics in the stack",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Switching on a simulation adds a modifier. That tells you something important: **physics has a place in the order**, too."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Cloth, Soft Body",
+									"Points on springs, reacting to gravity and contact."
+								],
+								[
+									"Collision",
+									"Makes the object something others can hit."
+								],
+								[
+									"Fluid",
+									"Marks a smoke or water domain, source or obstacle."
+								],
+								[
+									"Particle System",
+									"Emits points or grows hair."
+								],
+								[
+									"Particle Instance",
+									"Puts a copy of this object on every particle of another."
+								],
+								[
+									"Explode",
+									"Breaks the mesh and sends the pieces along with particles."
+								],
+								[
+									"Dynamic Paint",
+									"One object paints or dents another. Footprints, wet marks, ripples."
+								],
+								[
+									"Ocean",
+									"An endless sea from real wave statistics, with foam."
+								],
+								[
+									"Surface",
+									"Lets force fields act from a whole surface. Blender adds it by itself."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "ocean",
+								"alt": "The Ocean modifier on nothing at all."
+							},
+							"caption": "The Ocean modifier on nothing at all."
+						},
+						{
+							"t": "note",
+							"text": "Put Subdivision **below** Cloth: simulate the light mesh, then smooth the result. Above it, you'd simulate four or sixteen times the points."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Where does Subdivision go with Cloth?",
+							"choices": [
+								"Above",
+								"Below"
+							],
+							"answer": 1,
+							"why": "The simulation runs on fewer points, and smoothing hides it."
+						},
+						{
+							"q": "Footprints in snow. Which one?",
+							"choices": [
+								"Explode",
+								"Dynamic Paint"
+							],
+							"answer": 1,
+							"why": "The foot is a brush and the snow is a canvas that sinks where touched."
+						}
+					]
+				},
+				{
+					"id": "drawing-modifiers",
+					"title": "Modifiers for drawings",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Grease Pencil strokes have their own set, because they're lines, not surfaces. Same idea: your drawing stays as you drew it."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Make more**: Array, Mirror, Multiple Strokes, Build, Dot Dash, Length, Outline, Envelope, and **Line Art**, which draws the outlines of 3D objects for you.",
+								"**Move it**: Armature, Lattice, Hook, Noise, Offset, Shrinkwrap, Smooth, Thickness.",
+								"**Clean it**: Simplify, Subdivide.",
+								"**Color it**: Hue/Saturation, Tint, Opacity.",
+								"**Time and weights**: Time Offset, Texture Mapping, Vertex Weight Angle, Vertex Weight Proximity."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "lineart",
+								"alt": "A 3D scene, drawn by the Line Art modifier."
+							},
+							"caption": "A 3D scene, drawn by the Line Art modifier."
+						},
+						{
+							"t": "p",
+							"text": "**Build** draws the lines in the order you drew them, like an invisible hand. **Noise** makes a still drawing breathe."
+						},
+						{
+							"t": "see",
+							"subject": "grease-pencil",
+							"text": "The Grease Pencil course shows these at work."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want a map route to draw itself on screen. Which modifier?",
+							"choices": [
+								"Tint",
+								"Build",
+								"Hook"
+							],
+							"answer": 1,
+							"why": "It reveals strokes over time in the order they were drawn."
+						},
+						{
+							"q": "Which one turns a 3D model into line drawing?",
+							"choices": [
+								"Outline",
+								"Line Art"
+							],
+							"answer": 1,
+							"why": "It finds the visible edges from the camera and makes strokes there."
+						}
+					]
+				}
+			]
+		}
+	]
+}

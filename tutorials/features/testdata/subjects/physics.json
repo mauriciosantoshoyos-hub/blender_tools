@@ -1,0 +1,28 @@
+{
+	"id": "phys",
+	"title": "Physics",
+	"icon": "⚛",
+	"hue": 20,
+	"position": 2,
+	"summary": "Motion and waves.",
+	"tracks": [ { "id": "main", "title": "Core path" } ],
+	"units": [
+		{
+			"id": "motion",
+			"title": "Motion",
+			"track": "main",
+			"summary": "Speed and velocity.",
+			"lessons": [
+				{
+					"id": "speed",
+					"title": "Speed",
+					"blocks": [ { "t": "p", "text": "Speed is distance over time. Waves also have a speed." } ],
+					"quiz": [
+						{ "q": "Speed is distance over what?", "choices": ["time", "mass"], "answer": 0, "why": "v = d/t." },
+						{ "q": "Unit of speed?", "choices": ["m/s", "kg"], "answer": 0, "why": "Metres per second." }
+					]
+				}
+			]
+		}
+	]
+}

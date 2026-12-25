@@ -1,0 +1,251 @@
+/* Tutorials styles. Colours are CSS variables with a light and a dark set;
+   the theme is chosen in the header (Auto, Light, Dark) and set on <html>
+   by the script in app.html before the page draws. Every visual draws with
+   these variables, so each works in both themes. The base font size is the
+   A−/A+ setting (html font-size), so everything is in rem. */
+
+:root {
+	--bg: #f6f7fb;
+	--panel: #ffffff;
+	--panel-2: #eef1f7;
+	--line: #d9dee8;
+	--text: #1b2230;
+	--muted: #5d6779;
+	--grid: #e4e8f0;
+	--axis: #8a93a6;
+	--accent: #3d6df2;
+	--ok: #1f9d55;
+	--bad: #d64545;
+	--warn: #c27c0e;
+	--c1: #3d6df2;
+	--c2: #e0663a;
+	--c3: #1f9d75;
+	--c4: #a34fd1;
+	--c5: #c9a10e;
+	--c6: #d6457f;
+	--shadow: 0 1px 2px rgb(20 30 50 / 0.06), 0 4px 14px rgb(20 30 50 / 0.06);
+	--radius: 12px;
+	--font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	--mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	--bg: #10141b;
+	--panel: #181e28;
+	--panel-2: #212937;
+	--line: #2e3746;
+	--text: #e6eaf2;
+	--muted: #9aa4b6;
+	--grid: #263040;
+	--axis: #6f7a8f;
+	--accent: #7c9cff;
+	--ok: #45c47b;
+	--bad: #f06b6b;
+	--warn: #e5a93a;
+	--c1: #7c9cff;
+	--c2: #ff8f5e;
+	--c3: #4fd1a5;
+	--c4: #c58af0;
+	--c5: #f0c94a;
+	--c6: #f07aa8;
+	--shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.25);
+	color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font: 1rem/1.55 var(--font);
+}
+h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5rem; letter-spacing: -0.01em; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0 0 0.9rem; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: var(--mono); font-size: 0.9em; background: var(--panel-2); padding: 0.05em 0.3em; border-radius: 4px; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.error { color: var(--bad); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button {
+	cursor: pointer;
+	border: 1px solid var(--line);
+	background: var(--panel);
+	border-radius: 8px;
+	padding: 0.4rem 0.85rem;
+}
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.quiet { border-color: transparent; background: none; }
+button:disabled { opacity: 0.5; cursor: default; }
+input, select, textarea {
+	border: 1px solid var(--line);
+	background: var(--panel);
+	border-radius: 8px;
+	padding: 0.45rem 0.65rem;
+}
+textarea { width: 100%; resize: vertical; }
+
+/* ---- Header ---- */
+header {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	flex-wrap: wrap;
+	padding: 0.4rem 1rem;
+	background: color-mix(in srgb, var(--panel) 92%, transparent);
+	backdrop-filter: blur(8px);
+	border-bottom: 1px solid var(--line);
+}
+header .brand { font-weight: 700; font-size: 1.1rem; margin-right: 0.75rem; color: var(--text); }
+header nav { display: flex; gap: 0.15rem; flex-wrap: wrap; }
+header nav a, header .tools button, header .tools a {
+	padding: 0.3rem 0.65rem;
+	border-radius: 8px;
+	color: var(--muted);
+	font-size: 0.92rem;
+}
+header nav a[aria-current='page'] { color: var(--text); background: var(--panel-2); }
+header .tools { margin-left: auto; display: flex; gap: 0.15rem; align-items: center; }
+header .tools button { border: 0; background: none; }
+header .tools button:hover, header nav a:hover { color: var(--text); background: var(--panel-2); text-decoration: none; }
+header .tools select { padding: 0.2rem 0.4rem; font-size: 0.85rem; }
+
+main { max-width: 68rem; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+main.narrow { max-width: 50rem; }
+
+/* ---- Cards and progress ---- */
+.card {
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	padding: 1rem 1.1rem;
+}
+.grid { display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); }
+.bar { height: 0.5rem; background: var(--panel-2); border-radius: 99px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s; }
+.pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.15rem 0.6rem;
+	border-radius: 99px;
+	background: var(--panel-2);
+	color: var(--text);
+	font-size: 0.85rem;
+	border: 1px solid transparent;
+}
+a.pill:hover { border-color: var(--accent); text-decoration: none; }
+.pill.done { background: color-mix(in srgb, var(--ok) 18%, var(--panel)); }
+
+/* ---- Lesson blocks ---- */
+.lesson p, .lesson li { max-width: 46rem; }
+.lesson ul, .lesson ol { padding-left: 1.3rem; margin: 0 0 0.9rem; }
+.lesson li { margin-bottom: 0.25rem; }
+.math {
+	font-family: 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', Georgia, serif;
+	font-size: 1.25rem;
+	text-align: center;
+	padding: 0.7rem 1rem;
+	margin: 0 0 0.9rem;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	overflow-x: auto;
+}
+.math .note { display: block; font-family: var(--font); font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem; }
+.callout {
+	border-left: 4px solid var(--accent);
+	background: color-mix(in srgb, var(--accent) 9%, var(--panel));
+	padding: 0.6rem 0.9rem;
+	border-radius: 0 var(--radius) var(--radius) 0;
+	margin: 0 0 0.9rem;
+}
+.terms { display: grid; grid-template-columns: fit-content(14rem) 1fr; gap: 0.3rem 1rem; margin: 0 0 0.9rem; }
+.terms dt { font-weight: 600; }
+.terms dd { margin: 0; color: var(--muted); }
+@media (max-width: 40rem) {
+	.terms { grid-template-columns: 1fr; gap: 0; }
+	.terms dd { margin-bottom: 0.7rem; }
+}
+.see { display: inline-flex; gap: 0.4rem; align-items: center; margin: 0 0 0.9rem; }
+
+/* ---- Visuals: shared look used by every component in lib/visuals ---- */
+figure.viz {
+	margin: 0 0 1.1rem;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	padding: 0.75rem;
+}
+figure.viz figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; }
+figure.viz figcaption::before { content: '👉 '; }
+.viz-body { display: flex; flex-direction: column; gap: 0.6rem; }
+.viz-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.viz-svg text:not([fill]) { fill: var(--text); }
+/* Classes give the default colour and size; a fill or font-size attribute
+   set on one text element still wins (several visuals rely on that). */
+.svg-label:not([fill]) { fill: var(--text); }
+.svg-label:not([font-size]) { font-size: 13px; }
+.svg-muted:not([fill]) { fill: var(--muted); }
+.svg-muted:not([font-size]) { font-size: 11.5px; }
+.viz-controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+.viz-readout { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip {
+	display: inline-flex;
+	gap: 0.35rem;
+	align-items: baseline;
+	padding: 0.2rem 0.6rem;
+	border-radius: 99px;
+	background: var(--panel-2);
+	font-size: 0.88rem;
+	font-variant-numeric: tabular-nums;
+}
+.chip b { color: var(--muted); font-weight: 600; }
+.viz-btn { padding: 0.3rem 0.75rem; font-size: 0.9rem; }
+.viz-select, .viz-input { padding: 0.3rem 0.5rem; font-size: 0.9rem; }
+.viz-input { min-width: 10rem; }
+.viz-table { border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.viz-table th, .viz-table td { border: 1px solid var(--line); padding: 0.25rem 0.55rem; text-align: center; }
+.viz-table th { background: var(--panel-2); }
+.slider { display: inline-grid; grid-template-columns: auto minmax(7rem, 11rem) auto; gap: 0.5rem; align-items: center; font-size: 0.9rem; }
+.slider-label { color: var(--muted); }
+.slider input { accent-color: var(--accent); width: 100%; padding: 0; border: 0; background: none; }
+.slider output { font-variant-numeric: tabular-nums; min-width: 4.5rem; }
+
+/* ---- Quiz ---- */
+.quiz { margin-top: 1.5rem; }
+.quiz-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.6rem; }
+.question { margin-bottom: 0.9rem; }
+.question .q { font-weight: 600; margin-bottom: 0.4rem; }
+.choices { display: grid; gap: 0.35rem; }
+.choice { text-align: left; padding: 0.5rem 0.75rem; }
+.choice.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, var(--panel)); }
+.choice.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--panel)); }
+.why { margin-top: 0.35rem; font-size: 0.92rem; color: var(--muted); }
+
+/* ---- Forms (core sign-in pages) ---- */
+form { display: grid; gap: 0.6rem; max-width: 24rem; }
+label { display: grid; gap: 0.2rem; }
+.slider { display: inline-grid; }
+
+@media (max-width: 40rem) {
+	main { padding: 1rem 0.75rem 3rem; }
+	h1 { font-size: 1.45rem; }
+	.slider { grid-template-columns: auto 1fr auto; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+	* { transition: none !important; }
+}

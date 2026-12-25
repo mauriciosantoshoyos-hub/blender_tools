@@ -1,0 +1,804 @@
+{
+	"id": "rigging",
+	"title": "Rigging",
+	"icon": "🦴",
+	"hue": 200,
+	"position": 10,
+	"summary": "Skeletons, controls and constraints: turning a statue into a puppet.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "bones",
+			"title": "Skeletons",
+			"track": "main",
+			"stage": "Foundations",
+			"summary": "Bones, weights and how skin follows.",
+			"lessons": [
+				{
+					"id": "what-a-rig-is",
+					"title": "A rig is a remote control",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A character has 50,000 points. Nobody can animate 50,000 points. A **rig** reduces them to thirty handles that move in ways that make sense."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "rig-mesh",
+								"b": "rig-controls",
+								"la": "The mesh",
+								"lb": "The controls"
+							},
+							"caption": "You animate the shapes on the right."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Control",
+										"text": "You move the hand's box."
+									},
+									{
+										"label": "Constraints",
+										"text": "IK works out the elbow and shoulder."
+									},
+									{
+										"label": "Deform bones",
+										"text": "The hidden bones in the arm follow."
+									},
+									{
+										"label": "Weights",
+										"text": "Each point asks \"which bones do I follow, and how much?\""
+									},
+									{
+										"label": "Skin",
+										"text": "The arm bends."
+									}
+								]
+							},
+							"caption": "What happens when you move one handle."
+						},
+						{
+							"t": "p",
+							"text": "Good rigs are **boring to use**. The right handle is easy to find, nothing breaks, and there's one obvious way to do things."
+						},
+						{
+							"t": "p",
+							"text": "Not only characters have rigs. A car needs wheels that turn as it drives. A desk lamp needs a head that stays aimed."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What is a rig for?",
+							"choices": [
+								"Steering many points with a few meaningful handles",
+								"Making the mesh smoother",
+								"Rendering faster"
+							],
+							"answer": 0,
+							"why": "It's an interface for animators."
+						},
+						{
+							"q": "Which part decides how skin follows a bone?",
+							"choices": [
+								"The weights",
+								"The material"
+							],
+							"answer": 0,
+							"why": "Each point has a number for every bone it follows."
+						}
+					]
+				},
+				{
+					"id": "armature",
+					"title": "Bones and the armature",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "An **armature** is an object that holds **bones**. A bone has a **head** (where it turns), a **tail** (where it points) and a **roll** (its turn around itself)."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "bones",
+								"alt": "",
+								"spots": [
+									{
+										"x": 35,
+										"y": 78,
+										"label": "Root",
+										"text": "The bone everything hangs from."
+									},
+									{
+										"x": 56,
+										"y": 58,
+										"label": "Head",
+										"text": "The joint. The bone turns around this end."
+									},
+									{
+										"x": 78,
+										"y": 36,
+										"label": "Tail",
+										"text": "Where the bone points. A child usually starts here."
+									}
+								]
+							}
+						},
+						{
+							"t": "p",
+							"text": "An armature has two sets of positions, and mixing them up is the classic trap:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Edit Mode**: the skeleton **at rest**. How it's built. You do this once.",
+								"**Pose Mode**: where the bones are **now**. This is animation."
+							]
+						},
+						{
+							"t": "p",
+							"text": "A pose is stored as the **difference** from rest. Clear it with `Alt G`, `Alt R`, `Alt S`, and the figure stands as it was built."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Extrude** `E` from a tail grows a chain.",
+								"Name bones with `.L` and `.R` at the end, and mirroring works: **Symmetrize** builds the other side, and `Ctrl Shift V` pastes a pose mirrored.",
+								"**Bone collections** sort bones and hide those you don't need. Colors help too."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Bend knees and elbows **slightly** in the rest pose. IK then knows which way they fold."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You rotated a bone in Edit Mode, and the character's shape didn't change. Why?",
+							"choices": [
+								"The bone is broken",
+								"You changed the skeleton at rest, not the pose",
+								"The mesh is hidden"
+							],
+							"answer": 1,
+							"why": "The skin follows the difference between pose and rest."
+						},
+						{
+							"q": "What should your left arm bone be called?",
+							"choices": [
+								"arm.L",
+								"arm1"
+							],
+							"answer": 0,
+							"why": "The ending lets Blender find the partner on the other side."
+						}
+					]
+				},
+				{
+					"id": "skinning",
+					"title": "Weights: who follows whom",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "**Skinning** ties mesh to bones. Each point keeps a list such as \"upper arm 0.7, forearm 0.3\", and moves by that mix."
+						},
+						{
+							"t": "visual",
+							"v": "WeightLab",
+							"caption": "Bend it, then change the blend width. Zero gives a broken stick. Too much gives rubber."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Select the mesh, then the armature, and press `Ctrl P` → **With Automatic Weights**. Blender guesses from the distance to each bone.",
+								"Pose the character **hard**: arms up, deep squat, head turned.",
+								"Go to **Weight Paint** and fix what looks wrong. Pose, look, paint, repeat."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "weights-good",
+								"alt": "Red follows the bone fully, blue not at all."
+							},
+							"caption": "Red follows the bone fully, blue not at all."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Auto Normalize**: a point's weights add up to 1. Leave it on.",
+								"**Smooth** weights calm hard borders. **Limit Total** to 4 keeps games happy.",
+								"**Mirror** weights from the good side."
+							]
+						},
+						{
+							"t": "note",
+							"text": "\"Bone heat weighting failed\" means the mesh has holes, doubles or is far too small. Merge by distance and apply the scale, then try again."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A point has weight 0.5 on two bones. Where does it go?",
+							"choices": [
+								"It follows the first one",
+								"Halfway between where each bone would put it",
+								"It stays still"
+							],
+							"answer": 1,
+							"why": "It's a weighted average of the two results."
+						},
+						{
+							"q": "What should all of a point's weights add up to?",
+							"choices": [
+								"0",
+								"100",
+								"1"
+							],
+							"answer": 2,
+							"why": "Otherwise it lags behind or overshoots."
+						}
+					]
+				},
+				{
+					"id": "deform-problems",
+					"title": "Why elbows collapse",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "The average of two rotated positions lies **closer to the joint**. So a bent elbow loses volume, and a twisted wrist looks like a candy wrapper."
+						},
+						{
+							"t": "visual",
+							"v": "WeightLab",
+							"caption": "Bend to 120 degrees. Try Preserve Volume, then the corrective shape."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"label": "More loops",
+										"text": "Three loops across a joint, closer on the inside. Solves half of it."
+									},
+									{
+										"label": "Preserve Volume",
+										"text": "On the Armature modifier. Turns the points around the joint instead of averaging positions. Can bulge."
+									},
+									{
+										"label": "Twist bones",
+										"text": "Split the forearm into two or three bones, and let the twist spread along them."
+									},
+									{
+										"label": "Corrective shape",
+										"text": "A shape key that repairs the bent pose, driven by the angle."
+									},
+									{
+										"label": "Corrective Smooth",
+										"text": "A modifier that irons out what the pose did."
+									}
+								]
+							},
+							"caption": "Five cures, from simple to thorough."
+						},
+						{
+							"t": "p",
+							"text": "**Bendy bones** (B-Bones) are bones split into segments that curve like a spline. Good for spines, tails and ropey arms."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your character's wrist looks wrung out like a towel when it turns. What helps?",
+							"choices": [
+								"A thicker mesh",
+								"More light",
+								"Twist bones along the forearm"
+							],
+							"answer": 2,
+							"why": "The turn is spread over the arm, as with your real radius and ulna."
+						},
+						{
+							"q": "What does Preserve Volume cost you?",
+							"choices": [
+								"It can bulge at the joint",
+								"Longer renders"
+							],
+							"answer": 0,
+							"why": "It's another compromise, often a better one."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "controls",
+			"title": "Controls",
+			"track": "main",
+			"stage": "Foundations",
+			"summary": "IK, constraints, drivers and shape keys.",
+			"lessons": [
+				{
+					"id": "ik-fk",
+					"title": "FK and IK",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Two ways to pose a chain."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**FK**, forward: turn the shoulder, then the elbow, then the wrist. The hand ends up somewhere.",
+								"**IK**, inverse: put the hand somewhere. The computer finds the angles."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "IKLab",
+							"caption": "Pose with both. Pull the hand too far, and flip the elbow with the pole."
+						},
+						{
+							"t": "p",
+							"text": "Which one? Ask: **does the end have to stay put?**"
+						},
+						{
+							"t": "list",
+							"items": [
+								"Feet on the ground, a hand on a table: **IK**.",
+								"Arms swinging freely, a wave, a tail: **FK**. It makes natural arcs by itself."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Good rigs have a switch between the two, and can **snap** one onto the other so that nothing jumps."
+						},
+						{
+							"t": "p",
+							"text": "An IK chain needs a **target** (where the hand goes), a **chain length** (how many bones take part), and a **pole** (which way the elbow points). **Stretch** lets bones get longer when the target is too far."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your character walks. What's best for the legs?",
+							"choices": [
+								"IK, so the feet stay on the ground",
+								"FK, for nice arcs"
+							],
+							"answer": 0,
+							"why": "With FK, the feet slide whenever the hips move."
+						},
+						{
+							"q": "What does the pole target control?",
+							"choices": [
+								"Which way the elbow or knee points",
+								"How long the arm is"
+							],
+							"answer": 0,
+							"why": "For the same hand position there's a whole circle of possible elbows."
+						}
+					]
+				},
+				{
+					"id": "constraints",
+					"title": "Constraints: rules between things",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A constraint says \"whatever I'm told, **also** obey this\". Look at that. Copy his rotation. Don't go through the floor."
+						},
+						{
+							"t": "visual",
+							"v": "ConstraintLab",
+							"caption": "Seven of them. Turn Influence down to mix with the thing's own motion."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"label": "Copy",
+										"text": "Copy Location, Rotation, Scale, Transforms. Take values from something else. Transformation maps one kind to another: slide this and that turns."
+									},
+									{
+										"label": "Limit",
+										"text": "Limit Location, Rotation, Scale, Distance. Maintain Volume. Stay within bounds."
+									},
+									{
+										"label": "Track",
+										"text": "Track To, Damped Track, Locked Track, Stretch To, Clamp To, Inverse Kinematics, Spline IK. Aim at something, or reach for it."
+									},
+									{
+										"label": "Relate",
+										"text": "Child Of, Armature, Follow Path, Floor, Pivot, Shrinkwrap, Action, Geometry Attribute. Be tied to something in a special way."
+									},
+									{
+										"label": "Motion tracking",
+										"text": "Camera Solver, Follow Track, Object Solver, Transform Cache. Follow filmed or cached motion."
+									}
+								]
+							},
+							"caption": "All of them, in five groups."
+						},
+						{
+							"t": "p",
+							"text": "They run **from top to bottom**, like modifiers. Each has a **space**: do you mean the world's X, or the bone's own?"
+						},
+						{
+							"t": "p",
+							"text": "**Child Of** is special. You can animate its influence, so a character can pick up a cup and put it down. **Set Inverse** keeps it from jumping."
+						},
+						{
+							"t": "note",
+							"text": "**Damped Track** turns by the shortest way and rarely misbehaves. Try it before Track To."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A cup sits on a table, then goes with a hand. What do you use?",
+							"choices": [
+								"A Child Of constraint with animated influence",
+								"Ordinary parenting",
+								"A driver"
+							],
+							"answer": 0,
+							"why": "Parenting can't be switched over time, but influence can."
+						},
+						{
+							"q": "Eyes should follow a target. Which one?",
+							"choices": [
+								"Damped Track",
+								"Copy Location"
+							],
+							"answer": 0,
+							"why": "They stay in place and turn toward it."
+						}
+					]
+				},
+				{
+					"id": "drivers",
+					"title": "Drivers: values that follow values",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A **driver** works out one value from others. Move the cart and the wheels turn. Bend the elbow and a muscle grows. Slide \"damage\" and dents, scratches and smoke appear together."
+						},
+						{
+							"t": "visual",
+							"v": "DriverLab",
+							"caption": "You move the cart. The wheels follow by formula."
+						},
+						{
+							"t": "math",
+							"text": "wheel angle = distance ÷ radius",
+							"note": "The same formula in Blender: var / 0.4"
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Right-click any value → **Copy as New Driver**. Right-click the one that should follow → **Paste Driver**.",
+								"Or type `#frame / 24` into a number field. The # makes it a driver.",
+								"Open the **Drivers Editor** for formulas and variables."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Variables can be a property, a **transform channel**, the **angle between two bones**, or the **distance** between objects. The curve in the editor shapes the reply: \"nothing until 40 degrees, then quickly to 1\"."
+						},
+						{
+							"t": "note",
+							"text": "Purple field: driven. If a driver doesn't work, look for a red mark in the Drivers editor. Python expressions from files you don't know are blocked until you allow them."
+						}
+					],
+					"quiz": [
+						{
+							"q": "How do you spot a driven value?",
+							"choices": [
+								"Its field is purple",
+								"Its field is yellow",
+								"Its name is bold"
+							],
+							"answer": 0,
+							"why": "Yellow means there's a key on this frame, and green means animated."
+						},
+						{
+							"q": "What makes a biceps bulge as the arm bends?",
+							"choices": [
+								"A second armature",
+								"A driver from the elbow's angle to a shape key"
+							],
+							"answer": 1,
+							"why": "The angle between bones becomes a value from 0 to 1."
+						}
+					]
+				},
+				{
+					"id": "shape-keys",
+					"title": "Shape keys: stored shapes",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A **shape key** remembers another position for the points: a smile, a blink. The slider goes from \"not at all\" to \"completely\". Several can be mixed, because each stores only **how far to move**."
+						},
+						{
+							"t": "visual",
+							"v": "ShapeKeyLab",
+							"caption": "Mix a few. Then show the stored moves."
+						},
+						{
+							"t": "math",
+							"text": "point = basis + smile × its move + blink × its move + …",
+							"note": "That's why they add up."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "shape-neutral",
+								"b": "shape-smile",
+								"la": "Basis",
+								"lb": "Two keys mixed"
+							},
+							"caption": "The same points, moved."
+						},
+						{
+							"t": "list",
+							"items": [
+								"All shapes need the **same points in the same order**. Adding a loop later is fine. Applying a modifier that changes the count isn't.",
+								"**Relative** keys are the usual kind. **Absolute** ones play one after another, like a film.",
+								"Use a **vertex group** to split a smile into left and right.",
+								"Shape keys run **before** modifiers, so also before bones."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Bones or shapes? Bones are best for things that **turn**: jaws, limbs. Shapes are best for things that **slide and swell**: lips, cheeks, muscles. Faces use both."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why can a smile and a blink be used together?",
+							"choices": [
+								"Each stores only its own moves, and moves add up",
+								"Blender mixes the pictures",
+								"They're on different objects"
+							],
+							"answer": 0,
+							"why": "Where one doesn't move a point, it adds zero."
+						},
+						{
+							"q": "What breaks shape keys?",
+							"choices": [
+								"Changing the material",
+								"Applying a modifier that changes the number of points"
+							],
+							"answer": 1,
+							"why": "Then the stored moves don't fit any more."
+						}
+					]
+				},
+				{
+					"id": "rotations",
+					"title": "Rotations: Euler, quaternion and gimbal lock",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A direction change sounds simple until something flips. Blender can store a rotation in three ways."
+						},
+						{
+							"t": "visual",
+							"v": "GimbalLab",
+							"caption": "Press \"Lock it\", then drag X and Z. They do the same thing now."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Euler",
+									"Three angles, one after another. Easy to read and to edit as curves. Can lock, when the middle ring turns 90 degrees."
+								],
+								[
+									"Quaternion",
+									"Four numbers that describe one single turn. Never locks and always takes the shortest way. Hard to read."
+								],
+								[
+									"Axis Angle",
+									"One axis and one angle. For a wheel or a propeller."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "**When which?** Bones in the body: quaternion. Things that turn mainly one way, or more than half a turn (wheels, cameras, doors): Euler, with an order that puts the least used axis in the **middle**."
+						},
+						{
+							"t": "note",
+							"text": "An arm that swings the long way around between two keys? In the Graph Editor, run **Key → Discontinuity (Euler) Filter**, or `Alt F` in Pose Mode for quaternions."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What is lost in gimbal lock?",
+							"choices": [
+								"One direction of turning",
+								"The animation",
+								"The object's scale"
+							],
+							"answer": 0,
+							"why": "Two rings line up, so they do the same job."
+						},
+						{
+							"q": "A propeller should turn 20 times. Which mode?",
+							"choices": [
+								"Quaternion",
+								"Euler"
+							],
+							"answer": 1,
+							"why": "A quaternion only knows the final direction and would take the short way."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "real-rigs",
+			"title": "Real rigs",
+			"track": "main",
+			"stage": "In practice",
+			"summary": "Building and reusing rigs that other people can use.",
+			"lessons": [
+				{
+					"id": "rigify",
+					"title": "Rigify and ready-made rigs",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Building a full character rig by hand takes days. **Rigify**, which comes with Blender, does it in minutes."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Enable",
+										"text": "Preferences → Add-ons → Rigify."
+									},
+									{
+										"label": "Meta-rig",
+										"text": "Shift A → Armature → Human. A simple skeleton."
+									},
+									{
+										"label": "Fit",
+										"text": "In Edit Mode, move its joints into your character. This is the part that needs care."
+									},
+									{
+										"label": "Generate",
+										"text": "One button builds the full rig with IK, FK, fingers and a face."
+									},
+									{
+										"label": "Bind",
+										"text": "Parent the mesh to the generated rig with automatic weights."
+									}
+								]
+							},
+							"caption": "The Rigify way."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "rigify",
+								"alt": "A generated rig. Red, yellow and blue: IK, middle and FK controls."
+							},
+							"caption": "A generated rig. Red, yellow and blue: IK, middle and FK controls."
+						},
+						{
+							"t": "p",
+							"text": "Behind the scenes it makes three layers of bones: **DEF** bones move the skin, **MCH** bones do the mechanics, **ORG** bones copy your meta-rig. You only touch the controls."
+						},
+						{
+							"t": "p",
+							"text": "There are meta-rigs for people, cats, wolves, horses, birds and sharks. And you can build your own from parts: one `limbs.arm`, one `spines.super_head`."
+						},
+						{
+							"t": "note",
+							"text": "The **Blender Tools** in this repository include rig builders for characters, vehicles and props, with corrective shapes."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What do you adjust by hand in Rigify?",
+							"choices": [
+								"The joints of the meta-rig",
+								"The DEF bones",
+								"The shape of the controls"
+							],
+							"answer": 0,
+							"why": "Everything is generated from their positions."
+						},
+						{
+							"q": "Which bones have the weights for the skin?",
+							"choices": [
+								"DEF",
+								"MCH"
+							],
+							"answer": 0,
+							"why": "DEF stands for deform."
+						}
+					]
+				},
+				{
+					"id": "rig-habits",
+					"title": "Rigs that don't break",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A rig is used by someone in a hurry, often you. These habits are what separate a rig that people like from one they work around."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Controls have shapes.** A bone can look like any mesh: a circle around the waist, an arrow for the foot. Pose Bone → Custom Shape.",
+								"**Lock what shouldn't move.** An elbow has one axis. Lock the others.",
+								"**A root bone** moves the whole thing. Put it on the ground, in the middle.",
+								"**Bone collections**: Controls visible, mechanics hidden.",
+								"**Zero is home.** With everything at 0, the character stands in its rest pose.",
+								"**Test with extremes** before anyone animates. Changing weights later is fine. Moving joints later ruins finished animation.",
+								"Put the character and rig in a **collection** and **link** that into your shots with a library override."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "rig-shapes",
+								"alt": "Shapes tell you what a control does, before you touch it."
+							},
+							"caption": "Shapes tell you what a control does, before you touch it."
+						},
+						{
+							"t": "see",
+							"subject": "pipeline",
+							"unit": "files",
+							"lesson": "linking",
+							"text": "Linking and overrides."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why lock two axes of an elbow?",
+							"choices": [
+								"To make rendering faster",
+								"So it can't be selected",
+								"So nobody can bend it in an impossible way"
+							],
+							"answer": 2,
+							"why": "A good rig makes mistakes hard."
+						},
+						{
+							"q": "What does a root bone do?",
+							"choices": [
+								"Bends the spine",
+								"Moves the whole character"
+							],
+							"answer": 1,
+							"why": "Place someone in the scene without touching the animation of the limbs."
+						}
+					]
+				}
+			]
+		}
+	]
+}

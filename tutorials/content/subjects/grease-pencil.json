@@ -1,0 +1,656 @@
+{
+	"id": "grease-pencil",
+	"title": "Grease Pencil: drawing in 3D",
+	"icon": "✏️",
+	"hue": 335,
+	"position": 13,
+	"summary": "2D drawing and animation inside a 3D world, from storyboard to finished cartoon.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "drawing",
+			"title": "Drawing",
+			"track": "main",
+			"stage": "Lines in space",
+			"summary": "Strokes, layers, and where the ink goes.",
+			"lessons": [
+				{
+					"id": "strokes-in-space",
+					"title": "Paper that floats in the room",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A Grease Pencil drawing looks like ink on paper. But every line is a row of **points in 3D space**. You can walk around it, bend it, light it and animate it."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "gp-front",
+								"b": "gp-side",
+								"la": "From the front",
+								"lb": "From the side"
+							},
+							"caption": "A drawing made of layers at different depths."
+						},
+						{
+							"t": "p",
+							"text": "Because lines are points and not pixels, they never get blurry, and you can **change them after drawing**: thickness, color, shape."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Storyboards",
+										"text": "Quick sketches with a camera and timing."
+									},
+									{
+										"label": "Cartoons",
+										"text": "Whole 2D films, drawn by hand."
+									},
+									{
+										"label": "Mixed films",
+										"text": "Drawn characters in 3D sets."
+									},
+									{
+										"label": "Notes",
+										"text": "Scribbles on a model: \"make this rounder\"."
+									},
+									{
+										"label": "Effects",
+										"text": "Drawn smoke, sparks and speed lines."
+									}
+								]
+							},
+							"caption": "What people make with it."
+						},
+						{
+							"t": "p",
+							"text": "Start with **File → New → 2D Animation**: a white page, a camera looking straight at it, and a drawing ready to use."
+						},
+						{
+							"t": "note",
+							"text": "Notes with the **Annotate** tool are something else: quick marks that never render."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What's a stroke made of?",
+							"choices": [
+								"Pixels",
+								"Points in space",
+								"Faces"
+							],
+							"answer": 1,
+							"why": "That's why you can reshape it, and why it stays sharp."
+						},
+						{
+							"q": "Which template opens a ready drawing page?",
+							"choices": [
+								"General",
+								"2D Animation"
+							],
+							"answer": 1,
+							"why": "It has the camera, the layers and a clean background."
+						}
+					]
+				},
+				{
+					"id": "where-ink-goes",
+					"title": "Where does the line land?",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Your pen moves on a flat screen. Blender must decide **how deep** in space the line is. Two settings answer that, in the header."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Stroke Placement: Origin",
+									"On a plane through the object's origin. The usual."
+								],
+								[
+									"3D Cursor",
+									"On a plane through the cursor."
+								],
+								[
+									"Surface",
+									"On top of whatever 3D object is under your pen. Drawing on a character's face."
+								],
+								[
+									"Stroke",
+									"On another stroke."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "And **Drawing Plane** says how that plane is turned: Front (X-Z), Side, Top, or facing your view."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "gp-surface",
+								"alt": "Drawn directly on a surface."
+							},
+							"caption": "Drawn directly on a surface."
+						},
+						{
+							"t": "note",
+							"text": "Lines look right from the front and are scattered when you turn? You drew with the wrong placement. Select all, then **Stroke → Reproject**."
+						},
+						{
+							"t": "p",
+							"text": "**Guides** help the hand: circles, radial lines, parallels, a grid. **Stabilize Stroke** drags the line behind your pen, for calm curves."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want to draw eyebrows on a 3D head. Which placement?",
+							"choices": [
+								"Origin",
+								"Surface"
+							],
+							"answer": 1,
+							"why": "The strokes stick to the head, with a small offset you choose."
+						},
+						{
+							"q": "What does Reproject do?",
+							"choices": [
+								"Deletes them",
+								"Colors them",
+								"Puts strokes back onto a chosen plane"
+							],
+							"answer": 2,
+							"why": "A rescue for lines drawn at mixed depths."
+						}
+					]
+				},
+				{
+					"id": "materials-layers",
+					"title": "Materials, layers, masks",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "In Grease Pencil, **materials** are your ink pots. Each has a **stroke** color and a **fill** color, and either can be switched off."
+						},
+						{
+							"t": "p",
+							"text": "**Layers** are sheets of clear film, one above the other: background, body, lines, light."
+						},
+						{
+							"t": "visual",
+							"v": "Tree",
+							"props": {
+								"root": {
+									"label": "Drawing: Fox",
+									"icon": "✏️",
+									"text": "One Grease Pencil object.",
+									"children": [
+										{
+											"label": "Lines",
+											"icon": "▤",
+											"text": "Top layer. Ink only. Locked while you color."
+										},
+										{
+											"label": "Shadow",
+											"icon": "▤",
+											"text": "Blend mode Multiply. Masked by Color, so it stays inside the fox."
+										},
+										{
+											"label": "Color",
+											"icon": "▤",
+											"text": "Fills. The Fill tool puts paint between lines."
+										},
+										{
+											"label": "Sketch",
+											"icon": "▤",
+											"text": "Bottom layer, faint blue. Hidden at the end."
+										}
+									]
+								}
+							},
+							"caption": "A sensible set of layers."
+						},
+						{
+							"t": "list",
+							"items": [
+								"A layer can be **masked** by another: draw shadows freely, and they only show inside the body.",
+								"Layers can have a **parent**, such as a bone. A quick way to a cutout puppet.",
+								"**Blend modes** and opacity work as in a painting program.",
+								"**Fill** needs closed shapes. Small gaps? Raise **Gap Closure**, or draw a helper line."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "gp-layers",
+								"alt": "The same fox, layer by layer."
+							},
+							"caption": "The same fox, layer by layer."
+						},
+						{
+							"t": "p",
+							"text": "**Colors** can come from the material (change once and it changes everywhere) or be painted per point (**Color Attribute**), for soft shading."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want shadows that never spill over the outline. What do you use?",
+							"choices": [
+								"A thicker line",
+								"A separate object",
+								"A layer mask"
+							],
+							"answer": 2,
+							"why": "The shadow layer shows only where the color layer has paint."
+						},
+						{
+							"q": "The Fill tool floods the whole page. Why?",
+							"choices": [
+								"The outline has a gap",
+								"Wrong material"
+							],
+							"answer": 0,
+							"why": "Gap Closure bridges small ones."
+						}
+					]
+				},
+				{
+					"id": "brushes-and-editing",
+					"title": "Brushes, sculpting, cleaning up",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "After drawing, you have several modes for fixing."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Draw Mode",
+									"Pencil, Pen, Ink, Airbrush, Marker, Fill, Erasers. Shape tools for lines, arcs, curves, boxes and circles."
+								],
+								[
+									"Edit Mode",
+									"Move points and strokes. Alt S makes them thicker. Points, strokes, or the parts between crossings."
+								],
+								[
+									"Sculpt Mode",
+									"Push, Smooth, Thickness, Strength, Randomize, Grab, Twist, Pinch, Clone. The nicest way to improve a line."
+								],
+								[
+									"Vertex Paint",
+									"Tint, blur and average colors."
+								],
+								[
+									"Weight Paint",
+									"How much a bone moves each point."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "gp-brush-before",
+								"b": "gp-brush-after",
+								"la": "Quick sketch",
+								"lb": "After Smooth and Thickness"
+							},
+							"caption": "A minute of sculpting."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Simplify** removes extra points. Fewer points are easier to edit and animate.",
+								"**Interpolate** fills in between two drawings: `Ctrl E`.",
+								"**Trim** cuts lines where they cross.",
+								"A stroke has a **start and an end**. Line caps, dashes and the Build modifier depend on it.",
+								"Convert to a **curve** or **mesh**, and back. **Trace Image** turns a black and white picture into strokes."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your line shakes. What's the quickest cure?",
+							"choices": [
+								"The Smooth brush in Sculpt Mode",
+								"Draw it again",
+								"A thicker line"
+							],
+							"answer": 0,
+							"why": "One or two passes calm the line and keep its shape."
+						},
+						{
+							"q": "Which key changes thickness in Edit Mode?",
+							"choices": [
+								"Alt S",
+								"S"
+							],
+							"answer": 0,
+							"why": "The same key that fattens a mesh."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "animating",
+			"title": "Animating drawings",
+			"track": "main",
+			"stage": "Lines that move",
+			"summary": "Frame by frame, cutouts, and effects.",
+			"lessons": [
+				{
+					"id": "frame-by-frame",
+					"title": "Frame by frame",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Here a keyframe is **a whole drawing**. It stays on screen until the next one. There's nothing in between, unless you draw it."
+						},
+						{
+							"t": "visual",
+							"v": "OnionLab",
+							"caption": "Onion skins: green is what came before, blue is what comes next."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Keys",
+										"text": "The most important poses. Two to five drawings."
+									},
+									{
+										"label": "Breakdowns",
+										"text": "How it gets from one to the next."
+									},
+									{
+										"label": "In-betweens",
+										"text": "The rest. Closer together for slow, farther apart for fast."
+									},
+									{
+										"label": "Clean-up",
+										"text": "A new layer, tidy lines over the rough ones."
+									},
+									{
+										"label": "Color",
+										"text": "Fill on a layer below."
+									}
+								]
+							},
+							"caption": "Rough to clean, as cartoons have always been made."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Drawing with **Auto Keying** on makes a new drawing at the current frame. **Additive Drawing** starts from a copy of the last one.",
+								"**On twos**: hold each drawing for two frames. 12 drawings per second is the normal look of cartoons.",
+								"**Multiframe** editing changes several drawings at once.",
+								"**Interpolate Sequence** makes in-betweens for simple shapes, if both drawings have the same strokes."
+							]
+						},
+						{
+							"t": "see",
+							"subject": "animation",
+							"unit": "craft",
+							"text": "Timing, spacing and anticipation are the same in 2D."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What's between two Grease Pencil keyframes?",
+							"choices": [
+								"A blend of both",
+								"An empty page",
+								"The first drawing, held"
+							],
+							"answer": 2,
+							"why": "Each key is a complete drawing."
+						},
+						{
+							"q": "A second of film, animated on twos at 24 fps. How many drawings?",
+							"choices": [
+								"12",
+								"24",
+								"6"
+							],
+							"answer": 0,
+							"why": "Each one is held for two frames."
+						}
+					]
+				},
+				{
+					"id": "puppets",
+					"title": "Puppets instead of redrawing",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Drawing everything 12 times a second is lovely, and slow. A **cutout** character is drawn once and moved like a paper puppet."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "gp-puppet",
+								"alt": "One drawing, three poses, moved by bones."
+							},
+							"caption": "One drawing, three poses, moved by bones."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Draw each part on its own layer, with overlapping round ends at the joints.",
+								"Add an **armature** and an Armature modifier, or parent each layer to a bone.",
+								"Draw several mouths and hands, and switch between them with the **Time Offset** modifier in **Fixed Frame** mode.",
+								"Use a **Lattice** to bend a whole head for a slight turn.",
+								"**Hook** a few points to an empty for a wagging tail."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Mix both ways: puppet for talking, real drawings for the big jump."
+						}
+					],
+					"quiz": [
+						{
+							"q": "How do you switch between eight drawn mouths?",
+							"choices": [
+								"A Time Offset modifier that shows a chosen frame",
+								"Eight objects",
+								"Eight armatures"
+							],
+							"answer": 0,
+							"why": "Each mouth is on its own frame, and you key the frame number."
+						},
+						{
+							"q": "What prevents gaps at a puppet's elbow?",
+							"choices": [
+								"Thicker lines",
+								"Round, overlapping ends"
+							],
+							"answer": 1,
+							"why": "As in a jointed paper doll."
+						}
+					]
+				},
+				{
+					"id": "effects-and-3d",
+					"title": "Effects, modifiers and a 3D world",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "**Modifiers** change the points. **Visual effects** change the finished picture of the drawing."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "gpfx-blur",
+										"label": "Blur",
+										"text": "Soft focus, also by the camera's depth of field."
+									},
+									{
+										"src": "gpfx-glow",
+										"label": "Glow",
+										"text": "Light around bright parts."
+									},
+									{
+										"src": "gpfx-shadow",
+										"label": "Shadow",
+										"text": "A copy behind, moved and tinted."
+									},
+									{
+										"src": "gpfx-rim",
+										"label": "Rim",
+										"text": "A light or dark edge inside the shape."
+									},
+									{
+										"src": "gpfx-pixel",
+										"label": "Pixelate",
+										"text": "Chunky squares."
+									},
+									{
+										"src": "gpfx-swirl",
+										"label": "Swirl and Wave",
+										"text": "Bend the picture itself."
+									}
+								]
+							},
+							"caption": "The fox with each effect. There's also Flip and Colorize."
+						},
+						{
+							"t": "p",
+							"text": "**In a 3D world**: use the drawing like any object. Put trees in front and behind, and a moving camera gives real parallax. **Use Lights** on a layer lets lamps tint it."
+						},
+						{
+							"t": "p",
+							"text": "**Line Art** goes the other way: it draws outlines of 3D objects. Combine it with **Noise** and **Thickness**, and a model looks hand-drawn."
+						},
+						{
+							"t": "p",
+							"text": "**Noise** with a step of 3 or 4 frames makes a still drawing \"boil\", as if redrawn."
+						},
+						{
+							"t": "note",
+							"text": "Grease Pencil objects render in EEVEE and Cycles alike, together with your 3D scene."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want a drawing to feel alive while nothing happens. What do you add?",
+							"choices": [
+								"A Noise modifier with a step of a few frames",
+								"A Glow effect",
+								"More layers"
+							],
+							"answer": 0,
+							"why": "The lines shiver slightly, as redrawn ones do."
+						},
+						{
+							"q": "What gives a drawn landscape real depth?",
+							"choices": [
+								"Blur everything",
+								"Layers at different distances and a moving camera"
+							],
+							"answer": 1,
+							"why": "Near things slide past far ones."
+						}
+					]
+				},
+				{
+					"id": "storyboard",
+					"title": "Storyboards and animatics",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A storyboard answers **what do we see, and for how long**, before anyone builds anything. It's the cheapest place to make mistakes."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Thumbnails",
+										"text": "Tiny, ugly drawings. One per shot."
+									},
+									{
+										"label": "Boards",
+										"text": "Bigger, still loose. Who, where, what moves."
+									},
+									{
+										"label": "Timing",
+										"text": "Put them in the Video Sequencer with sound. That's an animatic."
+									},
+									{
+										"label": "Watch",
+										"text": "Is it clear? Boring? Too long?"
+									},
+									{
+										"label": "Cut",
+										"text": "Throw away what you don't need. Nothing has cost you anything yet."
+									}
+								]
+							},
+							"caption": "One afternoon that saves weeks."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**File → New → Storyboarding** sets up a workspace with a drawing and a timeline together.",
+								"Mark camera moves with arrows and frames.",
+								"Arrows, words and stick figures are fine. It only has to be understood."
+							]
+						},
+						{
+							"t": "note",
+							"text": "The **Storyboard** tool in this repository's Blender Tools keeps this down to a few buttons."
+						},
+						{
+							"t": "see",
+							"subject": "video-editing",
+							"text": "Putting drawings and sound in order."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What's an animatic?",
+							"choices": [
+								"A storyboard with timing and sound",
+								"A finished cartoon",
+								"A type of camera"
+							],
+							"answer": 0,
+							"why": "You can watch the film before it exists."
+						},
+						{
+							"q": "When is it cheapest to delete a scene?",
+							"choices": [
+								"After rendering",
+								"While it's a sketch"
+							],
+							"answer": 1,
+							"why": "A drawing takes a minute. A shot takes weeks."
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,536 @@
+{
+	"id": "projects",
+	"title": "Guided projects",
+	"icon": "🛠️",
+	"hue": 15,
+	"position": 17,
+	"summary": "Build eight small things from start to finish. Each uses ideas from several courses and tells you which.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "first",
+			"title": "First steps",
+			"track": "main",
+			"stage": "Start small",
+			"summary": "Half an hour each. No experience needed.",
+			"lessons": [
+				{
+					"id": "mug",
+					"title": "A mug on a table",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Your first real picture: model, material, light, camera, render."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "proj-mug",
+								"alt": "What you'll have at the end."
+							},
+							"caption": "What you'll have at the end."
+						},
+						{
+							"t": "p",
+							"text": "**The mug**"
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Delete the cube: click it and press `X`. Then `Shift A` → Mesh → Cylinder. In the last command panel: 32 vertices, radius 0.04 m, depth 0.09 m.",
+								"`Numpad .` to go there. `Tab` into Edit Mode, `3` for faces, and click the top.",
+								"`I` to inset by a few millimeters. That's the rim. `E`, then move down almost to the bottom.",
+								"Look from the side (`Numpad 3`). `Ctrl R` over the wall twice, for loops where the handle joins.",
+								"Select one outside face at each of those heights, one above the other. `F3` → **Bridge Edge Loops** joins them. Add cuts and a **profile** in the last command panel, to make an arc.",
+								"`Tab` out. `Ctrl 2` adds a Subdivision Surface modifier. Right-click → Shade Smooth. Edges too soft? Bevel the rim and the bottom."
+							]
+						},
+						{
+							"t": "p",
+							"text": "**The rest**"
+						},
+						{
+							"t": "steps",
+							"items": [
+								"`Shift A` → Mesh → Plane, scaled up: the table. Put the mug on it with Face snapping.",
+								"Material Properties → New. Base Color warm red, Roughness 0.25. The table: brown, roughness 0.6.",
+								"Turn the lamp into an **Area** lamp: size 0.5 m, power 10 W, half a meter to the side and above.",
+								"Look at the mug from a nice angle and press `Ctrl Alt Numpad 0`: the camera is there now. Focal length 85 mm.",
+								"Render Properties → Cycles, and `F12`. Save with **Image → Save As**."
+							]
+						},
+						{
+							"t": "note",
+							"text": "It's small, because mugs are small. Real size makes light and focus behave."
+						},
+						{
+							"t": "see",
+							"subject": "modeling",
+							"unit": "editing",
+							"text": "Inset, extrude and loop cut are explained there."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why is the lamp only 10 watts?",
+							"choices": [
+								"Mugs melt otherwise",
+								"Cycles can't do more",
+								"It's close, and the scene is small"
+							],
+							"answer": 2,
+							"why": "Light falls off with the square of the distance."
+						},
+						{
+							"q": "Which step makes the rim?",
+							"choices": [
+								"Extrude",
+								"Inset"
+							],
+							"answer": 1,
+							"why": "A smaller face inside the top leaves a ring around it."
+						}
+					]
+				},
+				{
+					"id": "ball",
+					"title": "A ball with character",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Only a ball and two curves. If you can make it feel alive, you can animate."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "proj-ball",
+								"alt": "Every second frame, laid over each other."
+							},
+							"caption": "Every second frame, laid over each other."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Add a UV Sphere. Move it up so that it touches the ground at Z = 0. `Ctrl A` → Location, then set the origin to the **bottom** of the ball (3D cursor on the ground, Set Origin → to Cursor).",
+								"Frame 1: Z = 2 m, `I`. Frame 13: Z = 0, `I`. Frame 25: Z = 1.4, `I`. Frame 35: Z = 0. Frame 45: Z = 0.8. And so on: lower and shorter each time.",
+								"Open the **Graph Editor**. On the ground keys, press `V` → Vector, so the curve comes to a point. At the top, leave them flat and make the handles long, for hang time.",
+								"X location: a key at the start and at the end, `T` → Linear. Now it travels.",
+								"Squash: on each ground key, scale Z = 0.7 and X, Y = 1.2. One frame before and after: Z = 1.15, X, Y = 0.93. At the top: 1, 1, 1.",
+								"Roll it: rotate around Y, linear."
+							]
+						},
+						{
+							"t": "p",
+							"text": "**Then make two more**: a bowling ball (hardly bounces, no squash) and a balloon (falls slowly, drifts). Same ball, other curves."
+						},
+						{
+							"t": "see",
+							"subject": "animation",
+							"unit": "craft",
+							"lesson": "timing-spacing",
+							"text": "Why this works: timing and spacing."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why do the ground keys need a sharp corner?",
+							"choices": [
+								"So the ball stays longer on the ground",
+								"To save keys",
+								"The ball changes direction in an instant"
+							],
+							"answer": 2,
+							"why": "A rounded curve would make it float over the floor."
+						},
+						{
+							"q": "How do you make it look heavier?",
+							"choices": [
+								"A bigger ball",
+								"Less bounce, quicker settling, hardly any squash"
+							],
+							"answer": 1,
+							"why": "Weight is shown by movement only."
+						}
+					]
+				},
+				{
+					"id": "island",
+					"title": "A low-poly island",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Flat colors, few faces, a lot of charm. And you'll see that simple is a style, not a stage."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "proj-island",
+								"alt": "About 1,500 faces."
+							},
+							"caption": "About 1,500 faces."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Add an **Ico Sphere**, 3 subdivisions. In Edit Mode, box-select the upper half in X-ray (`Alt Z`) and scale Z to almost 0.",
+								"Turn on proportional editing (`O`) with **Random** falloff and pull the bottom down: a floating rock.",
+								"`Tab` out. Leave it **flat shaded**. The facets are the style.",
+								"Trees: a cone with 6 sides, then two more, bigger, below. A thin cylinder as the trunk. Join with `Ctrl J`.",
+								"Copies with `Alt D`, placed with Face snapping, each turned and scaled a little.",
+								"Water: a disc with a bluish, half-clear material.",
+								"Three or four materials with plain colors. Pick them from a photo you like.",
+								"A **Sun** at a low angle, slightly orange. World: light blue. EEVEE, and `F12`."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Few colors are what hold it together. When it looks messy, take away a color."
+						},
+						{
+							"t": "see",
+							"subject": "lighting",
+							"unit": "light",
+							"text": "Sun and world light."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why Alt D for the trees?",
+							"choices": [
+								"Change one tree and all of them change",
+								"It's faster to type",
+								"They look different that way"
+							],
+							"answer": 0,
+							"why": "They share one mesh."
+						},
+						{
+							"q": "Why no smooth shading?",
+							"choices": [
+								"It renders slower",
+								"The visible facets are the look"
+							],
+							"answer": 1,
+							"why": "Smooth shading would hide them."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "next",
+			"title": "Next steps",
+			"track": "main",
+			"stage": "Go further",
+			"summary": "An afternoon each, for when the basics feel easy.",
+			"lessons": [
+				{
+					"id": "forest",
+					"title": "A forest by rules",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "You'll place two thousand trees without placing any."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "proj-forest",
+								"alt": "One ground, three trees, one node setup."
+							},
+							"caption": "One ground, three trees, one node setup."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Ground: a Grid, 100 × 100 vertices, 40 m. A Displace modifier with a Clouds texture, or `O` and pull hills.",
+								"Three simple trees in a collection called `Trees`. Origins at the bottom, scale applied.",
+								"On the ground: **Geometry Nodes** modifier, New.",
+								"**Distribute Points on Faces** (Poisson Disk, minimum distance 0.8 m) → **Instance on Points**. **Collection Info** with `Trees`, Separate Children and Reset Children on → Instance. Turn on **Pick Instance**.",
+								"**Join Geometry** with the ground, or it disappears.",
+								"Rotation: Random Value, Z from 0 to 360 degrees. Scale: Random Value 0.7 to 1.3.",
+								"Clearings: a **Noise Texture** (scale 0.1) → Color Ramp → Density Factor.",
+								"No trees on cliffs: **Normal** → Separate XYZ → Z → Compare greater than 0.8 → Selection.",
+								"Camera low, mist in the world volume (0.01), sun from behind."
+							]
+						},
+						{
+							"t": "see",
+							"subject": "geometry-nodes",
+							"unit": "building",
+							"text": "How each of these nodes works."
+						}
+					],
+					"quiz": [
+						{
+							"q": "The ground disappears after you add the nodes. What's missing?",
+							"choices": [
+								"Join Geometry with the original mesh",
+								"A material",
+								"The camera"
+							],
+							"answer": 0,
+							"why": "The output shows only what reaches it."
+						},
+						{
+							"q": "Which value keeps trees off steep walls?",
+							"choices": [
+								"The noise",
+								"The Z of the normal"
+							],
+							"answer": 1,
+							"why": "Near 1 it's flat, near 0 it's a wall."
+						}
+					]
+				},
+				{
+					"id": "robot",
+					"title": "Rig and animate a small robot",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Hard parts, so no weight painting. A perfect first rig."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "proj-robot",
+								"alt": "Seven parts, six bones."
+							},
+							"caption": "Seven parts, six bones."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Build it from simple shapes: body, head, two arms, two legs, antenna. **Separate objects**, with origins at the joints.",
+								"Add an armature. In Edit Mode, draw a bone from hips to chest, extrude the head, and add an arm and a leg on one side.",
+								"Name them `arm.L`, `leg.L`. **Armature → Symmetrize**.",
+								"Parent rigidly: select a part, then the armature, go into **Pose Mode**, click the bone, `Ctrl P` → **Bone**. Repeat.",
+								"Legs: split into two bones. On the lower one, `Shift Ctrl C` → **Inverse Kinematics**, with a foot bone (no parent) as target, chain length 2.",
+								"Body: moving it down now bends the knees. The feet stay put. That's the moment it gets fun.",
+								"Antenna: a **Damped Track** to a small empty that follows late, or two keys with overlap.",
+								"Animate a wave: anticipation down, arm up, three waves, arm down, settle."
+							]
+						},
+						{
+							"t": "see",
+							"subject": "rigging",
+							"unit": "controls",
+							"text": "IK, constraints and drivers."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why is no weight painting needed?",
+							"choices": [
+								"Robots have no points",
+								"IK does it",
+								"Each rigid part follows just one bone"
+							],
+							"answer": 2,
+							"why": "Blended weights are only needed where something bends."
+						},
+						{
+							"q": "What must be true of the foot target bone?",
+							"choices": [
+								"It must not be a child of the leg chain",
+								"It must be the child of the leg"
+							],
+							"answer": 0,
+							"why": "Otherwise it would chase itself."
+						}
+					]
+				},
+				{
+					"id": "product",
+					"title": "A product turntable",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "The kind of picture that pays bills. All about light and reflections."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "proj-product",
+								"alt": "One bottle, three area lamps, one curved wall."
+							},
+							"caption": "One bottle, three area lamps, one curved wall."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Bottle: draw half its outline as a mesh, then **Screw** or **Spin** by 360 degrees. Solidify for the glass's thickness. Subdivision on top.",
+								"Backdrop: a plane whose back edge is extruded up, with a big bevel. No visible horizon.",
+								"Glass: Transmission 1, roughness 0, IOR 1.45. Liquid: its own mesh, slightly **overlapping** the glass wall. Cap: metal, roughness 0.3.",
+								"Light the **reflections**. A tall, thin area lamp on each side draws the edges of the bottle. One from behind shines through.",
+								"Black card trick: dark planes beside the bottle give glass a dark outline on a white background.",
+								"Label: a small curved piece in front of the glass, or a Mix Shader with a mask.",
+								"Parent the camera to an empty. Rotate it 360 degrees over 120 frames, linear. Last frame 120, key on 121, so the loop doesn't stutter.",
+								"Cycles, noise threshold 0.02, denoise, bounces for transmission 12."
+							]
+						},
+						{
+							"t": "see",
+							"subject": "lighting",
+							"unit": "light",
+							"lesson": "soft-hard",
+							"text": "Big and small lamps."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What are you really lighting with a shiny object?",
+							"choices": [
+								"What it reflects",
+								"Its diffuse color",
+								"The floor"
+							],
+							"answer": 0,
+							"why": "Glass and metal show their surroundings. So you design those."
+						},
+						{
+							"q": "Why is the second key on frame 121 and not on 120?",
+							"choices": [
+								"Frame 121 equals frame 1, which would be shown twice",
+								"120 can't be divided"
+							],
+							"answer": 0,
+							"why": "Then the loop runs without a pause."
+						}
+					]
+				},
+				{
+					"id": "cartoon",
+					"title": "Ten seconds of cartoon",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Sketch, clean up, color, cut, and add sound."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "proj-cartoon",
+								"alt": "One scene, two drawings per pose."
+							},
+							"caption": "One scene, two drawings per pose."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"**File → New → 2D Animation**. Layer `Sketch`, light blue.",
+								"Thumbnails: five small boxes on paper. Someone waits. Something falls on them. Reaction.",
+								"Rough poses at frames 1, 25, 49, 60, 72. Play. Too fast? Move keys in the Dope Sheet.",
+								"Breakdowns between, with onion skins. The fall: four drawings, farther and farther apart.",
+								"Layer `Lines`: clean ink. Layer `Color` below it: Fill tool.",
+								"Background as a separate object, farther back. A small camera move now gives depth.",
+								"A shake when it lands: Noise modifier on the camera's location, only for frames 60 to 70.",
+								"Render PNGs. **File → New → Video Editing**, add the frames, add two sounds. The impact one frame **before** the picture feels right."
+							]
+						},
+						{
+							"t": "see",
+							"subject": "grease-pencil",
+							"unit": "animating",
+							"text": "Frame by frame."
+						}
+					],
+					"quiz": [
+						{
+							"q": "The falling thing should speed up. How do the drawings lie?",
+							"choices": [
+								"Farther and farther apart",
+								"Evenly spaced",
+								"Closer and closer together"
+							],
+							"answer": 0,
+							"why": "More distance per frame is more speed."
+						},
+						{
+							"q": "Why draw the background as its own object?",
+							"choices": [
+								"It's a rule",
+								"It can sit farther back, giving parallax"
+							],
+							"answer": 1,
+							"why": "One drawing for the whole scene, and depth for free."
+						}
+					]
+				},
+				{
+					"id": "shot",
+					"title": "A 3D thing in your own video",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Put something impossible on your kitchen table."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "proj-shot",
+								"alt": "The table was filmed. The object wasn't there. (Here the \"film\" is a render as well.)"
+							},
+							"caption": "The table was filmed. The object wasn't there. (Here the \"film\" is a render as well.)"
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Film eight seconds. Move **sideways**, slowly. Something flat, with lots of texture: newspaper is ideal. Lock focus and exposure.",
+								"Movie Clip Editor: open the clip, **Set Scene Frames**, **Prefetch**.",
+								"**Detect Features**, then track with `Ctrl T`. Clean out what slips. Keep more than eight on every frame.",
+								"Keyframes A and B with a wide sideways shift between them. **Solve**. Under 1 pixel? Good.",
+								"Pick three points on the table: **Floor**. One: **Origin**. Two with a known distance: **Set Scale**.",
+								"**Setup Tracking Scene**. A floor with a shadow catcher appears.",
+								"Put your object at the origin. Play. It has to stick. If it slides, solve again.",
+								"Light: one lamp where the window was, as big as the window. A photo of the kitchen as a dim world.",
+								"Compositor: 3D over film, match blacks, add grain, blur a trace."
+							]
+						},
+						{
+							"t": "see",
+							"subject": "compositing",
+							"unit": "footage",
+							"text": "Tracking and matching in detail."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why film sideways and not just turn the camera?",
+							"choices": [
+								"Sideways movement gives parallax, and parallax gives depth",
+								"Turning blurs the picture",
+								"It's calmer"
+							],
+							"answer": 0,
+							"why": "Without parallax, there's no 3D solve."
+						},
+						{
+							"q": "The object slides a little over the table. What do you do?",
+							"choices": [
+								"Improve the tracks and solve again",
+								"Animate against it"
+							],
+							"answer": 0,
+							"why": "A bad solve can't be hidden further down the line."
+						}
+					]
+				}
+			]
+		}
+	]
+}

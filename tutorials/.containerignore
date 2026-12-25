@@ -1,0 +1,9 @@
+.git
+app.env
+data
+backups
+.deploy
+bin
+web/build
+web/node_modules
+web/.svelte-kit

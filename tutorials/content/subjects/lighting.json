@@ -1,0 +1,811 @@
+{
+	"id": "lighting",
+	"title": "Lights and cameras",
+	"icon": "💡",
+	"hue": 50,
+	"position": 8,
+	"summary": "Making a picture out of a scene: what light does, how to place it, and how a camera tells the story.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "light",
+			"title": "Understanding light",
+			"track": "main",
+			"stage": "Light",
+			"summary": "Size, distance, color: three things that explain every lamp.",
+			"lessons": [
+				{
+					"id": "four-lamps",
+					"title": "Four lamps",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Blender has only four kinds of lamp. They differ in one thing: **where the light comes from**. One spot, one direction, a cone, or a whole panel."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "lamp-point",
+										"label": "Point",
+										"text": "A bulb. Shines everywhere from one spot, and fades with distance."
+									},
+									{
+										"src": "lamp-sun",
+										"label": "Sun",
+										"text": "Parallel light from infinitely far away. Its position doesn't matter, only its direction. Doesn't fade."
+									},
+									{
+										"src": "lamp-spot",
+										"label": "Spot",
+										"text": "A cone. Theater, flashlight, car headlight. Blend softens the rim."
+									},
+									{
+										"src": "lamp-area",
+										"label": "Area",
+										"text": "A glowing panel. Windows, softboxes, screens. The most useful for beautiful light."
+									}
+								]
+							},
+							"caption": "The same scene under each one."
+						},
+						{
+							"t": "p",
+							"text": "Lamp power is measured in **watts** and the sun in **watts per square meter**. These are watts of light, not what's written on a bulb's box: a household bulb is only a few. A desk needs about 10 to 50, a room 100 to 1,000. The sun is around 1 to 5 for most pictures."
+						},
+						{
+							"t": "p",
+							"text": "**Color** can be set by temperature: 2,700 K is a warm bulb, 6,500 K daylight, 10,000 K blue shade."
+						},
+						{
+							"t": "note",
+							"text": "Glowing objects light the scene as well: any mesh with an Emission material. For a light that matters, a real lamp gives less noise."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You move a Sun lamp 100 meters to the left. What changes in the picture?",
+							"choices": [
+								"Nothing",
+								"It gets darker",
+								"The shadows get softer"
+							],
+							"answer": 0,
+							"why": "Only its rotation counts. All its rays are parallel."
+						},
+						{
+							"q": "You want light like a big window. Which lamp?",
+							"choices": [
+								"Area",
+								"Point"
+							],
+							"answer": 0,
+							"why": "A large panel gives broad, soft light."
+						}
+					]
+				},
+				{
+					"id": "soft-hard",
+					"title": "Soft or hard: size decides",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Why is a cloudy day soft and a flashlight harsh? Not because of power. Because of **size**, as seen from the thing being lit."
+						},
+						{
+							"t": "visual",
+							"v": "ShadowLab",
+							"caption": "Make the light bigger, then move it away. Watch the edge of the shadow."
+						},
+						{
+							"t": "p",
+							"text": "From a spot at the edge of the shadow you can see **part** of the lamp. That's why it's half dark. A big lamp has a wide zone of \"part\". A tiny one has none."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "soft-small",
+								"b": "soft-big",
+								"la": "A 5 cm light",
+								"lb": "A 2 m light"
+							},
+							"caption": "Same place, same power."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Bigger or closer**: softer. Kind to faces, gentle, calm.",
+								"**Smaller or farther**: harder. Dramatic, shows texture.",
+								"The sun is huge but so far away that it looks small: hard shadows. A cloud turns the whole sky into the lamp."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Things that touch the ground have a sharp shadow there and a soft one farther up. If all your shadows are equally sharp, it looks fake."
+						}
+					],
+					"quiz": [
+						{
+							"q": "How do you soften a shadow without changing brightness?",
+							"choices": [
+								"Make the lamp bigger",
+								"Raise its power",
+								"Change its color"
+							],
+							"answer": 0,
+							"why": "The total light stays the same, but it comes from more directions."
+						},
+						{
+							"q": "Why are shadows hard in bright sunshine?",
+							"choices": [
+								"The sun is very strong",
+								"The sun looks small from here"
+							],
+							"answer": 1,
+							"why": "It covers only half a degree of the sky."
+						}
+					]
+				},
+				{
+					"id": "falloff-of-light",
+					"title": "Why light fades so fast",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Move twice as far from a lamp and you get a **quarter** of the light, not half. The same light has to cover four times the area."
+						},
+						{
+							"t": "visual",
+							"v": "FunctionPlot",
+							"props": {
+								"fns": [
+									{
+										"expr": "p/x^2",
+										"label": "light at distance x"
+									}
+								],
+								"params": [
+									{
+										"name": "p",
+										"label": "lamp power",
+										"min": 0.5,
+										"max": 8,
+										"step": 0.5,
+										"value": 4
+									}
+								],
+								"x": [
+									0.5,
+									6
+								],
+								"y": [
+									0,
+									8
+								],
+								"xLabel": "distance (m)",
+								"yLabel": "light"
+							},
+							"caption": "Raise the power. Far away hardly changes, and close by explodes."
+						},
+						{
+							"t": "math",
+							"text": "light = power ÷ distance²",
+							"note": "The inverse square law."
+						},
+						{
+							"t": "p",
+							"text": "What this means for you:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"One lamp **close** to a face: bright face, dark room. The same lamp **far away**: both are lit evenly.",
+								"Moving a lamp from 1 m to 2 m needs four times the power.",
+								"The sun doesn't fade in a scene, since a few meters are nothing next to 150 million kilometers."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "falloff-near",
+								"b": "falloff-far",
+								"la": "Lamp 0.7 m away",
+								"lb": "Lamp 5 m away, stronger"
+							},
+							"caption": "The face is equally bright in both."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You move a lamp from 2 m to 6 m. How much light is left?",
+							"choices": [
+								"A third",
+								"A ninth",
+								"Half"
+							],
+							"answer": 1,
+							"why": "Three times as far means 3 × 3 = 9 times less."
+						},
+						{
+							"q": "You want only the actor lit and the wall dark. Where does the lamp go?",
+							"choices": [
+								"Far away",
+								"Close to the actor"
+							],
+							"answer": 1,
+							"why": "The wall is then many times farther from it than the actor is."
+						}
+					]
+				},
+				{
+					"id": "three-point",
+					"title": "Key, fill, rim",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A single recipe has lit portraits for a hundred years. It's not a rule. It's a way to **think about what each lamp is for**."
+						},
+						{
+							"t": "visual",
+							"v": "ThreePoint",
+							"caption": "Switch them on one at a time. Then give the fill no more than half the key's power."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Key**: the main light. Its side and height set the mood. 45 degrees to the side and above is natural.",
+								"**Fill**: softens the key's shadows. Weak, big, often a bit bluer.",
+								"**Rim**: from behind. Draws a bright line that separates the figure from the background."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "three-key",
+										"label": "Key only",
+										"text": "Drama. Half the face disappears."
+									},
+									{
+										"src": "three-fill",
+										"label": "Key and fill",
+										"text": "Shape is still visible, and the shadows aren't lost."
+									},
+									{
+										"src": "three-all",
+										"label": "All three",
+										"text": "The figure stands out from the dark."
+									}
+								]
+							},
+							"caption": "The same head."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Black",
+										"text": "Start with no light at all, not even from the world."
+									},
+									{
+										"label": "Key",
+										"text": "Place one lamp until the shape reads well."
+									},
+									{
+										"label": "World",
+										"text": "A little sky or environment for the shadows."
+									},
+									{
+										"label": "Fill",
+										"text": "Only if the shadows are too dark."
+									},
+									{
+										"label": "Rim",
+										"text": "Only if it melts into the background."
+									},
+									{
+										"label": "Extras",
+										"text": "Small accents: a glint in the eye, a lamp in the scene."
+									}
+								]
+							},
+							"caption": "Build light in this order. Don't add the next lamp until the last one does its job."
+						},
+						{
+							"t": "note",
+							"text": "When a scene looks flat, the cure is usually **removing** a lamp."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does the rim light do?",
+							"choices": [
+								"Brightens the shadows",
+								"Makes the main shadow",
+								"Separates the figure from the background"
+							],
+							"answer": 2,
+							"why": "It comes from behind and traces the edge."
+						},
+						{
+							"q": "The picture is flat, with six lamps in it. What do you try?",
+							"choices": [
+								"A seventh lamp",
+								"Switch most of them off"
+							],
+							"answer": 1,
+							"why": "Light from everywhere erases the shadows that show shape."
+						}
+					]
+				},
+				{
+					"id": "world",
+					"title": "The world as a lamp",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Everything outside your scene is the **world**. It lights from every direction at once, and it's what shiny things reflect."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "world-gray",
+										"label": "Plain color",
+										"text": "Even and dull. Fine for tests."
+									},
+									{
+										"src": "world-sky",
+										"label": "Sky Texture",
+										"text": "A real sky from a formula. Set the sun's height and you've set the time of day."
+									},
+									{
+										"src": "world-hdri",
+										"label": "Environment image",
+										"text": "A 360 degree photo with real brightness, called an HDRI. Realistic light in one step."
+									}
+								]
+							},
+							"caption": "The same chrome and clay balls."
+						},
+						{
+							"t": "p",
+							"text": "An **HDRI** isn't a normal photo. A normal photo stops at white. In an HDRI the sun is thousands of times brighter than the sky, as it really is. That's why it throws true shadows."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Turn it: add **Texture Coordinate → Generated → Mapping** and rotate around Z.",
+								"Want its light but not its picture? **Render → Film → Transparent**, or use Light Path to show the camera something else.",
+								"**Volume** in the world fills everything with fog. Use very small numbers: 0.01 is thick."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why does an HDRI light better than an ordinary photo?",
+							"choices": [
+								"It has more pixels",
+								"It stores how bright the sun really is",
+								"It's bluer"
+							],
+							"answer": 1,
+							"why": "Ordinary photos cut off everything above white."
+						},
+						{
+							"q": "How do you hide the HDRI but keep its light?",
+							"choices": [
+								"Turn on Film → Transparent",
+								"Delete the world"
+							],
+							"answer": 0,
+							"why": "The background becomes see-through and the light stays."
+						}
+					]
+				},
+				{
+					"id": "light-control",
+					"title": "Control: who gets lit by what",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Film crews use flags and black cloth to keep light off things. In Blender you have switches that no film crew has."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Light linking**: in a lamp's Object Properties → Shading, choose which collection it lights, and separately which things may block it. A rim light only for the hero.",
+								"**Ray visibility**: hide an object from the camera, from reflections or from shadows.",
+								"**Gobo**: put something in front of the lamp. Leaves or a window frame throw a pattern, and the eye invents a whole world outside the frame.",
+								"**Lamp nodes**: an image or an **IES** file (measured light from a real fixture) in a lamp's nodes.",
+								"**Light groups** (Cycles): each group is a separate layer in the render, so you can change its brightness and color **afterward**."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "gobo-off",
+								"b": "gobo-on",
+								"la": "Plain spot",
+								"lb": "Through a window frame"
+							},
+							"caption": "One extra object."
+						}
+					],
+					"quiz": [
+						{
+							"q": "The rim light also burns out the floor. What's the cleanest fix?",
+							"choices": [
+								"Lower its power",
+								"Light linking: let it light only the character's collection",
+								"Paint the floor black"
+							],
+							"answer": 1,
+							"why": "The lamp then ignores the floor completely."
+						},
+						{
+							"q": "What is a gobo?",
+							"choices": [
+								"Something in front of a lamp that shapes its light",
+								"A type of lamp"
+							],
+							"answer": 0,
+							"why": "Blinds, leaves, a window frame, a cut-out shape."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "camera",
+			"title": "The camera",
+			"track": "main",
+			"stage": "The camera",
+			"summary": "Lens, focus and framing.",
+			"lessons": [
+				{
+					"id": "lens",
+					"title": "Focal length and distance",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A longer lens doesn't \"zoom and flatten\". Two separate things happen: the lens decides **how wide** you see, and where you stand decides **the perspective**."
+						},
+						{
+							"t": "visual",
+							"v": "LensLab",
+							"caption": "Choose \"Keep her size\" and change the lens. The trees swell behind her."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Wide** (16 to 28 mm): you must stand close. Near things loom, spaces feel big, faces get big noses.",
+								"**Normal** (35 to 50 mm): feels like being there.",
+								"**Long** (85 to 200 mm): you stand far away. Things stack up, faces look noble."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "lens-wide",
+								"b": "lens-long",
+								"la": "24 mm, up close",
+								"lb": "135 mm, far away"
+							},
+							"caption": "The head is the same size in both."
+						},
+						{
+							"t": "p",
+							"text": "Other cameras: **Orthographic** has no perspective at all (diagrams, isometric games). **Panoramic** sees around itself, for VR and domes. A **Custom** camera follows a small script."
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"Numpad 0",
+										"Look through the camera"
+									],
+									[
+										"Ctrl Alt Numpad 0",
+										"Put the camera where you're looking"
+									],
+									[
+										"N then View",
+										"Lock Camera to View: fly it"
+									],
+									[
+										"Ctrl Numpad 0",
+										"Make the selected camera active"
+									]
+								]
+							}
+						}
+					],
+					"quiz": [
+						{
+							"q": "A portrait has a big nose and small ears. What's wrong?",
+							"choices": [
+								"The camera is too close",
+								"The lens is too long",
+								"The light is too hard"
+							],
+							"answer": 0,
+							"why": "Close up, the nose is much nearer than the ears. Step back and use a longer lens."
+						},
+						{
+							"q": "What changes perspective?",
+							"choices": [
+								"The focal length by itself",
+								"The camera's distance"
+							],
+							"answer": 1,
+							"why": "The lens only crops. Try it: same position, different lens, same overlap of things."
+						}
+					]
+				},
+				{
+					"id": "focus",
+					"title": "Depth of field",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A lens has only one distance in perfect focus. Everything else is a little blurred, more so the farther it is from there. It tells the viewer **where to look**."
+						},
+						{
+							"t": "visual",
+							"v": "FocusLab",
+							"caption": "Lower the f-stop: the opening grows, and the sharp zone shrinks."
+						},
+						{
+							"t": "p",
+							"text": "Three things make more blur: a **lower f-stop**, a **longer lens**, and being **closer**."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Select the camera and turn on **Depth of Field**.",
+								"Pick a **Focus Object**, such as an empty at the actor's eyes. That beats typing a distance.",
+								"Set the f-stop. f/2.8 is strong, f/8 is subtle."
+							]
+						},
+						{
+							"t": "p",
+							"text": "**Blades** and **Ratio** shape the bright blur spots (**bokeh**): hexagons, or tall ovals like old cinema lenses."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "dof-off",
+								"b": "dof-on",
+								"la": "Everything sharp",
+								"lb": "f/1.8 on the front one"
+							},
+							"caption": "Which one tells you where to look?"
+						},
+						{
+							"t": "note",
+							"text": "Too much blur makes things look tiny, because our eyes only see that with small things up close. Good for toys, bad for mountains."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Which setting blurs the background more?",
+							"choices": [
+								"f/11",
+								"f/1.8"
+							],
+							"answer": 1,
+							"why": "A smaller number is a bigger opening."
+						},
+						{
+							"q": "A city looks like a model railway. Why?",
+							"choices": [
+								"The lens is too wide",
+								"There's too much depth of field blur"
+							],
+							"answer": 1,
+							"why": "Real cities are far away, so everything would be sharp."
+						}
+					]
+				},
+				{
+					"id": "composition",
+					"title": "Framing",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Rules of composition are really about one question: **where does the eye go first, and then?**"
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "comp-center",
+										"label": "In the middle",
+										"text": "Calm, formal, sometimes boring. Works for symmetry."
+									},
+									{
+										"src": "comp-thirds",
+										"label": "On the thirds",
+										"text": "A third from the side. Natural and lively."
+									},
+									{
+										"src": "comp-lines",
+										"label": "Leading lines",
+										"text": "Roads, rails and shadows point at the subject."
+									},
+									{
+										"src": "comp-frame",
+										"label": "A frame in the frame",
+										"text": "A doorway or branches hold the view inside."
+									},
+									{
+										"src": "comp-space",
+										"label": "Empty space",
+										"text": "Small subject, much nothing. Lonely, grand, quiet."
+									}
+								]
+							},
+							"caption": "The same subject, five framings."
+						},
+						{
+							"t": "p",
+							"text": "The eye goes to: the brightest spot, the strongest contrast, faces, and what's sharp. Make those the **same place**."
+						},
+						{
+							"t": "p",
+							"text": "In the camera's data properties, **Viewport Display → Composition Guides** draws thirds and other lines over the view. **Passepartout** darkens what's outside."
+						},
+						{
+							"t": "note",
+							"text": "Shrink the picture to a thumbnail. If you still understand it, the composition works."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Where does the eye go first?",
+							"choices": [
+								"To the top left corner",
+								"To the strongest contrast",
+								"To the darkest area"
+							],
+							"answer": 1,
+							"why": "Bright against dark, or color against gray."
+						},
+						{
+							"q": "You want a character to feel alone. Which framing?",
+							"choices": [
+								"Small, with much empty space",
+								"Fill the frame with the face"
+							],
+							"answer": 0,
+							"why": "The space around says it."
+						}
+					]
+				},
+				{
+					"id": "camera-moves",
+					"title": "Moving the camera",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Every camera move should have a reason. \"Show how big it is.\" \"Get closer to what she feels.\""
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Pan, tilt",
+									"The camera stays and turns."
+								],
+								[
+									"Dolly, truck",
+									"It travels, in or sideways. Near things slide past far ones, and you feel depth."
+								],
+								[
+									"Crane, orbit",
+									"Up, or around."
+								],
+								[
+									"Zoom",
+									"Only the lens changes. Feels flat, since perspective stays the same."
+								],
+								[
+									"Handheld",
+									"Small noise on rotation and location. Nerves, presence."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "Easy setups: parent the camera to an **empty** and turn that for an orbit. Give the camera a **Follow Path** and a **Track To** constraint for a flight that always looks at the hero."
+						},
+						{
+							"t": "p",
+							"text": "**Several cameras**: add a marker in the timeline, select a camera, and press `Ctrl B` with the mouse over the timeline. From that frame on, it films."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Start still",
+										"text": "Hold a few frames before the move begins."
+									},
+									{
+										"label": "Ease in",
+										"text": "Real cameras have weight."
+									},
+									{
+										"label": "Move",
+										"text": "Slower than you think. Then slower again."
+									},
+									{
+										"label": "Ease out",
+										"text": "Arrive gently."
+									},
+									{
+										"label": "Hold",
+										"text": "Give the viewer time to look."
+									}
+								]
+							},
+							"caption": "A move that doesn't scream \"computer\"."
+						},
+						{
+							"t": "see",
+							"subject": "animation",
+							"unit": "keys",
+							"lesson": "curves",
+							"text": "Easing in and out is done with animation curves."
+						}
+					],
+					"quiz": [
+						{
+							"q": "How do you make a smooth circle around a statue?",
+							"choices": [
+								"Parent the camera to an empty in the center and rotate it",
+								"Place 36 cameras",
+								"Zoom out slowly"
+							],
+							"answer": 0,
+							"why": "One rotation curve with two keys."
+						},
+						{
+							"q": "What's the difference between a dolly and a zoom?",
+							"choices": [
+								"None",
+								"A dolly changes perspective, a zoom doesn't"
+							],
+							"answer": 1,
+							"why": "Only moving changes how near and far things relate."
+						}
+					]
+				}
+			]
+		}
+	]
+}

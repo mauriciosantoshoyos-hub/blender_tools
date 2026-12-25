@@ -1,0 +1,924 @@
+{
+	"id": "pipeline",
+	"title": "Files, assets and automation",
+	"icon": "🧰",
+	"hue": 225,
+	"position": 16,
+	"summary": "Keeping projects in order, sharing and exporting, making Blender your own, and letting scripts do the boring part.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "files",
+			"title": "Files and projects",
+			"track": "main",
+			"stage": "Order",
+			"summary": "Saving, linking, assets.",
+			"lessons": [
+				{
+					"id": "project-order",
+					"title": "A project that survives",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Half a year from now, you'll be a stranger to this file. Be kind to that person."
+						},
+						{
+							"t": "visual",
+							"v": "Tree",
+							"props": {
+								"root": {
+									"label": "lighthouse/",
+									"icon": "📁",
+									"text": "One folder per project. Everything inside.",
+									"children": [
+										{
+											"label": "assets/",
+											"icon": "📁",
+											"text": "Characters, props and sets, each in its own .blend.",
+											"children": [
+												{
+													"label": "keeper.blend"
+												},
+												{
+													"label": "boat.blend"
+												}
+											]
+										},
+										{
+											"label": "shots/",
+											"icon": "📁",
+											"text": "One .blend per shot. They link the assets.",
+											"children": [
+												{
+													"label": "sh010.blend"
+												},
+												{
+													"label": "sh020.blend"
+												}
+											]
+										},
+										{
+											"label": "textures/",
+											"icon": "📁",
+											"text": "Pictures."
+										},
+										{
+											"label": "cache/",
+											"icon": "📁",
+											"text": "Simulations. Can be deleted and made again."
+										},
+										{
+											"label": "render/",
+											"icon": "📁",
+											"text": "Frames, one folder per shot."
+										},
+										{
+											"label": "edit.blend",
+											"text": "The cut."
+										}
+									]
+								}
+							},
+							"caption": "A layout that works from one shot to a hundred."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Relative paths** start with `//`, \"next to this file\". The project can then move to another disk. **File → External Data → Make Paths Relative**.",
+								"**Pack Resources** puts every picture inside the .blend. Good for sending someone a file.",
+								"**Missing pink textures?** File → External Data → **Find Missing Files**.",
+								"**Project Settings**, new in 5.x, keeps shared settings such as names, asset libraries and paths with the project instead of on your computer."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Pink means \"a picture I can't find\". It's never a material problem."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your textures are pink on a friend's computer. How do you prevent it?",
+							"choices": [
+								"Use fewer textures",
+								"Pack resources, or send the folder with relative paths",
+								"Render first"
+							],
+							"answer": 1,
+							"why": "The file only knew where the pictures were on your disk."
+						},
+						{
+							"q": "What does `//render/` mean?",
+							"choices": [
+								"The folder \"render\" next to the .blend file",
+								"A web address"
+							],
+							"answer": 0,
+							"why": "Two slashes stand for \"where this file is\"."
+						}
+					]
+				},
+				{
+					"id": "linking",
+					"title": "Append, link, override",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "You have three ways to use something from another file, and the difference matters."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"label": "Append",
+										"text": "Copies it in. From now on it's yours, and the original can be deleted. For small things."
+									},
+									{
+										"label": "Link",
+										"text": "Only points to it. You can't edit it here. Fix the original, and every shot is fixed. For characters and sets."
+									},
+									{
+										"label": "Library override",
+										"text": "A link where you may change some things: pose it, animate it, hide a hat. Everything you didn't touch still follows the original."
+									}
+								]
+							},
+							"caption": "From \"mine\" to \"shared\"."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Asset file",
+										"text": "keeper.blend holds one collection with mesh and rig."
+									},
+									{
+										"label": "Link",
+										"text": "Each shot links that collection."
+									},
+									{
+										"label": "Override",
+										"text": "Object → Library Override → Make. Now it can be posed here."
+									},
+									{
+										"label": "Animate",
+										"text": "The keys live in the shot's file."
+									},
+									{
+										"label": "Fix",
+										"text": "The modeler repairs a hand in keeper.blend. All 80 shots have it when they're next opened."
+									}
+								]
+							},
+							"caption": "How a studio uses one character in 80 shots."
+						},
+						{
+							"t": "list",
+							"items": [
+								"The chain icon marks linked data. The arrow means there's an override.",
+								"**Resync** repairs overrides after big changes in the source.",
+								"**Link and pack** keeps a linked thing inside your file, for when the source may vanish."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "You change a linked character's color in its own file. What happens in the shots?",
+							"choices": [
+								"They all change when reopened",
+								"Nothing",
+								"They break"
+							],
+							"answer": 0,
+							"why": "That's the reason to link."
+						},
+						{
+							"q": "You need to pose a linked character. What do you do?",
+							"choices": [
+								"Append it",
+								"Make a library override"
+							],
+							"answer": 1,
+							"why": "You keep the connection and may still animate it."
+						}
+					]
+				},
+				{
+					"id": "assets",
+					"title": "The asset browser",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "An **asset** is anything you've marked as \"worth using again\": a material, a chair, a pose, a node group, a brush, a world."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Right-click it in the Outliner → **Mark as Asset**.",
+								"Save the file in a folder that's set as an **asset library** in Preferences → File Paths.",
+								"Open the **Asset Browser** anywhere and drag it in."
+							]
+						},
+						{
+							"t": "p",
+							"text": "**Catalogs** are folders you make up. **Tags** help with search. **Previews** are made automatically, or you can take your own."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "ui-assets",
+								"alt": "An asset browser.",
+								"spots": [
+									{
+										"x": 10,
+										"y": 7,
+										"label": "Library",
+										"text": "Which shelf you're looking at. Yours, a project's, or Essentials."
+									},
+									{
+										"x": 10,
+										"y": 22,
+										"label": "Catalogs",
+										"text": "Folders you make up, independent of files."
+									},
+									{
+										"x": 60,
+										"y": 45,
+										"label": "Assets",
+										"text": "Drag them into the viewport, onto an object, or into nodes."
+									}
+								]
+							},
+							"caption": "An asset browser."
+						},
+						{
+							"t": "p",
+							"text": "**Essentials** is a library that comes with Blender: hair node groups, brushes, scatter tools, compositor looks. Look into it. Most people never do."
+						},
+						{
+							"t": "p",
+							"text": "In the **asset shelf** at the bottom of the viewport you'll find poses and brushes."
+						},
+						{
+							"t": "see",
+							"subject": "scenes",
+							"unit": "together",
+							"text": "A collection is the best thing to mark: it brings everything along."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You made a good rust material. How do you have it in every file?",
+							"choices": [
+								"Mark it as an asset in your library folder",
+								"Save it as a picture",
+								"Put it in the startup file"
+							],
+							"answer": 0,
+							"why": "Then it's in every Asset Browser on your computer."
+						},
+						{
+							"q": "What comes with the Essentials library?",
+							"choices": [
+								"Finished characters",
+								"Node groups and brushes"
+							],
+							"answer": 1,
+							"why": "They're maintained with each version."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "exchange",
+			"title": "In and out",
+			"track": "main",
+			"stage": "Order",
+			"summary": "Formats, games, and printing.",
+			"lessons": [
+				{
+					"id": "formats",
+					"title": "Which format for what?",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "No format carries everything. Know what gets lost **before** you choose."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"glTF 2.0 (.glb)",
+									"Games and the web. Meshes, PBR materials, rigs, animation, shape keys. The best modern choice."
+								],
+								[
+									"FBX",
+									"Games and older programs. Rigs and animation. Materials arrive only in part."
+								],
+								[
+									"USD",
+									"Film and big scenes. Layers, instances, materials, cameras. Growing everywhere."
+								],
+								[
+									"Alembic (.abc)",
+									"Finished, moving geometry. Simulations. No rigs."
+								],
+								[
+									"OBJ, PLY",
+									"Plain meshes. PLY for scans and point colors."
+								],
+								[
+									"STL, 3MF",
+									"3D printing. STL has shape only, no size unit and no color."
+								],
+								[
+									"SVG",
+									"2D shapes, in and out."
+								],
+								[
+									"OpenVDB",
+									"Smoke and clouds."
+								],
+								[
+									"BVH",
+									"Motion capture."
+								],
+								[
+									"CSV, TXT",
+									"Data for geometry nodes."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "**Nothing carries modifiers, constraints or procedural materials.** Apply or bake them. That's the first thing to check when an export looks wrong."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "export-nodes",
+								"b": "export-baked",
+								"la": "In Blender: noise nodes",
+								"lb": "Elsewhere: only what was baked"
+							},
+							"caption": "The same model after a trip through a file."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Axes differ: Blender has Z up and many others have Y up. The exporters handle it. Don't turn the model yourself.",
+								"Scale: apply it first. FBX counts in centimeters."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your procedural wood arrives gray in a game. Why?",
+							"choices": [
+								"Node materials don't travel. They have to be baked into images",
+								"Games can't show wood",
+								"The file is broken"
+							],
+							"answer": 0,
+							"why": "Only plain images and simple values are carried over."
+						},
+						{
+							"q": "You want to pass on a water simulation as geometry. Which format?",
+							"choices": [
+								"BVH",
+								"Alembic"
+							],
+							"answer": 1,
+							"why": "It stores the points of every frame."
+						}
+					]
+				},
+				{
+					"id": "games",
+					"title": "Getting ready for a game",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A film has minutes per frame. A game has 16 **milliseconds**. Everything is about cost."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Triangles",
+										"text": "A hero 20,000 to 80,000, a crate 200. Check what your engine wants."
+									},
+									{
+										"label": "Bake",
+										"text": "Normal, occlusion and color from the high version."
+									},
+									{
+										"label": "Atlas",
+										"text": "Few materials. Each one is a separate drawing order for the graphics card."
+									},
+									{
+										"label": "Levels of detail",
+										"text": "Lighter copies for the distance. The Decimate modifier makes them."
+									},
+									{
+										"label": "Collision",
+										"text": "A very simple hidden shape. In Unreal, name it UCX_ plus the object's name."
+									},
+									{
+										"label": "Pivot",
+										"text": "The origin where the game needs it: feet, hinge, center."
+									},
+									{
+										"label": "Export",
+										"text": "glTF or FBX, scale applied, actions as clips."
+									}
+								]
+							},
+							"caption": "From a pretty model to a usable one."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Pack occlusion, roughness and metalness into the red, green and blue of **one** picture (**ORM**).",
+								"At most **four bones** per point.",
+								"Triangulate at export so shading stays as you baked it.",
+								"Name actions `Idle`, `Walk`, `Jump`. They become the clips."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Test in the engine on day one, with a cube. Finding out about the wrong scale after three weeks isn't fun."
+						},
+						{
+							"t": "see",
+							"subject": "materials",
+							"unit": "uv",
+							"lesson": "baking",
+							"text": "How baking works."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why put many textures into one atlas?",
+							"choices": [
+								"Fewer materials mean less work for the graphics card",
+								"It looks sharper",
+								"It's needed for rigs"
+							],
+							"answer": 0,
+							"why": "Each switch of material costs time."
+						},
+						{
+							"q": "What are levels of detail?",
+							"choices": [
+								"Difficulty settings",
+								"Lighter copies shown when far away"
+							],
+							"answer": 1,
+							"why": "Nobody sees 50,000 triangles on ten pixels."
+						}
+					]
+				},
+				{
+					"id": "output",
+					"title": "3D printing",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A printer builds something real, so the mesh has to describe a **real solid**."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Closed**: no holes. Select → All by Trait → Non Manifold must find nothing.",
+								"**Clean**: no inner faces, normals outward. A voxel remesh or a boolean union joins overlapping parts.",
+								"**Thick enough**: at least 1 to 2 mm walls.",
+								"**Right size**: set units to millimeters. Exports count in millimeters, too.",
+								"**Overhangs**: more than 45 degrees from vertical needs support. Turn or cut the model.",
+								"**Flat base**: something has to stick to the plate."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "print-check",
+								"alt": "Red: steeper than 45 degrees. A few lines of geometry nodes, using the normal's Z."
+							},
+							"caption": "Red: steeper than 45 degrees. A few lines of geometry nodes, using the normal's Z."
+						},
+						{
+							"t": "p",
+							"text": "The **3D Print Toolbox** extension checks all of this for you."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does \"watertight\" mean?",
+							"choices": [
+								"Every edge has exactly two faces, so there's a clear inside",
+								"The plastic is waterproof",
+								"The model is blue"
+							],
+							"answer": 0,
+							"why": "Without it the slicer can't tell what to fill."
+						},
+						{
+							"q": "Your print is 1,000 times too small. What happened?",
+							"choices": [
+								"The printer is broken",
+								"Meters and millimeters got mixed up"
+							],
+							"answer": 1,
+							"why": "STL files hold bare numbers, with no unit."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "own",
+			"title": "Making it yours",
+			"track": "main",
+			"stage": "Automation",
+			"summary": "Preferences, add-ons, scripts and troubleshooting.",
+			"lessons": [
+				{
+					"id": "preferences",
+					"title": "Preferences worth changing",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Most defaults are good. These few are worth five minutes."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Interface → Resolution Scale",
+									"Makes everything bigger. For your eyes."
+								],
+								[
+									"Input → Emulate Numpad, 3 Button Mouse",
+									"On laptops."
+								],
+								[
+									"Navigation → Orbit Around Selection, Zoom to Mouse Position",
+									"Turning suddenly makes sense."
+								],
+								[
+									"Keymap → Spacebar Action",
+									"Play, tools, or search."
+								],
+								[
+									"System → Cycles Render Devices",
+									"Turn on your graphics card. Off by default!"
+								],
+								[
+									"System → Undo Steps",
+									"More than 32, if you have the memory."
+								],
+								[
+									"Save & Load → Save Versions, Auto Save",
+									"Two backups and two minutes."
+								],
+								[
+									"File Paths → Asset Libraries",
+									"Your own shelf."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "**Your own shortcuts**: right-click any button → **Assign Shortcut**. Or **Add to Quick Favorites**, which puts it in the menu on `Q`."
+						},
+						{
+							"t": "p",
+							"text": "**Startup file**: arrange things as you like, then **File → Defaults → Save Startup File**. **Load Factory Settings** brings the original back, if something is badly wrong."
+						},
+						{
+							"t": "note",
+							"text": "Everything of yours sits in one folder per version. Copy it, and you've moved your Blender to a new computer."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Cycles is slow though you have a good graphics card. What did you forget?",
+							"choices": [
+								"To buy an add-on",
+								"To restart the computer",
+								"To enable it in Preferences → System"
+							],
+							"answer": 2,
+							"why": "Both the device in Preferences and Device: GPU in the render settings are needed."
+						},
+						{
+							"q": "What's in the Q menu?",
+							"choices": [
+								"Quit",
+								"Your own favorites"
+							],
+							"answer": 1,
+							"why": "Right-click any command to add it."
+						}
+					]
+				},
+				{
+					"id": "extensions",
+					"title": "Add-ons and extensions",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "**Add-ons** give Blender new abilities. Some come along: Node Wrangler, Rigify, Pose Library, glTF, FBX, SVG and BVH formats. Many more are on the **extensions** site, right inside Preferences → **Get Extensions**."
+						},
+						{
+							"t": "p",
+							"text": "Worth having from the start:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Node Wrangler**: makes node editing twice as fast.",
+								"**LoopTools**, **Bool Tool**: modeling helpers.",
+								"**Cell Fracture**: breaks things.",
+								"**3D Print Toolbox**, **Images as Planes**-style importers, and many more."
+							]
+						},
+						{
+							"t": "p",
+							"text": "An extension is a zip with a small file saying who made it, its license, and what it may do: use the network, read files, the clipboard. **Look at the permissions** before installing."
+						},
+						{
+							"t": "p",
+							"text": "**Application templates** (File → New) are prepared setups for 2D animation, sculpting, storyboarding, visual effects and video editing."
+						},
+						{
+							"t": "note",
+							"text": "An add-on is a program with your rights. Install those from sources you trust."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does Node Wrangler do?",
+							"choices": [
+								"Adds shortcuts for working with nodes",
+								"Makes new nodes for you",
+								"Renders faster"
+							],
+							"answer": 0,
+							"why": "Previews, fast mixing, and texture setups in one step."
+						},
+						{
+							"q": "What do you check before installing an extension?",
+							"choices": [
+								"Where it's from and which permissions it wants",
+								"Its icon"
+							],
+							"answer": 0,
+							"why": "It can do whatever Blender can."
+						}
+					]
+				},
+				{
+					"id": "python",
+					"title": "Python: Blender on autopilot",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Everything you click is a line of Python. Do something, then open the **Info** editor: there it is. Copy the line into the **Text Editor**, and you've written a script."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "bpy.data",
+										"text": "All data in the file: objects, meshes, materials, by name."
+									},
+									{
+										"label": "bpy.context",
+										"text": "What's selected, active and open at the moment."
+									},
+									{
+										"label": "bpy.ops",
+										"text": "Commands, as if you pressed the button."
+									}
+								]
+							},
+							"caption": "Three words you need."
+						},
+						{
+							"t": "list",
+							"items": [
+								"`for ob in bpy.context.selected_objects: ob.location.z = 0` puts all selected objects on the floor.",
+								"`bpy.data.objects[\"Lamp\"].hide_render = True` hides one by name.",
+								"Hold the mouse over any setting to see its Python name (turn on **Python Tooltips**). Right-click → **Copy Full Data Path**."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Prefer `bpy.data` over `bpy.ops`. Operators depend on what's selected and which editor the mouse is over. Data doesn't care."
+						},
+						{
+							"t": "p",
+							"text": "An **add-on** is a script with a `register()` function that adds buttons and panels. Start from **Text Editor → Templates**."
+						},
+						{
+							"t": "note",
+							"text": "Files from others can contain scripts. Blender asks before running them. Say no, unless you know where the file is from."
+						}
+					],
+					"quiz": [
+						{
+							"q": "How do you find the Python for something you just did?",
+							"choices": [
+								"Ask the renderer",
+								"It's not possible",
+								"Look in the Info editor"
+							],
+							"answer": 2,
+							"why": "Each action is written down as code."
+						},
+						{
+							"q": "Why is bpy.data more dependable than bpy.ops?",
+							"choices": [
+								"It doesn't depend on selection or the active editor",
+								"It's newer"
+							],
+							"answer": 0,
+							"why": "You name exactly what you want to change."
+						}
+					]
+				},
+				{
+					"id": "command-line",
+					"title": "Without the window",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Blender runs without its window too. That's how render farms work, and how you render overnight with all memory for the picture."
+						},
+						{
+							"t": "list",
+							"items": [
+								"`blender -b film.blend -a` renders the animation.",
+								"`blender -b film.blend -f 24` renders frame 24.",
+								"`blender -b film.blend -s 1 -e 100 -a` frames 1 to 100.",
+								"`blender -b film.blend -E CYCLES -o //render/f_#### -f 1` chooses engine and output.",
+								"`blender -b film.blend --python task.py` runs a script on the file."
+							]
+						},
+						{
+							"t": "p",
+							"text": "**Order matters**: options work from left to right, so the file comes first and `-a` last."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Placeholders on",
+										"text": "A small empty file is written when a frame starts."
+									},
+									{
+										"label": "Overwrite off",
+										"text": "Existing frames are skipped."
+									},
+									{
+										"label": "Shared folder",
+										"text": "Both save to the same place."
+									},
+									{
+										"label": "Start both",
+										"text": "Each takes the next free frame. A render farm in five minutes."
+									}
+								]
+							},
+							"caption": "Two computers, one film."
+						},
+						{
+							"t": "note",
+							"text": "Add `--factory-startup` to test without your settings and add-ons. If a problem disappears, one of those is the cause."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why did `blender -a film.blend -b` do nothing useful?",
+							"choices": [
+								"The file is broken",
+								"Options run in order, and the file wasn't loaded yet",
+								"-a means \"all\""
+							],
+							"answer": 1,
+							"why": "Load first, then act."
+						},
+						{
+							"q": "What does -b mean?",
+							"choices": [
+								"Background: no window",
+								"Better quality"
+							],
+							"answer": 0,
+							"why": "More memory for the render, and it works on servers."
+						}
+					]
+				},
+				{
+					"id": "troubleshooting",
+					"title": "When something is wrong",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Nine out of ten problems are on this list."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"label": "I can't see my object",
+										"text": "Numpad . to jump to it. Numpad / in case of Local View. Alt H. Check the eye icons, and the clipping distance in the N panel → View."
+									},
+									{
+										"label": "A shortcut does nothing",
+										"text": "Mouse over the wrong editor, wrong mode, or a text field is active. Press Esc."
+									},
+									{
+										"label": "It renders black",
+										"text": "No light, the camera is inside something, or the wrong scene camera."
+									},
+									{
+										"label": "It renders something else",
+										"text": "The Video Sequencer has strips in it. Turn off Post Processing → Sequencer."
+									},
+									{
+										"label": "Dark spots on the surface",
+										"text": "Flipped normals or doubles. Shift N, then M → By Distance."
+									},
+									{
+										"label": "Pink",
+										"text": "A missing picture. File → External Data → Find Missing Files."
+									},
+									{
+										"label": "Everything is slow",
+										"text": "Subdivision too high, too many real copies, Rendered view left on. Use Simplify."
+									},
+									{
+										"label": "It crashes on start",
+										"text": "Try --factory-startup. If that works, an add-on is to blame. Otherwise the graphics driver."
+									}
+								]
+							},
+							"caption": "Look for your symptom."
+						},
+						{
+							"t": "p",
+							"text": "How to find the cause of anything: **cut it in half**. Hide half of the scene. Still there? Then it's in the other half. Repeat. Ten steps find one object among a thousand."
+						},
+						{
+							"t": "p",
+							"text": "Asking for help: say what you wanted, what you did, what happened instead, and which version. A small file that shows only the problem gets answered fastest."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You press F12 and get an old video instead of your 3D scene. Why?",
+							"choices": [
+								"The Video Sequencer has strips, so its result is rendered",
+								"The camera is broken",
+								"The scene is empty"
+							],
+							"answer": 0,
+							"why": "Post Processing → Sequencer in the Output properties."
+						},
+						{
+							"q": "How do you find one faulty object among 500?",
+							"choices": [
+								"Hide half, see if the problem remains, repeat",
+								"Check each one"
+							],
+							"answer": 0,
+							"why": "About nine steps are enough."
+						}
+					]
+				}
+			]
+		}
+	]
+}

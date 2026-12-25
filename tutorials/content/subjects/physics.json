@@ -1,0 +1,829 @@
+{
+	"id": "physics",
+	"title": "Physics and simulation",
+	"icon": "🌊",
+	"hue": 190,
+	"position": 12,
+	"summary": "Cloth, rubble, smoke, water, hair and forces: how simulations think, and how to get them to do what you want.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "how",
+			"title": "How simulation works",
+			"track": "main",
+			"stage": "The idea",
+			"summary": "Steps, caches and forces. The same for every kind.",
+			"lessons": [
+				{
+					"id": "how-simulation-works",
+					"title": "One small step at a time",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "There's no formula for how a flag flutters. So the computer moves everything a **tiny bit**, checks what should happen next, and repeats."
+						},
+						{
+							"t": "math",
+							"text": "new speed = old speed + force ÷ mass × time step; new place = old place + new speed × time step",
+							"note": "That's all of physics simulation, done thousands of times."
+						},
+						{
+							"t": "visual",
+							"v": "RigidLab",
+							"caption": "Throw a ball. Then set Steps per frame to 1 and throw again."
+						},
+						{
+							"t": "p",
+							"text": "If the step is too big, trouble starts: a fast ball is in front of the wall now and behind it in the next step, and it never \"hit\" anything. That's **tunneling**. Springs overshoot more each time until everything **explodes**."
+						},
+						{
+							"t": "p",
+							"text": "So whatever the simulation, the cures are the same:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**More steps** (substeps, quality).",
+								"**Thicker** colliders, more **margin**.",
+								"**Real sizes.** Physics works in meters.",
+								"**Softer** settings: extreme stiffness needs tiny steps."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "A fast ball flies through a thin wall. What helps?",
+							"choices": [
+								"More steps per frame",
+								"A heavier wall",
+								"A smoother ball"
+							],
+							"answer": 0,
+							"why": "Then the ball has positions inside the wall, and the hit is noticed."
+						},
+						{
+							"q": "Your cloth jitters and explodes. What do you check first?",
+							"choices": [
+								"Quality steps and the object's scale",
+								"Its color"
+							],
+							"answer": 0,
+							"why": "Steps too big for stiff springs is the usual reason."
+						}
+					]
+				},
+				{
+					"id": "cache",
+					"title": "Cache and bake",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Each frame depends on the last, so Blender must **remember** them. The memory is called the **cache**. It's the colored line in the timeline."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Rough",
+										"text": "Low resolution, few steps. Get the motion right."
+									},
+									{
+										"label": "Play from the start",
+										"text": "Always from the first frame. Jumping ahead gives nonsense."
+									},
+									{
+										"label": "Change one thing",
+										"text": "Then play again from the start."
+									},
+									{
+										"label": "Bake",
+										"text": "Locks the result, so it can't change by accident."
+									},
+									{
+										"label": "Raise",
+										"text": "More resolution, bake again, render."
+									}
+								]
+							},
+							"caption": "The rhythm of working with simulations."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Bake** fixes the result. **Free Bake** unlocks it so you can edit again.",
+								"**Disk Cache** writes to files. Needed for big ones, and for rendering on several machines.",
+								"Fluids have their own cache folder and their own bake buttons for data, noise, mesh and particles.",
+								"**Start earlier.** Let cloth settle for 30 frames before the shot begins."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Settings grayed out? It's baked. Free it first."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You changed the wind and nothing happens. Why?",
+							"choices": [
+								"Wind doesn't affect cloth",
+								"The file isn't saved",
+								"The result is baked or cached"
+							],
+							"answer": 2,
+							"why": "Free the bake and play from the first frame."
+						},
+						{
+							"q": "Why play from the first frame?",
+							"choices": [
+								"It's tradition",
+								"Every frame is worked out from the one before"
+							],
+							"answer": 1,
+							"why": "Skip some, and the simulation has nothing to build on."
+						}
+					]
+				},
+				{
+					"id": "forces",
+					"title": "Force fields",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Gravity pulls everything down. **Force fields** are for everything else: wind, magnets, whirlpools. They're empties with a job, and every kind of simulation feels them."
+						},
+						{
+							"t": "visual",
+							"v": "ParticleLab",
+							"props": {
+								"field": "Vortex"
+							},
+							"caption": "Try each field. Then raise the drag: air that slows everything."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Force",
+									"Pushes away from a point. Negative pulls."
+								],
+								[
+									"Wind",
+									"Pushes in one direction."
+								],
+								[
+									"Vortex",
+									"Around in a circle."
+								],
+								[
+									"Turbulence",
+									"Random swirls. A little makes anything look natural."
+								],
+								[
+									"Drag",
+									"Slows things down."
+								],
+								[
+									"Magnetic, Charge, Harmonic, Lennard-Jones",
+									"Forces between particles. For clumps, atoms and springs."
+								],
+								[
+									"Curve Guide",
+									"Follow a curve."
+								],
+								[
+									"Texture",
+									"A picture that pushes."
+								],
+								[
+									"Boid",
+									"Makes flocking particles afraid of it, or attracted."
+								],
+								[
+									"Fluid Flow",
+									"Blows particles along with the smoke."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "Every field can **fall off** with distance, act within a tube or cone, and be limited to a collection. Every simulation has **Field Weights**: how much it listens to each force."
+						},
+						{
+							"t": "note",
+							"text": "**Gravity** is one of the weights. Set it to 0.2 for the moon, or 0 for space, without touching the scene."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Leaves should dance and not fall in straight lines. What do you add?",
+							"choices": [
+								"Charge",
+								"Turbulence",
+								"A stronger gravity"
+							],
+							"answer": 1,
+							"why": "Random swirls that change over space and time."
+						},
+						{
+							"q": "A field with strength −5 of type Force does what?",
+							"choices": [
+								"Pulls things in",
+								"Nothing"
+							],
+							"answer": 0,
+							"why": "Negative turns pushing into pulling."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "solids",
+			"title": "Cloth, rubble and hair",
+			"track": "main",
+			"stage": "Simulations",
+			"summary": "Solid things that bend, fall and swing.",
+			"lessons": [
+				{
+					"id": "rigid-bodies",
+					"title": "Rigid bodies: things that don't bend",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Crates, dominoes, rubble. Each keeps its shape. It only moves, spins and bumps into others."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "rigid-tower",
+								"alt": "Every brick is an active rigid body. The floor is passive."
+							},
+							"caption": "Every brick is an active rigid body. The floor is passive."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Active, Passive",
+									"Active moves by physics. Passive is hit but doesn't react: floors, walls."
+								],
+								[
+									"Mass",
+									"Matters when things collide. It doesn't make them fall faster."
+								],
+								[
+									"Shape",
+									"What the physics sees. **Convex Hull** is a shrink-wrapped version and good for most. **Box** and **Sphere** are fastest. **Mesh** is exact, slow and shaky. **Compound Parent** builds one from several children."
+								],
+								[
+									"Friction, Bounciness",
+									"Both objects count."
+								],
+								[
+									"Animated",
+									"You move it by hand and it pushes others. Switch it off in mid-motion, and physics takes over: a throw."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "**Rigid body constraints** connect two: **Hinge** (door), **Slider**, **Piston**, **Point** (chain), **Fixed** (glue, with **Breakable**), **Generic Spring**, **Motor**."
+						},
+						{
+							"t": "p",
+							"text": "For breaking walls: cut it into pieces first (the Cell Fracture extension), glue them with breakable Fixed constraints, and hit it."
+						},
+						{
+							"t": "note",
+							"text": "Tower collapsing by itself? Raise **Substeps Per Frame** in Scene → Rigid Body World, and turn on **Deactivation** so that pieces start asleep."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Does a heavier crate fall faster?",
+							"choices": [
+								"No",
+								"Yes"
+							],
+							"answer": 0,
+							"why": "Gravity speeds all things up equally. Mass matters when they collide."
+						},
+						{
+							"q": "A bowl should catch marbles, but they stay on top as if it had a lid. Why?",
+							"choices": [
+								"Its shape is Convex Hull, which closes the opening",
+								"Its mass is too low"
+							],
+							"answer": 0,
+							"why": "Use Mesh for the bowl, as it's passive, or build it from parts."
+						}
+					]
+				},
+				{
+					"id": "cloth",
+					"title": "Cloth: points on springs",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Cloth is a mesh whose edges act as springs. Gravity pulls, the springs hold, and folds appear by themselves."
+						},
+						{
+							"t": "visual",
+							"v": "ClothLab",
+							"caption": "Drag it around. Lower the quality steps and it turns to rubber."
+						},
+						{
+							"t": "p",
+							"text": "Three kinds of stiffness describe a fabric:"
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Tension",
+									"How much it stretches. Nearly nothing, for real cloth."
+								],
+								[
+									"Shear",
+									"How easily squares turn into diamonds."
+								],
+								[
+									"Bending",
+									"How easily it folds. Silk 0.05, cotton 0.5, leather 150."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "cloth-silk",
+								"b": "cloth-leather",
+								"la": "Silk: bending 0.05",
+								"lb": "Leather: bending 150"
+							},
+							"caption": "The same sheet and the same ball."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Pin** points with a vertex group: shoulders, curtain rings.",
+								"**Collision** has to be switched on for the body, as well. **Self Collision** keeps a cloth from passing through itself. Slow, so do it last.",
+								"**Pressure** fills closed cloth with air: cushions, balloons.",
+								"**Sewing**: loose edges pull two pieces together. Lay a pattern front and back, and let it sew itself onto a body."
+							]
+						},
+						{
+							"t": "p",
+							"text": "The mesh matters: use an **even grid**, neither too coarse nor too fine. Big folds need little."
+						},
+						{
+							"t": "note",
+							"text": "In Blender 5 there's also a node-based **Cloth Dynamics** asset. It's marked as experimental."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your silk scarf falls like cardboard. What do you lower?",
+							"choices": [
+								"Bending stiffness",
+								"Mass",
+								"Pressure"
+							],
+							"answer": 0,
+							"why": "It decides how sharp folds may be."
+						},
+						{
+							"q": "The cape falls off the hero. What did you forget?",
+							"choices": [
+								"The wind",
+								"Pinning"
+							],
+							"answer": 1,
+							"why": "Points in the pin group stay where the animation puts them."
+						}
+					]
+				},
+				{
+					"id": "soft-hair",
+					"title": "Soft bodies, hair and dynamic paint",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "**Soft Body** works like cloth for solid, wobbly things: jelly, balloons, fat. **Goal** says how much each point wants to go back to where the animation has it. A goal of 0.7 with some wobble looks like flesh."
+						},
+						{
+							"t": "p",
+							"text": "**Hair** can move in two ways. The older particle hair has **Hair Dynamics**. Hair curves use a geometry nodes asset, also called **Hair Dynamics**, that treats each strand as a chain of points."
+						},
+						{
+							"t": "p",
+							"text": "**Dynamic Paint** has a **brush** object and a **canvas** object. Where they touch, the canvas changes:"
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "dynpaint",
+								"alt": "A ball rolled over the plane. The canvas remembers it as waves."
+							},
+							"caption": "A ball rolled over the plane. The canvas remembers it as waves."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Paint**: color, wetness, drying. Tire marks.",
+								"**Displace**: dents. Footprints in snow.",
+								"**Waves**: ripples. Rain in a puddle.",
+								"**Weight**: writes a vertex group, which can drive any modifier. Grass that grows where the fairy walks."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Often cheaper: for a bit of jiggle, use the **Wiggle**-style extensions or a delayed **Follow-through** by hand. Not everything needs a simulation."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does Goal do in a soft body?",
+							"choices": [
+								"Pulls points back to their animated place",
+								"Sets the target to hit",
+								"Makes it heavier"
+							],
+							"answer": 0,
+							"why": "High goal: nearly rigid. Low goal: a puddle."
+						},
+						{
+							"q": "Which one makes grass grow along a path someone walked?",
+							"choices": [
+								"Dynamic Paint, writing weights",
+								"Soft body"
+							],
+							"answer": 0,
+							"why": "The weights then control the size of the grass."
+						}
+					]
+				},
+				{
+					"id": "particles",
+					"title": "Particles",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A particle is a point with a birth, a speed and a death. You control the crowd, not the individuals."
+						},
+						{
+							"t": "visual",
+							"v": "ParticleLab",
+							"caption": "Rate, lifetime, speed, randomness. Every particle effect starts with these four."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"label": "Emitter",
+										"text": "Sparks, rain, dust, confetti. Choose what each shows: a dot, an object, or one out of a collection."
+									},
+									{
+										"label": "Hair",
+										"text": "Particles frozen along their path. The older way to make grass and fur. Hair curves are the newer way."
+									},
+									{
+										"label": "Boids",
+										"text": "Particles with simple minds: stay together, don't bump, flee, chase. Birds, fish, crowds."
+									},
+									{
+										"label": "Keyed",
+										"text": "Go from one emitter to the next. Swarms that form a word."
+									},
+									{
+										"label": "Fluid",
+										"text": "Particles that push each other apart, like sand or thick liquid."
+									}
+								]
+							},
+							"caption": "Five kinds of behavior."
+						},
+						{
+							"t": "p",
+							"text": "The older system in the Particles tab is complete but no longer growing. New work goes into **geometry nodes**: points plus a Simulation Zone, where you decide every rule yourself."
+						},
+						{
+							"t": "math",
+							"text": "alive at once = birth rate × lifetime",
+							"note": "100 per second, living 3 seconds: 300 on screen."
+						},
+						{
+							"t": "see",
+							"subject": "geometry-nodes",
+							"unit": "power",
+							"text": "A simulation zone is all you need to build your own."
+						}
+					],
+					"quiz": [
+						{
+							"q": "50 particles per second, each living 4 seconds. How many are visible?",
+							"choices": [
+								"50",
+								"200",
+								"12"
+							],
+							"answer": 1,
+							"why": "Rate times lifetime."
+						},
+						{
+							"q": "Which kind makes a school of fish?",
+							"choices": [
+								"Boids",
+								"Hair"
+							],
+							"answer": 0,
+							"why": "Each follows a few simple rules about its neighbors."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fluids",
+			"title": "Smoke, fire and water",
+			"track": "main",
+			"stage": "Simulations",
+			"summary": "Simulating what flows.",
+			"lessons": [
+				{
+					"id": "gas",
+					"title": "Smoke and fire",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Air is everywhere, so you can't follow each bit of it. Instead you divide space into little cubes, **voxels**, and store in each: how much smoke, how hot, which way it's moving."
+						},
+						{
+							"t": "visual",
+							"v": "SmokeLab",
+							"caption": "A real solver. Raise the resolution, and compare the work per frame and the number of cells in 3D."
+						},
+						{
+							"t": "p",
+							"text": "You need three things:"
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Domain",
+									"A box. Nothing happens outside of it. Keep it as small as possible."
+								],
+								[
+									"Flow",
+									"The source: smoke, fire, or both. **Inflow** keeps coming. **Geometry** is there once."
+								],
+								[
+									"Effector",
+									"Obstacles and guides."
+								]
+							]
+						},
+						{
+							"t": "math",
+							"text": "cells = resolution³",
+							"note": "From 64 to 128 is eight times the memory and roughly sixteen times the work."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "smoke-low",
+								"b": "smoke-high",
+								"la": "Resolution 32",
+								"lb": "Resolution 128"
+							},
+							"caption": "The same settings. Higher resolution isn't only sharper. It also **moves differently**."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Buoyancy** and **Heat**: how strongly it rises.",
+								"**Vorticity**: extra small swirls.",
+								"**Dissolve**: fades with time.",
+								"**Noise**: adds fine detail **without** changing the big motion. Do the look at 64 and add noise.",
+								"**Adaptive Domain**: the box grows and shrinks with the smoke. Saves a lot."
+							]
+						},
+						{
+							"t": "p",
+							"text": "To see it, the domain needs a **Principled Volume** material. Smoke with no light on it is black, so light it from the side or behind."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why keep the domain tight around the smoke?",
+							"choices": [
+								"Empty cells cost as much as full ones",
+								"Smoke likes small rooms",
+								"The camera can't see it otherwise"
+							],
+							"answer": 0,
+							"why": "Resolution is spread over the box. A smaller box means finer smoke."
+						},
+						{
+							"q": "You like the motion at resolution 64 but want finer detail. What do you do?",
+							"choices": [
+								"Go to 256",
+								"Add noise"
+							],
+							"answer": 1,
+							"why": "A higher resolution would change the motion you like."
+						}
+					]
+				},
+				{
+					"id": "liquid",
+					"title": "Water",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Liquids use the same grid, with **particles** carrying the water and a **mesh** wrapped around them at the end. The method is called FLIP."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "liquid-particles",
+								"b": "liquid-mesh",
+								"la": "Particles",
+								"lb": "Mesh with a water material"
+							},
+							"caption": "One frame, before and after meshing."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Data",
+										"text": "The motion. Get this right first, at resolution 64."
+									},
+									{
+										"label": "Particles",
+										"text": "Spray, foam and bubbles. Optional. They sell the scale."
+									},
+									{
+										"label": "Mesh",
+										"text": "The surface. Raise the upres factor for detail, smooth it to calm it down."
+									}
+								]
+							},
+							"caption": "Three separate bakes, cheap to expensive."
+						},
+						{
+							"t": "p",
+							"text": "**Scale is the soul of water.** A splash in a cup and one in the ocean differ only in time and drop size. Get the real size right, and the speed follows."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Leaks through walls? Make the glass thicker than two cells.",
+								"Looks like honey? Raise the resolution. **Viscosity** is the setting for real honey.",
+								"Water disappears? Raise the particle radius a little.",
+								"Needs a sea and not a splash? Use the **Ocean modifier**. No simulation at all."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Water's material: Transmission 1, roughness 0, IOR 1.33. It needs something to reflect and something behind it."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Water leaks out of a thin glass. What's the cure?",
+							"choices": [
+								"A thicker wall or more resolution",
+								"Less water",
+								"A new material"
+							],
+							"answer": 0,
+							"why": "The grid can't see walls thinner than its cells."
+						},
+						{
+							"q": "You need an endless sea with a boat. What do you choose?",
+							"choices": [
+								"A huge liquid domain",
+								"The Ocean modifier"
+							],
+							"answer": 1,
+							"why": "A formula for waves, with foam and no baking of fluid."
+						}
+					]
+				},
+				{
+					"id": "choosing",
+					"title": "Do you need a simulation at all?",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Simulations are slow, stubborn, and impress the person who made them more than the viewer. Ask these questions first."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Is it the star?",
+										"text": "If not, fake it. A distant smoke column can be a picture or a stock volume file."
+									},
+									{
+										"label": "Must it be controlled?",
+										"text": "A director who says 'a bit to the left' wants animation. Curves and shape keys obey. Simulations don't."
+									},
+									{
+										"label": "Would noise do?",
+										"text": "A Displace modifier or a noise curve gives waves, wobble and flutter in seconds."
+									},
+									{
+										"label": "Then simulate",
+										"text": "Small, rough and early. Refine only what will be seen."
+									}
+								]
+							},
+							"caption": "Four questions that save days."
+						},
+						{
+							"t": "p",
+							"text": "Mixing works best: animate the main movement by hand, and simulate only what trails along. A cape's shoulders are keyed, its hem is cloth."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Displace with animated texture",
+									"Water surface, flags far away."
+								],
+								[
+									"Wave, Ocean modifiers",
+									"Ponds and seas."
+								],
+								[
+									"Noise on curves",
+									"Trembling, swaying, flicker."
+								],
+								[
+									"VDB files",
+									"Finished clouds and explosions, loaded as a Volume."
+								],
+								[
+									"Geometry nodes",
+									"Everything between a fake and a full simulation."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "fake-water",
+								"alt": "No simulation. A plane, two noise textures, one bump node."
+							},
+							"caption": "No simulation. A plane, two noise textures, one bump node."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A flag waves in the far background. What do you use?",
+							"choices": [
+								"Cloth with 20 quality steps",
+								"A fluid domain",
+								"A Wave or Displace modifier"
+							],
+							"answer": 2,
+							"why": "Nobody will see the difference."
+						},
+						{
+							"q": "The director wants the splash two frames earlier. Why is that hard?",
+							"choices": [
+								"A simulation gives you its result, not direct control",
+								"Frames can't be moved"
+							],
+							"answer": 0,
+							"why": "You can retime a baked cache, but not shape one drop."
+						}
+					]
+				}
+			]
+		}
+	]
+}

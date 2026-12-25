@@ -1,0 +1,65 @@
+{
+	"id": "demo",
+	"title": "Demo Maths",
+	"icon": "∑",
+	"hue": 210,
+	"position": 1,
+	"summary": "A tiny subject for tests.",
+	"tracks": [
+		{ "id": "main", "title": "Core path" },
+		{ "id": "side", "title": "Side branch", "from": "counting" }
+	],
+	"units": [
+		{
+			"id": "counting",
+			"title": "Counting",
+			"track": "main",
+			"stage": "Foundations",
+			"summary": "Numbers and place value.",
+			"lessons": [
+				{
+					"id": "place-value",
+					"title": "Place value",
+					"blocks": [
+						{ "t": "p", "text": "Each digit's **place** gives its value." },
+						{ "t": "terms", "items": [["digit", "one of 0 to 9"], ["place", "ones, tens, hundreds"]] },
+						{ "t": "visual", "v": "FunctionPlot", "props": { "fns": [{ "expr": "a*sin(x)" }], "params": [{ "name": "a", "min": 0, "max": 5, "step": 0.1, "value": 1 }] }, "caption": "Drag *a*." }
+					],
+					"quiz": [
+						{ "q": "What is the value of 3 in 30?", "choices": ["3", "30", "300"], "answer": 1, "why": "It sits in the tens place." },
+						{ "q": "How many digits are there?", "choices": ["9", "10"], "answer": 1, "why": "0 through 9 is ten digits." }
+					]
+				},
+				{
+					"id": "rounding",
+					"title": "Rounding",
+					"blocks": [ { "t": "p", "text": "Rounding keeps the nearest place value." } ],
+					"quiz": [
+						{ "q": "Round 47 to the nearest ten.", "choices": ["40", "50"], "answer": 1, "why": "47 is nearer 50." },
+						{ "q": "Round 42 to the nearest ten.", "choices": ["40", "50"], "answer": 0, "why": "42 is nearer 40." }
+					]
+				}
+			]
+		},
+		{
+			"id": "waves",
+			"title": "Waves",
+			"track": "side",
+			"summary": "Sine curves.",
+			"lessons": [
+				{
+					"id": "sine",
+					"title": "The sine wave",
+					"blocks": [
+						{ "t": "p", "text": "A sine wave repeats every 2π." },
+						{ "t": "list", "items": ["amplitude sets the height", "period sets the length"] }
+					],
+					"quiz": [
+						{ "q": "What does amplitude set?", "choices": ["height", "length"], "answer": 0, "why": "Amplitude is the height of the wave." },
+						{ "q": "What does period set?", "choices": ["height", "length"], "answer": 1, "why": "Period is the length of one cycle." }
+					]
+				}
+			]
+		}
+	]
+}

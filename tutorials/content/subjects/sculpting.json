@@ -1,0 +1,587 @@
+{
+	"id": "sculpting",
+	"title": "Sculpting and painting",
+	"icon": "🗿",
+	"hue": 12,
+	"position": 6,
+	"summary": "Shaping a surface with your hand: brushes, detail, masks, and painting color and weight.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "feel",
+			"title": "The feel of clay",
+			"track": "main",
+			"stage": "Sculpting",
+			"summary": "How brushes work, and where detail comes from.",
+			"lessons": [
+				{
+					"id": "brushes",
+					"title": "What a brush does",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A brush takes the points under it and **moves them a little**, most in the middle and less toward the rim. Do that sixty times a second and it feels like clay."
+						},
+						{
+							"t": "visual",
+							"v": "SculptPad",
+							"caption": "Paint on the surface. Try every brush, and then the mesh detail slider."
+						},
+						{
+							"t": "p",
+							"text": "Everything about a brush comes down to four questions:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**How wide?** Radius, `F`.",
+								"**How strong?** Strength, `Shift F`.",
+								"**What does it do?** Out along the normal, sideways, flatten, smooth.",
+								"**How does it fade?** The falloff curve."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Hold `Ctrl` to do the opposite: dig instead of add. Hold `Shift` to smooth. Those two keys are half of sculpting."
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"F",
+										"Brush size"
+									],
+									[
+										"Shift F",
+										"Strength"
+									],
+									[
+										"Ctrl",
+										"The opposite"
+									],
+									[
+										"Shift",
+										"Smooth"
+									],
+									[
+										"Shift Space",
+										"Pick a brush"
+									],
+									[
+										"V / C / G / S",
+										"Draw, Clay Strips, Grab, Smooth"
+									]
+								]
+							}
+						},
+						{
+							"t": "note",
+							"text": "A pen tablet helps more than any setting. Pressure controls strength, and your lines become alive."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You hold Shift while sculpting. What happens?",
+							"choices": [
+								"It smooths",
+								"It digs"
+							],
+							"answer": 0,
+							"why": "The most used gesture of all: rough it in, then calm it down."
+						},
+						{
+							"q": "What decides how fine a wrinkle can be?",
+							"choices": [
+								"The strength of the brush",
+								"The size of the screen",
+								"How close together the points are"
+							],
+							"answer": 2,
+							"why": "A brush moves points. Between them there's nothing to move."
+						}
+					]
+				},
+				{
+					"id": "brush-families",
+					"title": "Sixty brushes, five families",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Blender ships more than sixty brushes. They're five kinds of gesture."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "brush-add",
+										"label": "Add and remove",
+										"text": "Draw, Clay, Clay Strips, Layer, Inflate, Blob. Build up mass like adding clay."
+									},
+									{
+										"src": "brush-move",
+										"label": "Move",
+										"text": "Grab, Elastic Grab, Snake Hook, Thumb, Nudge, Pose. Push shapes around without adding to them."
+									},
+									{
+										"src": "brush-cut",
+										"label": "Crease and pinch",
+										"text": "Crease, Draw Sharp, Pinch. Lines, folds, lips, hard edges."
+									},
+									{
+										"src": "brush-flat",
+										"label": "Flatten and scrape",
+										"text": "Plane, Scrape, Fill, Multiplane Scrape. For stone, metal and planes of the face."
+									},
+									{
+										"src": "brush-smooth",
+										"label": "Smooth and relax",
+										"text": "Smooth, Slide Relax, Erase Multires. Calm the surface or the wiring."
+									}
+								]
+							},
+							"caption": "One ball, one gesture from each family."
+						},
+						{
+							"t": "p",
+							"text": "There are specialists, too. **Cloth** brushes make real folds by running a small simulation under your pen. **Boundary** bends open edges, such as a sleeve's end. **Pose** turns a limb as though it had a bone. **Paint** and **Smear** put color on."
+						},
+						{
+							"t": "note",
+							"text": "Start with four: **Grab** for the outline, **Clay Strips** for mass, **Crease** for lines, **Smooth** for peace."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your character's nose should stick out farther. Which family?",
+							"choices": [
+								"Smooth",
+								"Move",
+								"Crease"
+							],
+							"answer": 1,
+							"why": "Grab pulls the shape that's already there."
+						},
+						{
+							"q": "What makes the Cloth brush special?",
+							"choices": [
+								"It simulates folds while you stroke",
+								"It adds a texture of fabric"
+							],
+							"answer": 0,
+							"why": "Points behave like cloth under your brush."
+						}
+					]
+				},
+				{
+					"id": "detail",
+					"title": "Where detail comes from",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A cube has eight points. No brush can carve a nose into that. There are three ways to get more, and each has its moment."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "detail-voxel",
+										"label": "Voxel remesh",
+										"text": "Ctrl R. Rebuilds everything from even squares. Use it while blocking out: it even welds overlapping parts into one skin."
+									},
+									{
+										"src": "detail-dyntopo",
+										"label": "Dyntopo",
+										"text": "Adds triangles only where you stroke. Freedom, but messy wiring and slower."
+									},
+									{
+										"src": "detail-multires",
+										"label": "Multiresolution",
+										"text": "A modifier. Splits a clean mesh into levels. For fine detail on a finished shape."
+									}
+								]
+							},
+							"caption": "The same head by three roads."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Block out",
+										"text": "Simple shapes, voxel remesh with big voxels. Only the outline matters."
+									},
+									{
+										"label": "Refine",
+										"text": "Smaller voxels. Muscles, folds, planes."
+									},
+									{
+										"label": "Retopology",
+										"text": "Clean, light mesh on top."
+									},
+									{
+										"label": "Multires",
+										"text": "Pores and scratches, on the clean mesh."
+									}
+								]
+							},
+							"caption": "The usual order."
+						},
+						{
+							"t": "visual",
+							"v": "RemeshLab",
+							"caption": "Smaller voxels, more faces."
+						},
+						{
+							"t": "p",
+							"text": "The most common mistake is **too much detail too early**. With a million points, big changes turn lumpy. Stay low until the shape is right."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You joined a head and a neck by overlapping them. How do you make them one skin?",
+							"choices": [
+								"Multires",
+								"Voxel remesh"
+							],
+							"answer": 1,
+							"why": "It keeps only the outer surface and rebuilds it."
+						},
+						{
+							"q": "When do you go to high resolution?",
+							"choices": [
+								"At the very start",
+								"When the big shapes are done"
+							],
+							"answer": 1,
+							"why": "Big shapes are far easier to change with few points."
+						}
+					]
+				},
+				{
+					"id": "masks-facesets",
+					"title": "Holding things still",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Sculptors tape off areas, so they can work right next to them. Blender has two ways."
+						},
+						{
+							"t": "list",
+							"items": [
+								"A **mask** is painted darkness: dark areas don't move. It can be soft, for smooth transitions. Brush: `M`. Clear: `Alt M`. Flip: `Ctrl I`.",
+								"**Face sets** are colored patches: head, arm, sleeve. Click one to hide all others with `H`. They have hard borders."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "mask-faceset",
+								"alt": "Left: a soft mask. Right: face sets."
+							},
+							"caption": "Left: a soft mask. Right: face sets."
+						},
+						{
+							"t": "p",
+							"text": "**Auto-masking** protects by rule, without painting: only this face set, only connected parts, only the hollows (cavity), only what faces you."
+						},
+						{
+							"t": "p",
+							"text": "With **trim tools** you cut like a cheese wire: Box, Lasso, Line and Polyline Trim remove whatever they enclose. The **filters** (Mesh, Cloth, Color) apply one effect to everything not masked."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want to pull an ear with a soft transition to the head. What do you use?",
+							"choices": [
+								"A mask with a blurred edge",
+								"A face set"
+							],
+							"answer": 0,
+							"why": "Masks can be half dark, and then points move halfway."
+						},
+						{
+							"q": "Which quickly shows only the hand?",
+							"choices": [
+								"Face sets",
+								"A soft mask"
+							],
+							"answer": 0,
+							"why": "Hover over the hand's set and press H."
+						}
+					]
+				},
+				{
+					"id": "symmetry-and-forms",
+					"title": "Symmetry, and looking at forms",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Mirror is on by default: what you do on the left happens on the right. Leave it on for most of the work and switch it off at the end. Real faces are never the same on both sides."
+						},
+						{
+							"t": "p",
+							"text": "**Radial symmetry** repeats around an axis. Useful for plates, wheels and flowers."
+						},
+						{
+							"t": "p",
+							"text": "How to see what you're doing:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Squint**. Details vanish and masses remain. If the masses are wrong, fix those.",
+								"Look at the **outline** from many sides. Set the viewport to flat color to see only that.",
+								"Use a **MatCap** and move the light around.",
+								"Flip the view, or look away for ten minutes."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Primary",
+										"text": "The outline and main masses. You see them from across the street."
+									},
+									{
+										"label": "Secondary",
+										"text": "Muscles, big folds, brow, cheeks. From across the room."
+									},
+									{
+										"label": "Tertiary",
+										"text": "Wrinkles, pores, stitches. From a hand's width."
+									}
+								]
+							},
+							"caption": "Big, middle, small: never skip ahead."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You've spent an hour on pores and the head looks wrong. What happened?",
+							"choices": [
+								"The pores are too deep",
+								"The primary forms were never right",
+								"The brush was too strong"
+							],
+							"answer": 1,
+							"why": "Detail sits on top of shape. It can't correct it."
+						},
+						{
+							"q": "When do you switch symmetry off?",
+							"choices": [
+								"Near the end",
+								"At the start"
+							],
+							"answer": 0,
+							"why": "You save half the work and still get a natural face."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "paint",
+			"title": "Painting on surfaces",
+			"track": "main",
+			"stage": "Painting",
+			"summary": "Color, pictures and weights, by hand.",
+			"lessons": [
+				{
+					"id": "where-color-lives",
+					"title": "Where does the paint go?",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "\"Painting on a model\" can mean two quite different things."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "paint-vertex",
+										"label": "On the points",
+										"text": "Color attributes. No UVs needed. As sharp as your points are close together."
+									},
+									{
+										"src": "paint-texture",
+										"label": "Into a picture",
+										"text": "An image wrapped around the model by UVs. As sharp as the image has pixels, however simple the mesh."
+									}
+								]
+							},
+							"caption": "The same stroke on a mesh with 500 points."
+						},
+						{
+							"t": "p",
+							"text": "**On the points** is called a **color attribute**. You paint it in Vertex Paint mode, or in Sculpt Mode with the Paint brush. Great for sculpts with millions of points, and for masks."
+						},
+						{
+							"t": "p",
+							"text": "**Into a picture** is Texture Paint mode. You need UVs and an image. This is what games and most productions use."
+						},
+						{
+							"t": "see",
+							"subject": "materials",
+							"unit": "uv",
+							"lesson": "unwrap",
+							"text": "How a picture gets wrapped around a shape."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your low-poly crate needs crisp stencil letters. What do you paint on?",
+							"choices": [
+								"A color attribute",
+								"An image texture"
+							],
+							"answer": 1,
+							"why": "The crate has only a few points, far too few for letters."
+						},
+						{
+							"q": "What must exist before Texture Paint works?",
+							"choices": [
+								"A rig",
+								"UVs and an image"
+							],
+							"answer": 1,
+							"why": "The UVs tell each spot on the surface which pixel it owns."
+						}
+					]
+				},
+				{
+					"id": "texture-paint",
+					"title": "Painting textures well",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Texture Paint mode has the brushes you know from drawing programs: Paint, Soften, Smear, Clone, Fill and Mask. A few habits matter more than the brushes."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Paint into parts of the material.** Base color, roughness, metalness and bump can each have an image. A scratch that's also shiny looks real.",
+								"**Stencils and texture masks** let you press a photo through the brush.",
+								"**Symmetry** works here as well.",
+								"**Bleed** paints a few pixels past the UV border, so no seams show.",
+								"**Cavity mask** paints only in the hollows (dirt) or only on the ridges (wear)."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Painted pictures aren't saved with the .blend by themselves. Save them from the Image menu, or pack them with **File → External Data**. An asterisk next to \"Image\" means \"not saved yet\"."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "texpaint-crate",
+								"alt": "One crate, three painted maps: color, roughness and bump."
+							},
+							"caption": "One crate, three painted maps: color, roughness and bump."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You painted for two hours, saved the .blend, and the texture is gone. Why?",
+							"choices": [
+								"The image itself was never saved or packed",
+								"The UVs were deleted",
+								"Painting only lasts for a session"
+							],
+							"answer": 0,
+							"why": "Images are separate files, unless packed."
+						},
+						{
+							"q": "Which setting hides seams between UV islands?",
+							"choices": [
+								"Strength",
+								"Bleed"
+							],
+							"answer": 1,
+							"why": "It paints beyond the edges, so blending at the border finds the right color."
+						}
+					]
+				},
+				{
+					"id": "weights-and-hair",
+					"title": "Painting weights and combing hair",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "The same brushes paint things that aren't colors."
+						},
+						{
+							"t": "p",
+							"text": "**Weight Paint** paints a number from 0 to 1 into a vertex group. Blue is 0, red is 1. Bones, modifiers, cloth pins and hair density all read it."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "mode-weight",
+								"alt": "How much each point listens to the selected bone."
+							},
+							"caption": "How much each point listens to the selected bone."
+						},
+						{
+							"t": "p",
+							"text": "**Hair curves** have a Sculpt Mode of their own. You add strands, comb, puff, pinch, smooth, cut and slide them. The combed curves are only guides. Geometry nodes grow the thousands between them."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "hair-guides",
+								"b": "hair-full",
+								"la": "120 guides",
+								"lb": "Interpolated to 12,000"
+							},
+							"caption": "You comb a few, and nodes do the rest."
+						},
+						{
+							"t": "p",
+							"text": "Ready-made hair nodes come with Blender: **Clump Hair Curves**, **Frizz**, **Curl**, **Braid**, **Trim**, **Set Hair Curve Profile** and more. Stack them like modifiers."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What do you comb when you style hair?",
+							"choices": [
+								"Every strand",
+								"A small number of guide curves"
+							],
+							"answer": 1,
+							"why": "The others are filled in between them."
+						},
+						{
+							"q": "What does red mean in Weight Paint?",
+							"choices": [
+								"An error",
+								"A weight of 1: follows completely"
+							],
+							"answer": 1,
+							"why": "Blue is none at all, and the colors between are partly."
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,1713 @@
+{
+	"id": "start",
+	"title": "How Blender thinks",
+	"icon": "🧭",
+	"hue": 24,
+	"position": 1,
+	"summary": "The handful of ideas behind every button. Learn these first and the rest of Blender makes sense.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "big-picture",
+			"title": "The big picture",
+			"track": "main",
+			"stage": "Begin here",
+			"summary": "What Blender is, and how a thing gets made in it.",
+			"lessons": [
+				{
+					"id": "what-it-is",
+					"title": "What Blender really is",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Blender looks like a drawing program with too many buttons. It's closer to a **small, honest copy of the world**. You put things in a space, say what they're made of, switch on some lamps, and take a photo."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "hero-studio",
+								"alt": "Everything in this picture is a choice someone made in Blender.",
+								"spots": [
+									{
+										"x": 23,
+										"y": 50,
+										"label": "Objects",
+										"text": "Things that sit somewhere in space."
+									},
+									{
+										"x": 51,
+										"y": 64,
+										"label": "Materials",
+										"text": "What each thing is made of. The same ball shape can be glass, gold or clay."
+									},
+									{
+										"x": 77,
+										"y": 27,
+										"label": "Light",
+										"text": "Nothing is visible without it. Most of the mood comes from here."
+									},
+									{
+										"x": 50,
+										"y": 90,
+										"label": "The floor",
+										"text": "Even emptiness has to be built."
+									}
+								]
+							},
+							"caption": "Everything in this picture is a choice someone made in Blender."
+						},
+						{
+							"t": "p",
+							"text": "That's why the program is so big. Making a thing, painting it, lighting it, moving it and filming it are different crafts, and Blender has a workshop for each. You never need all of them at once."
+						},
+						{
+							"t": "visual",
+							"v": "RouteMap",
+							"caption": "Click the stops. This is the whole craft, and each stop is a course here."
+						},
+						{
+							"t": "note",
+							"text": "You don't have to walk the whole line. A product picture skips rigging. A game asset skips the camera. A cartoon can be drawn with no modeling at all."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What is a good way to think of a Blender scene?",
+							"choices": [
+								"A small world you build and then photograph",
+								"A flat drawing made of layers",
+								"A list of commands to run"
+							],
+							"answer": 0,
+							"why": "Objects, materials, lights and a camera all exist in a 3D space. The picture is taken at the end."
+						},
+						{
+							"q": "You want one still picture of a chair. Which stop can you skip?",
+							"choices": [
+								"Light",
+								"Rig",
+								"Model"
+							],
+							"answer": 1,
+							"why": "A rig is for posing and moving. A still chair needs neither."
+						}
+					]
+				},
+				{
+					"id": "recipe-not-picture",
+					"title": "A recipe, not a picture",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A photo editor stores **pixels**. Blender stores **instructions**: \"a ball here, this shiny, a lamp there\". The picture is worked out from them each time."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "recipe-day",
+								"b": "recipe-night",
+								"la": "Noon",
+								"lb": "Same file, evening"
+							},
+							"caption": "Drag the line. Only the light changed. Nothing was repainted."
+						},
+						{
+							"t": "p",
+							"text": "This one idea explains a lot of Blender:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"You can change the first decision at the end. Make the ball bigger, and shadows and reflections follow.",
+								"Pictures take time, because they're calculated.",
+								"Most tools offer a way to **describe** a change instead of making it for good. That's called working **non-destructively**."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Mesh",
+										"text": "The points you moved by hand."
+									},
+									{
+										"label": "Modifiers",
+										"text": "Rules applied on top, such as \"round this off\"."
+									},
+									{
+										"label": "Materials",
+										"text": "How the surface meets light."
+									},
+									{
+										"label": "Lamps and camera",
+										"text": "Where light comes from and where you stand."
+									},
+									{
+										"label": "Render",
+										"text": "The picture, worked out from all of the above."
+									}
+								]
+							},
+							"caption": "Each step keeps its own settings, so you can go back to any of them."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Destructive",
+									"The old state is gone once you carry on. Pulling a point by hand is destructive."
+								],
+								[
+									"Non-destructive",
+									"The change is a setting you can edit or switch off later. A modifier is non-destructive."
+								]
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why can you relight a finished scene in seconds?",
+							"choices": [
+								"The scene is stored as instructions, not as pixels",
+								"Blender keeps a copy of every possible light",
+								"Lights are painted on a separate layer"
+							],
+							"answer": 0,
+							"why": "Moving a lamp changes one instruction. The picture is then worked out again."
+						},
+						{
+							"q": "Which one is non-destructive?",
+							"choices": [
+								"Deleting half of a mesh",
+								"A Bevel modifier",
+								"Dragging a point to a new place"
+							],
+							"answer": 1,
+							"why": "The modifier stays a setting. You can change or remove it next week."
+						}
+					]
+				},
+				{
+					"id": "learning-it",
+					"title": "How to learn it without drowning",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Blender has thousands of settings. Nobody knows them all, and most have sensible defaults. What experienced people have is a **map** and a habit of trying things."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Hold the mouse over any button to read what it does.",
+								"Press `F3` and type a word. It searches every command that works right now.",
+								"Right-click a setting for its manual page, or to give it a shortcut.",
+								"Turn one setting to its extremes. You'll learn more from 0 and 100 than from reading about 50.",
+								"Undo is `Ctrl Z`. Nothing you try can hurt."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"F3",
+										"Search for any command"
+									],
+									[
+										"Ctrl Z",
+										"Undo"
+									],
+									[
+										"Ctrl Shift Z",
+										"Redo"
+									],
+									[
+										"F9",
+										"Reopen the last command's settings"
+									],
+									[
+										"F1",
+										"Manual page for what's under the mouse"
+									]
+								]
+							}
+						},
+						{
+							"t": "p",
+							"text": "Each lesson here starts with the idea, then lets you play with it, then says where it lives in Blender. If you only remember the idea, `F3` finds the button."
+						},
+						{
+							"t": "note",
+							"text": "The page called **Everything** in the top menu lists every tool, node and modifier in Blender 5.3.1, each with the lesson that explains it."
+						},
+						{
+							"t": "see",
+							"subject": "projects",
+							"text": "Prefer to build something first? Start with a guided project."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You know a command exists but not where. What's quickest?",
+							"choices": [
+								"Read every menu from left to right",
+								"Reinstall Blender",
+								"Press F3 and type part of its name"
+							],
+							"answer": 2,
+							"why": "Search only lists commands that make sense in the place you're in, so it also teaches you what's possible."
+						},
+						{
+							"q": "What's the best way to understand an unknown slider?",
+							"choices": [
+								"Leave it alone",
+								"Drag it to both ends and watch"
+							],
+							"answer": 1,
+							"why": "Extremes show what a setting does. Fine values come later."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "interface",
+			"title": "Finding your way around",
+			"track": "main",
+			"stage": "Begin here",
+			"summary": "Editors, workspaces and the things every one of them has in common.",
+			"lessons": [
+				{
+					"id": "editors",
+					"title": "One window, many editors",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Blender's window is split into rectangles called **areas**. Each area shows one **editor**, and each editor is a different way to look at the **same file**."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "ui-layout",
+								"alt": "The screen you see after starting Blender. Click the numbers.",
+								"spots": [
+									{
+										"x": 38,
+										"y": 62,
+										"label": "3D Viewport",
+										"text": "Your view into the world. You'll spend most of your time here."
+									},
+									{
+										"x": 92,
+										"y": 14,
+										"label": "Outliner",
+										"text": "Everything in the file, as a list."
+									},
+									{
+										"x": 92,
+										"y": 55,
+										"label": "Properties",
+										"text": "The settings of whatever is selected."
+									},
+									{
+										"x": 40,
+										"y": 94,
+										"label": "Timeline",
+										"text": "Time, from left to right."
+									},
+									{
+										"x": 46,
+										"y": 3.8,
+										"label": "Workspaces",
+										"text": "Ready-made arrangements of editors."
+									}
+								]
+							},
+							"caption": "The screen you see after starting Blender. Click the numbers."
+						},
+						{
+							"t": "p",
+							"text": "Select the cube in one editor and it's selected in all of them, because there's only one cube. The editors are windows onto it."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Change what an area shows with the icon at its top left corner.",
+								"Drag from an area's corner inward to split it, or outward to swallow its neighbor.",
+								"Put the mouse over any area and press `Ctrl Space` to make it fill the window. Press it again to go back."
+							]
+						},
+						{
+							"t": "note",
+							"text": "**The mouse decides who gets the keystroke.** Pressing `G` moves an object only when the mouse is over the 3D Viewport. This is the most common early surprise."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You press a shortcut and the wrong thing happens. What do you check first?",
+							"choices": [
+								"Whether the file is saved",
+								"The render settings",
+								"Which editor the mouse is over"
+							],
+							"answer": 2,
+							"why": "Keys go to the editor under the mouse, even if you last clicked somewhere else."
+						},
+						{
+							"q": "The Outliner and the 3D Viewport both show your cube. How many cubes are there?",
+							"choices": [
+								"Two, one per editor",
+								"One, shown in two ways"
+							],
+							"answer": 1,
+							"why": "Editors are views. The data exists once."
+						}
+					]
+				},
+				{
+					"id": "every-editor",
+					"title": "Every editor, by what it's for",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Twenty editors sound like a lot. They fall into five groups, and each answers one question."
+						},
+						{
+							"t": "visual",
+							"v": "Tree",
+							"props": {
+								"root": {
+									"label": "Blender's editors",
+									"text": "Grouped by the question each one answers.",
+									"children": [
+										{
+											"label": "What does it look like?",
+											"text": "Editors that show pictures and space.",
+											"children": [
+												{
+													"label": "3D Viewport",
+													"text": "The world itself: move, model, sculpt, pose, paint."
+												},
+												{
+													"label": "Image Editor",
+													"text": "Pictures and render results, and painting on them."
+												},
+												{
+													"label": "UV Editor",
+													"text": "How a picture is laid over a surface."
+												},
+												{
+													"label": "Movie Clip Editor",
+													"text": "Filmed footage: track points and recover the camera."
+												}
+											]
+										},
+										{
+											"label": "How is it made?",
+											"text": "Node editors: recipes drawn as boxes and wires.",
+											"children": [
+												{
+													"label": "Shader Editor",
+													"text": "Materials, lights and the world."
+												},
+												{
+													"label": "Geometry Node Editor",
+													"text": "Shapes built by rules."
+												},
+												{
+													"label": "Compositor",
+													"text": "Changes to finished pictures."
+												},
+												{
+													"label": "Texture Node Editor",
+													"text": "An older one, for brush textures."
+												}
+											]
+										},
+										{
+											"label": "When does it happen?",
+											"text": "Editors with time from left to right.",
+											"children": [
+												{
+													"label": "Timeline",
+													"text": "Play, stop, and where the keys are."
+												},
+												{
+													"label": "Dope Sheet",
+													"text": "Move keys around in time."
+												},
+												{
+													"label": "Graph Editor",
+													"text": "Shape what happens between keys."
+												},
+												{
+													"label": "Nonlinear Animation",
+													"text": "Mix whole pieces of animation."
+												},
+												{
+													"label": "Drivers",
+													"text": "Values that control other values."
+												},
+												{
+													"label": "Video Sequencer",
+													"text": "Cut shots and sound together."
+												}
+											]
+										},
+										{
+											"label": "What's in the file?",
+											"text": "Editors that show data as lists.",
+											"children": [
+												{
+													"label": "Outliner",
+													"text": "Every object and collection."
+												},
+												{
+													"label": "Properties",
+													"text": "All settings of the selected thing."
+												},
+												{
+													"label": "Spreadsheet",
+													"text": "The raw numbers of a shape."
+												},
+												{
+													"label": "Asset Browser",
+													"text": "Ready-made things to drag in."
+												},
+												{
+													"label": "File Browser",
+													"text": "Files on your disk."
+												}
+											]
+										},
+										{
+											"label": "How does Blender behave?",
+											"text": "Settings and code.",
+											"children": [
+												{
+													"label": "Preferences",
+													"text": "Settings for you, in every file."
+												},
+												{
+													"label": "Project Settings",
+													"text": "Settings shared by one project's files."
+												},
+												{
+													"label": "Text Editor",
+													"text": "Write scripts and notes."
+												},
+												{
+													"label": "Python Console",
+													"text": "Type a command, see what happens."
+												},
+												{
+													"label": "Info",
+													"text": "A log of what you did, as code."
+												}
+											]
+										}
+									]
+								}
+							},
+							"caption": "Click a name to read what it's for."
+						},
+						{
+							"t": "p",
+							"text": "**Workspaces**, the tabs along the top, are only arrangements of these. The Shading tab puts a Shader Editor under a viewport. You can build the same thing by hand, and add your own tab with the **+** at the end."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does switching from the Layout tab to the Shading tab change in your scene?",
+							"choices": [
+								"It converts the objects into materials",
+								"Nothing. It shows other editors",
+								"It starts a render"
+							],
+							"answer": 1,
+							"why": "A workspace is a layout of editors. Each one may also remember a mode, such as Sculpt Mode."
+						},
+						{
+							"q": "You want to fix how fast a ball leaves the ground. Which group of editors helps?",
+							"choices": [
+								"When does it happen?",
+								"What's in the file?"
+							],
+							"answer": 0,
+							"why": "Speed is a change over time. The Graph Editor shows it as the steepness of a curve."
+						}
+					]
+				},
+				{
+					"id": "anatomy",
+					"title": "The parts every editor shares",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Learn the parts once and you know them for all twenty."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "ui-viewport",
+								"alt": "The 3D Viewport with its toolbar and sidebar open.",
+								"spots": [
+									{
+										"x": 27,
+										"y": 2,
+										"label": "Header",
+										"text": "Menus and switches for this editor. Right-click it for options."
+									},
+									{
+										"x": 3,
+										"y": 45,
+										"label": "Toolbar",
+										"text": "Tools you pick up and use. Press T to hide or show it."
+									},
+									{
+										"x": 82,
+										"y": 45,
+										"label": "Sidebar",
+										"text": "Exact numbers and extra panels. Press N to hide or show it."
+									},
+									{
+										"x": 63,
+										"y": 17,
+										"label": "Gizmo",
+										"text": "Click an axis to look along it. Drag to turn."
+									},
+									{
+										"x": 12,
+										"y": 93,
+										"label": "Last command",
+										"text": "After most actions a small panel appears in this corner. Open it to change what you just did."
+									}
+								]
+							},
+							"caption": "The 3D Viewport with its toolbar and sidebar open."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Header**: menus. If you can't find a tool, read the menus here first.",
+								"**Toolbar** (`T`): active tools, like picking up a pencil.",
+								"**Sidebar** (`N`): numbers you can type.",
+								"**Status bar**, at the very bottom: what the mouse buttons and keys do right now. It changes while you work."
+							]
+						},
+						{
+							"t": "note",
+							"text": "The **last command panel** is easy to miss and very useful. Add a cylinder, and this panel lets you change how many sides it has. As soon as you do something else, that chance is gone."
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"T",
+										"Toolbar"
+									],
+									[
+										"N",
+										"Sidebar"
+									],
+									[
+										"F9",
+										"Last command's settings at the mouse"
+									],
+									[
+										"Ctrl Space",
+										"Fill the window with this editor"
+									]
+								]
+							}
+						}
+					],
+					"quiz": [
+						{
+							"q": "You added a sphere and want fewer segments. Nothing else has been done since. Where do you change that?",
+							"choices": [
+								"In the render settings",
+								"In the last command panel",
+								"You have to delete it and start again"
+							],
+							"answer": 1,
+							"why": "Until your next action, the last command can be adjusted and is redone with the new numbers."
+						},
+						{
+							"q": "Which key opens the panel with exact numbers?",
+							"choices": [
+								"N",
+								"T"
+							],
+							"answer": 0,
+							"why": "T is for tools, N is for numbers."
+						}
+					]
+				},
+				{
+					"id": "mouse-and-keys",
+					"title": "Menus, tools and shortcuts",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "There are three ways to do almost everything, and they suit different moments."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"label": "From a menu",
+										"text": "Best while learning. Menus show the name of the command and its shortcut next to it."
+									},
+									{
+										"label": "With a tool",
+										"text": "Click it in the toolbar, then drag in the view. Good for doing the same thing many times. It shows handles you can grab."
+									},
+									{
+										"label": "By shortcut",
+										"text": "Fastest. Press G and the thing sticks to your mouse at once. Click to accept, Esc to cancel."
+									}
+								]
+							},
+							"caption": "The same move, three ways."
+						},
+						{
+							"t": "p",
+							"text": "Shortcuts follow a pattern you can lean on:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"`G`, `R`, `S`: **g**rab, **r**otate, **s**cale.",
+								"`Shift A` adds. `X` deletes. `H` hides, `Alt H` shows again.",
+								"`Alt` often undoes what the plain key does: `Alt G` clears the location, `Alt R` the rotation.",
+								"`Ctrl` often means \"in steps\" or \"make it real\": `Ctrl A` applies.",
+								"`Tab` goes into the thing. `Tab` again comes out."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"G / R / S",
+										"Move, rotate, scale"
+									],
+									[
+										"Shift A",
+										"Add"
+									],
+									[
+										"X",
+										"Delete"
+									],
+									[
+										"H then Alt H",
+										"Hide, then show again"
+									],
+									[
+										"Tab",
+										"Into Edit Mode and back"
+									],
+									[
+										"Shift D",
+										"Duplicate"
+									],
+									[
+										"Space",
+										"Play"
+									]
+								]
+							}
+						},
+						{
+							"t": "note",
+							"text": "Right-click almost anything for a menu of what makes sense there."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does Alt G do to an object?",
+							"choices": [
+								"Deletes it",
+								"Moves it faster",
+								"Puts its location back to zero"
+							],
+							"answer": 2,
+							"why": "Alt with a transform key clears that transform."
+						},
+						{
+							"q": "You pressed S and don't like where it's going. What now?",
+							"choices": [
+								"Press Esc or right-click",
+								"Click, then undo twice"
+							],
+							"answer": 0,
+							"why": "Until you confirm, the change is only a preview."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "space",
+			"title": "Living in 3D space",
+			"track": "main",
+			"stage": "Space and data",
+			"summary": "Moving around, and placing things where you mean to.",
+			"lessons": [
+				{
+					"id": "moving-around",
+					"title": "Looking around",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Your screen is flat, so depth has to be **discovered by turning**. People who are new to 3D often work from one angle and are shocked by the side view. Turn constantly."
+						},
+						{
+							"t": "visual",
+							"v": "TransformLab",
+							"caption": "Drag the picture to turn it. Then move the cube along Z and see if you can tell without turning."
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"Middle-drag",
+										"Turn around"
+									],
+									[
+										"Shift Middle-drag",
+										"Slide sideways"
+									],
+									[
+										"Scroll",
+										"Closer or farther"
+									],
+									[
+										"Numpad .",
+										"Go to what's selected"
+									],
+									[
+										"Home",
+										"See everything"
+									],
+									[
+										"Numpad 1 / 3 / 7",
+										"Front, right, top"
+									],
+									[
+										"Numpad 0",
+										"Through the camera"
+									],
+									[
+										"Numpad 5",
+										"Perspective on or off"
+									]
+								]
+							}
+						},
+						{
+							"t": "p",
+							"text": "No middle button or number pad? In **Preferences → Input**, turn on Emulate 3 Button Mouse (`Alt` and left drag) and Emulate Numpad. The gizmo in the corner does the same job with clicks."
+						},
+						{
+							"t": "p",
+							"text": "**Perspective or orthographic?** Perspective is how eyes work: far things look smaller. Orthographic has no shrinking, so equal lengths look equal. Model against a blueprint in orthographic, and judge the look in perspective."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "view-persp",
+								"b": "view-ortho",
+								"la": "Perspective",
+								"lb": "Orthographic"
+							},
+							"caption": "The same row of boxes."
+						},
+						{
+							"t": "note",
+							"text": "If zooming suddenly crawls, your view is centered on something far away or tiny. Select what you want and press `Numpad .` (or **View → Frame Selected**)."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why turn the view so often?",
+							"choices": [
+								"It makes the render faster",
+								"A flat screen hides depth",
+								"It saves the file"
+							],
+							"answer": 1,
+							"why": "One view can't tell near and small from far and big."
+						},
+						{
+							"q": "You're tracing a blueprint. Which view keeps sizes honest?",
+							"choices": [
+								"Perspective",
+								"Orthographic"
+							],
+							"answer": 1,
+							"why": "In orthographic, distance doesn't shrink things, so measurements match."
+						}
+					]
+				},
+				{
+					"id": "location-rotation-scale",
+					"title": "Location, rotation, scale",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Every object carries three small notes: **where** it is, **how it's turned**, and **how big** it is. Together they're called its **transform**."
+						},
+						{
+							"t": "visual",
+							"v": "TransformLab",
+							"caption": "The orange dot is the origin. Move, turn and scale, and watch the dot."
+						},
+						{
+							"t": "p",
+							"text": "Each note has three numbers, one per axis. **X** is red, **Y** is green, **Z** is blue and points up. Blender uses meters unless you say otherwise."
+						},
+						{
+							"t": "p",
+							"text": "All three are counted from one spot on the object: its **origin**, the small orange dot. \"The door is at 2 meters\" means its origin is. A door should have its origin at the hinge, so that turning it opens it."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "origin-center",
+								"b": "origin-hinge",
+								"la": "Origin in the middle",
+								"lb": "Origin at the hinge"
+							},
+							"caption": "The same rotation, 60 degrees. Only the origin differs."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Move the origin with **Object → Set Origin**.",
+								"Lock to one axis while moving: `G` then `X`. Leave one axis out: `G` then `Shift Z`.",
+								"Type numbers while you move: `G X 2 Enter` is exactly 2 meters."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "A wheel wobbles instead of spinning. What's likely wrong?",
+							"choices": [
+								"It has too many faces",
+								"Its origin isn't at the center of the wheel",
+								"The camera is moving"
+							],
+							"answer": 1,
+							"why": "Rotation happens around the origin. Off-center, it wobbles."
+						},
+						{
+							"q": "What does typing R Z 90 Enter do?",
+							"choices": [
+								"Moves the object 90 meters up",
+								"Makes it 90 times larger",
+								"Turns the object 90 degrees around the vertical axis"
+							],
+							"answer": 2,
+							"why": "R rotates, Z picks the axis, and the number is in degrees."
+						}
+					]
+				},
+				{
+					"id": "apply-scale",
+					"title": "Why \"apply scale\" matters",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "There are two ways to make a box longer. You can stretch the **object**, or move the **points inside** its mesh. They look the same, and they aren't."
+						},
+						{
+							"t": "visual",
+							"v": "ScaleLab",
+							"caption": "Both sliders change the width. Watch what happens to the cut corners."
+						},
+						{
+							"t": "p",
+							"text": "Object scale works like a **stretchy sheet** put over everything inside, and that includes effects. A bevel meant to be even becomes lopsided. The same goes for textures, hair, physics and rigs."
+						},
+						{
+							"t": "p",
+							"text": "**Apply Scale** (`Ctrl A`) keeps the size you see, moves the points to match, and resets the scale to 1."
+						},
+						{
+							"t": "math",
+							"text": "size you see = object scale × size in the mesh",
+							"note": "Applying moves the factor from the first to the second."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Stretched in Object Mode, then a bevel or a simulation looks odd? Apply the scale.",
+								"Made it in Edit Mode? The scale is already 1.",
+								"Negative scale turns a thing inside out. Apply it, then recalculate the normals."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Rule of thumb: before you add a modifier, a rig or physics, check that Scale in the sidebar says 1, 1, 1."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A bevel is wide on one side and thin on another. What's the usual cause?",
+							"choices": [
+								"The bevel has too few segments",
+								"The object's scale isn't the same on every axis",
+								"The material is missing"
+							],
+							"answer": 1,
+							"why": "The bevel is made in the mesh's own space, then the uneven object scale stretches it."
+						},
+						{
+							"q": "What does applying the scale change on screen?",
+							"choices": [
+								"Nothing: the size stays the same and the scale becomes 1",
+								"The object jumps back to its first size"
+							],
+							"answer": 0,
+							"why": "Only the bookkeeping moves, from the object to the mesh."
+						}
+					]
+				},
+				{
+					"id": "axes-and-orientation",
+					"title": "Whose X do you mean?",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Turn a car a little and \"forward\" has two meanings: the world's forward, or the car's. This choice is the **transform orientation**."
+						},
+						{
+							"t": "visual",
+							"v": "TransformLab",
+							"props": {
+								"show": "orientation"
+							},
+							"caption": "Move along X in both. The dashed line shows the path."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Global**: the world's axes. The same for everything.",
+								"**Local**: the object's own axes. A car drives along its local Y.",
+								"**Normal**: Z points straight out of the selected face. Perfect for pushing a dent in.",
+								"**Gimbal**: the axes as your rotation settings really use them.",
+								"**View**: X is right on your screen, Y is up on your screen.",
+								"**Cursor**: the 3D cursor's axes, which you can aim yourself.",
+								"**Parent**: the axes of the thing it's attached to."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Press an axis key twice to switch while moving: `G X` is global X, `G X X` is local X."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want to slide a leaning drawer out of its tilted cabinet. Which orientation?",
+							"choices": [
+								"Global",
+								"View",
+								"Local"
+							],
+							"answer": 2,
+							"why": "The drawer is tilted, so its own axis is the one that slides cleanly."
+						},
+						{
+							"q": "What does pressing G Z Z do on a rotated object?",
+							"choices": [
+								"Moves it along its own Z axis",
+								"Moves it twice as far",
+								"Cancels the move"
+							],
+							"answer": 0,
+							"why": "The second press switches from the global axis to the local one."
+						}
+					]
+				},
+				{
+					"id": "pivot-and-cursor",
+					"title": "The point everything turns around",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "When you turn or scale several things, something has to stay still. That still point is the **pivot**."
+						},
+						{
+							"t": "visual",
+							"v": "TransformLab",
+							"props": {
+								"show": "pivot"
+							},
+							"caption": "Three boxes, one rotation. Change the pivot and turn them again."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Median Point**: the middle of all of them. A sensible default.",
+								"**Bounding Box Center**: the middle of the box around them.",
+								"**Individual Origins**: each turns in place. For scattered chairs that should all face another way.",
+								"**Active Element**: around the one you selected last.",
+								"**3D Cursor**: around the red and white target you place yourself."
+							]
+						},
+						{
+							"t": "p",
+							"text": "The **3D cursor** is a marker you can put anywhere: `Shift right-click`. New objects appear there, and it can be the pivot. `Shift S` opens a pie menu that moves the cursor to things, or things to the cursor."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "cursor-ring",
+								"alt": "Ten chairs around a table: put the cursor in the middle, make it the pivot, then duplicate and rotate by 36 degrees."
+							},
+							"caption": "Ten chairs around a table: put the cursor in the middle, make it the pivot, then duplicate and rotate by 36 degrees."
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"Shift Right-click",
+										"Place the 3D cursor"
+									],
+									[
+										"Shift S",
+										"Snap cursor or selection"
+									],
+									[
+										"Shift C",
+										"Cursor back to the center"
+									],
+									[
+										".",
+										"Choose the pivot"
+									],
+									[
+										",",
+										"Choose the orientation"
+									]
+								]
+							}
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want 20 lamps to each tilt on the spot. Which pivot?",
+							"choices": [
+								"Median Point",
+								"3D Cursor",
+								"Individual Origins"
+							],
+							"answer": 2,
+							"why": "Each one turns around its own origin, so none of them travels."
+						},
+						{
+							"q": "What else does the 3D cursor decide?",
+							"choices": [
+								"Where new objects appear",
+								"How long the render takes",
+								"Which file opens next"
+							],
+							"answer": 0,
+							"why": "Add an object and it lands on the cursor. If new things appear in odd places, press Shift C."
+						}
+					]
+				},
+				{
+					"id": "snapping",
+					"title": "Snapping: exact without typing",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Snapping makes a moving thing **jump to something real**: a corner, a face, a grid line. Hold `Ctrl` while moving to use it for a moment, or click the magnet to leave it on."
+						},
+						{
+							"t": "p",
+							"text": "There are two separate questions, and mixing them up is why snapping feels random."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Snap base",
+										"text": "Which part of the thing you're moving should land? Closest, Center, Median or Active."
+									},
+									{
+										"label": "Snap target",
+										"text": "What may it land on? Vertex, Edge, Face, Grid, Increment and so on."
+									},
+									{
+										"label": "Extras",
+										"text": "Align Rotation to Target also turns it, so a mug stands straight on a sloping roof."
+									}
+								]
+							},
+							"caption": "Read it as one sentence: \"put MY closest corner ON their face\"."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Increment",
+									"Moves in grid-sized steps from where it started."
+								],
+								[
+									"Grid",
+									"Lands on the grid itself."
+								],
+								[
+									"Vertex",
+									"Lands on a point of another mesh. For joining walls exactly."
+								],
+								[
+									"Edge, Edge Center, Edge Perpendicular",
+									"Lands somewhere along an edge, at its middle, or square to it."
+								],
+								[
+									"Face, Face Center",
+									"Lands on a surface. For putting things on uneven ground."
+								],
+								[
+									"Volume",
+									"Lands in the middle of the thing. For putting bones inside a limb."
+								],
+								[
+									"Face Project, Face Nearest",
+									"Every point is dropped onto the surface behind it. For retopology."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "snap-roof",
+								"alt": "Crates dropped on a slope with Face snapping, with and without Align Rotation."
+							},
+							"caption": "Crates dropped on a slope with Face snapping, with and without Align Rotation."
+						},
+						{
+							"t": "note",
+							"text": "While moving, press `B` to choose the exact base point to snap from."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want a vase to stand on a hilly ground. What do you snap to?",
+							"choices": [
+								"Face",
+								"Increment",
+								"Vertex"
+							],
+							"answer": 0,
+							"why": "The surface is what you want to land on, and Align Rotation can tilt the vase with it."
+						},
+						{
+							"q": "Two wall corners must meet with no gap. What do you snap to?",
+							"choices": [
+								"Vertex",
+								"Volume"
+							],
+							"answer": 0,
+							"why": "Corners are vertices. Snapping one to the other puts both at the same spot."
+						}
+					]
+				},
+				{
+					"id": "units-and-size",
+					"title": "Real sizes",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "One Blender unit is one meter. It's tempting to ignore size, since you can always zoom. Don't: a lot of Blender **knows about meters**."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Light** gets weaker with distance. A lamp that suits a room looks dead over a city.",
+								"**Physics** falls at 9.81 meters per second squared. A 10 meter mug falls like a building.",
+								"**Skin and wax** let light in by millimeters. At the wrong size, a face looks like a candle.",
+								"**Camera blur** depends on distance. A mug the size of a house has almost none."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "scale-real",
+								"b": "scale-huge",
+								"la": "A 10 cm toy",
+								"lb": "The same toy, 20 m tall"
+							},
+							"caption": "The same model, lens and framing. Only its real size changed, and focus blur gives it away."
+						},
+						{
+							"t": "p",
+							"text": "Set the display to centimeters or feet in **Scene Properties → Units**. Nothing moves. Only the numbers shown change."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why does a giant falling mug look slow?",
+							"choices": [
+								"Heavy things fall slowly",
+								"It has to fall much farther at the same gravity",
+								"Blender limits the speed"
+							],
+							"answer": 1,
+							"why": "Physics uses real meters. A 10 meter mug needs over a second to fall its own height."
+						},
+						{
+							"q": "Switching units to feet does what to your model?",
+							"choices": [
+								"Nothing, except how sizes are shown",
+								"Makes it about 3 times bigger"
+							],
+							"answer": 0,
+							"why": "Units are a display setting unless you also change the unit scale."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "data",
+			"title": "What a file is made of",
+			"track": "main",
+			"stage": "Space and data",
+			"summary": "Data-blocks, modes and undo: the parts nobody explains and everyone trips over.",
+			"lessons": [
+				{
+					"id": "object-and-data",
+					"title": "Objects are holders",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Select a cube and you're looking at **two** things. The **object** says where. The **mesh** says what shape. They're separate, and one mesh can be shown by many objects."
+						},
+						{
+							"t": "visual",
+							"v": "DatablockLab",
+							"caption": "Make a linked copy, then edit its mesh. Then make a full copy and edit that."
+						},
+						{
+							"t": "list",
+							"items": [
+								"`Shift D`, **Duplicate**: a new object and a new mesh. Change one, and the other stays.",
+								"`Alt D`, **Duplicate Linked**: a new object that shows the **same** mesh. Fix one chair and all forty are fixed."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Everything works this way. A lamp object holds light data. A camera object holds lens data. Materials, images, actions and node groups are pieces of data too. Blender calls each piece a **data-block**."
+						},
+						{
+							"t": "visual",
+							"v": "Tree",
+							"props": {
+								"root": {
+									"label": "Object: Chair.012",
+									"text": "The holder: location, rotation, scale, modifiers, constraints.",
+									"children": [
+										{
+											"label": "Mesh: Chair",
+											"text": "The shape. Shared by 40 objects.",
+											"children": [
+												{
+													"label": "Material: Oak",
+													"text": "How it meets light. Shared with the table too.",
+													"children": [
+														{
+															"label": "Image: oak_grain.png",
+															"text": "A picture the material uses."
+														}
+													]
+												}
+											]
+										},
+										{
+											"label": "Action: Wobble",
+											"text": "Its animation. Can be used by other objects as well."
+										}
+									]
+								}
+							},
+							"caption": "Follow the chain. Each step can be shared."
+						},
+						{
+							"t": "note",
+							"text": "The small number next to a data-block's name is how many users it has. Click it to **make a single-user copy**: \"from now on, this one is mine\"."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You edited one chair and all the others changed. Why?",
+							"choices": [
+								"They're in the same collection",
+								"Blender has a bug",
+								"They share one mesh"
+							],
+							"answer": 2,
+							"why": "Linked copies show the same mesh. Click the user number to give one its own copy."
+						},
+						{
+							"q": "You need 500 identical bolts. Which copy saves memory?",
+							"choices": [
+								"Alt D",
+								"Shift D"
+							],
+							"answer": 0,
+							"why": "Linked copies store the shape once and only 500 placements."
+						}
+					]
+				},
+				{
+					"id": "users-and-saving",
+					"title": "Why unused things vanish",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Delete an object and its material stays in the file, with nothing using it. Blender keeps it around while the file is open. When you **save and reopen**, data with **zero users** is dropped."
+						},
+						{
+							"t": "visual",
+							"v": "DatablockLab",
+							"caption": "Delete the object, then press Save and reopen. Do it again with \"keep\" switched on."
+						},
+						{
+							"t": "p",
+							"text": "This surprises people who prepare a nice material, assign it to nothing, and find it gone the next day. The shield icon next to a name adds a **fake user**: a promise to keep it anyway."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Shield on: the data survives with no real users.",
+								"Marked as an asset: also kept.",
+								"**File → Clean Up → Purge Unused Data** throws away what has no users now.",
+								"In the Outliner, switch to **Blender File** to see every data-block, or **Unused Data** for the leftovers."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "You made ten materials for later and assigned three. What do you do before closing?",
+							"choices": [
+								"Nothing, saving keeps everything",
+								"Hide them",
+								"Give the other seven a fake user, or mark them as assets"
+							],
+							"answer": 2,
+							"why": "Unassigned materials have no users, so they'd be gone after reopening."
+						},
+						{
+							"q": "What is a fake user?",
+							"choices": [
+								"A mark that says \"keep this even if nothing uses it\"",
+								"A second person working on the file"
+							],
+							"answer": 0,
+							"why": "It simply raises the user count by one."
+						}
+					]
+				},
+				{
+					"id": "modes",
+					"title": "Modes: same thing, different hands",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A **mode** decides what your tools act on. In Object Mode you move whole things. In Edit Mode you reach inside one and move its points. In Sculpt Mode the same mesh behaves like clay."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "mode-object",
+										"label": "Object Mode",
+										"text": "Whole objects. Place, turn, copy, parent, delete."
+									},
+									{
+										"src": "mode-edit",
+										"label": "Edit Mode",
+										"text": "The points, edges and faces inside the shape."
+									},
+									{
+										"src": "mode-sculpt",
+										"label": "Sculpt Mode",
+										"text": "The same mesh as clay, pushed with brushes."
+									},
+									{
+										"src": "mode-weight",
+										"label": "Weight Paint",
+										"text": "How strongly each point follows a bone, shown as color."
+									},
+									{
+										"src": "mode-vertex",
+										"label": "Vertex Paint",
+										"text": "Colors stored on the points themselves."
+									}
+								]
+							},
+							"caption": "One model, five modes. Click each picture."
+						},
+						{
+							"t": "p",
+							"text": "The available modes depend on what's selected. An armature has **Pose Mode**. A Grease Pencil drawing has **Draw Mode**. Hair curves have their own Sculpt Mode. A lamp has only Object Mode, since there's nothing inside to edit."
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"Tab",
+										"Object and Edit Mode"
+									],
+									[
+										"Ctrl Tab",
+										"Pie menu of all modes"
+									],
+									[
+										"1 / 2 / 3",
+										"In Edit Mode: points, edges, faces"
+									]
+								]
+							}
+						},
+						{
+							"t": "note",
+							"text": "If a tool is missing or grayed out, the first thing to check is the mode, shown at the top left of the viewport."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want to move one corner of a box. Where do you go?",
+							"choices": [
+								"Object Mode",
+								"Edit Mode",
+								"Pose Mode"
+							],
+							"answer": 1,
+							"why": "A corner is inside the mesh. Object Mode only moves the whole box."
+						},
+						{
+							"q": "Pose Mode doesn't appear in the menu. Most likely, why?",
+							"choices": [
+								"Blender needs an update",
+								"What's selected isn't an armature"
+							],
+							"answer": 1,
+							"why": "Modes depend on the active object. Only skeletons can be posed."
+						}
+					]
+				},
+				{
+					"id": "selection",
+					"title": "Selected and active",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "You can select many things, but only one is **active**: the last one you clicked. It has a lighter outline."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "selection",
+								"alt": "Three selected objects. One of them is active.",
+								"spots": [
+									{
+										"x": 20,
+										"y": 52,
+										"label": "Selected",
+										"text": "Darker orange. Part of the group."
+									},
+									{
+										"x": 77,
+										"y": 45,
+										"label": "Active",
+										"text": "Lighter orange. The one whose settings you see."
+									}
+								]
+							},
+							"caption": "Three selected objects. One of them is active."
+						},
+						{
+							"t": "p",
+							"text": "Why the difference? Many commands need to know **from whom** and **to whom**. \"Make these children of **that** one.\" \"Copy **this** material to those.\" The active one is always \"that one\"."
+						},
+						{
+							"t": "list",
+							"items": [
+								"The Properties editor shows the **active** object.",
+								"Parenting makes the active one the parent.",
+								"Joining (`Ctrl J`) puts everything into the active one.",
+								"To change one setting on **all** selected objects at once, hold `Alt` while changing it."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"A",
+										"Select all"
+									],
+									[
+										"Alt A",
+										"Select nothing"
+									],
+									[
+										"B",
+										"Box select"
+									],
+									[
+										"C",
+										"Circle select"
+									],
+									[
+										"L",
+										"In Edit Mode: everything connected under the mouse"
+									],
+									[
+										"Ctrl I",
+										"Invert"
+									],
+									[
+										"Shift G",
+										"Select by group or likeness"
+									]
+								]
+							}
+						}
+					],
+					"quiz": [
+						{
+							"q": "You select five boxes, then change the first one's color. Only one changed. Why?",
+							"choices": [
+								"Colors can't be shared",
+								"Four of the boxes are hidden",
+								"Properties acts on the active object"
+							],
+							"answer": 2,
+							"why": "The Properties editor belongs to the active one. Holding Alt spreads a change to all selected ones."
+						},
+						{
+							"q": "You want the arm to be a child of the body. What do you click last?",
+							"choices": [
+								"The body",
+								"The arm"
+							],
+							"answer": 0,
+							"why": "The active object becomes the parent, so the parent goes last."
+						}
+					]
+				},
+				{
+					"id": "undo-and-safety",
+					"title": "Undo, autosave and versions",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Undo in Blender goes back through **steps**, and it remembers more than you'd think: selections count too."
+						},
+						{
+							"t": "list",
+							"items": [
+								"`Ctrl Z` steps back. **Edit → Undo History** jumps to a named step.",
+								"`F9` redoes the last step with other settings. That's often better than undo.",
+								"Entering Edit Mode starts a finer history. Leaving it packs that into one step."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Undo",
+										"text": "The last steps, until you close the file. The number is set in Preferences → System."
+									},
+									{
+										"label": "Auto Save",
+										"text": "A copy every 2 minutes in your temporary folder. File → Recover → Auto Save."
+									},
+									{
+										"label": "Backups",
+										"text": "Each save keeps the one before as file.blend1. Rename it to open it."
+									},
+									{
+										"label": "Versions",
+										"text": "You: save as chair_02.blend before anything risky. Ctrl Alt S saves the next number."
+									}
+								]
+							},
+							"caption": "Four safety nets, from small to big."
+						},
+						{
+							"t": "note",
+							"text": "After a crash, look in **File → Recover**. Last Session brings back what was open when Blender closed normally. Auto Save helps after a crash."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You just saved over good work by mistake, and haven't saved since. Is it gone?",
+							"choices": [
+								"No, the .blend1 file holds the save before that one",
+								"Yes, saving always replaces"
+							],
+							"answer": 0,
+							"why": "Blender keeps the previous save next to the file. More can be kept in Preferences → Save & Load."
+						},
+						{
+							"q": "You beveled an edge and only want it wider. What's best?",
+							"choices": [
+								"Undo and start again",
+								"Bevel it a second time",
+								"Change the width in the last command panel or with F9"
+							],
+							"answer": 2,
+							"why": "Adjusting the last command replays it with the new number."
+						}
+					]
+				}
+			]
+		}
+	]
+}

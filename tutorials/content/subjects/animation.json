@@ -1,0 +1,1187 @@
+{
+	"id": "animation",
+	"title": "Animation",
+	"icon": "🏃",
+	"hue": 150,
+	"position": 11,
+	"summary": "Making things move so that they feel alive: keys, curves, timing, and working with whole pieces of motion.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "keys",
+			"title": "Keys and curves",
+			"track": "main",
+			"stage": "How it works",
+			"summary": "What Blender stores, and what happens in between.",
+			"lessons": [
+				{
+					"id": "keyframes",
+					"title": "You set a few, Blender fills the rest",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A film is a stack of still pictures. Nobody wants to place an object 24 times per second, so you set **keyframes**, \"at frame 1 it's here, at frame 24 it's there\", and Blender works out what's between."
+						},
+						{
+							"t": "visual",
+							"v": "CurveEditor",
+							"caption": "The diamonds are keys. The line is every frame in between. Drag things."
+						},
+						{
+							"t": "p",
+							"text": "Almost everything can be animated: locations, colors, lamp power, modifier settings. Hold the mouse over a value and press `I`."
+						},
+						{
+							"t": "p",
+							"text": "Colors tell you the state: **green** field: animated. **Yellow**: a key on this very frame. **Orange**: changed, but not keyed yet, and it'll jump back when you move in time."
+						},
+						{
+							"t": "list",
+							"items": [
+								"`I` in the viewport keys location, rotation and scale. `K` lets you choose.",
+								"**Auto Keying**, the round button in the timeline, sets keys whenever you move something. Handy, and dangerous when you forget it.",
+								"A **Keying Set** is your own list of what gets keyed."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"I",
+										"Set a key"
+									],
+									[
+										"Alt I",
+										"Remove it"
+									],
+									[
+										"Space",
+										"Play"
+									],
+									[
+										"Left / Right",
+										"One frame"
+									],
+									[
+										"Up / Down",
+										"Next or previous key"
+									],
+									[
+										"Shift Left / Right",
+										"Start or end"
+									]
+								]
+							}
+						}
+					],
+					"quiz": [
+						{
+							"q": "You moved a cube, then scrubbed the timeline and it jumped back. Why?",
+							"choices": [
+								"The timeline is broken",
+								"The cube has a parent",
+								"You didn't set a key for the new position"
+							],
+							"answer": 2,
+							"why": "An orange field warns you about that."
+						},
+						{
+							"q": "What does Blender do between two keys?",
+							"choices": [
+								"Works out the values in between",
+								"Nothing"
+							],
+							"answer": 0,
+							"why": "That's called interpolation."
+						}
+					]
+				},
+				{
+					"id": "curves",
+					"title": "The curve is the motion",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "In the **Graph Editor** time goes to the right and value goes up. Every channel (X location, Z rotation) is one line. Learn to **read** it:"
+						},
+						{
+							"t": "visual",
+							"v": "CurveEditor",
+							"caption": "Try Linear, then Constant, then Overshoot."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Flat**: standing still.",
+								"**Steep**: fast.",
+								"**Curving gently out of a key**: speeding up. Gently into a key: slowing down.",
+								"**A corner**: a sudden hit."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Bézier keys have **handles**. They set how the line leaves and arrives. Types, with `V`: **Automatic** and **Auto Clamped** (never overshoots), **Vector** (straight), **Aligned**, **Free**."
+						},
+						{
+							"t": "p",
+							"text": "`T` changes the **interpolation**: Constant (holds, then jumps), Linear, Bézier, and the ready-made easings."
+						},
+						{
+							"t": "note",
+							"text": "Robotic motion is usually all-default curves. Most of an animator's polish happens here."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does a steep part of a location curve mean?",
+							"choices": [
+								"It moves fast there",
+								"It moves up",
+								"There are many keys"
+							],
+							"answer": 0,
+							"why": "Much change in little time."
+						},
+						{
+							"q": "You block out poses and want no in-betweens yet. Which interpolation?",
+							"choices": [
+								"Linear",
+								"Constant"
+							],
+							"answer": 1,
+							"why": "Each pose holds until the next, so you can judge the poses and their timing."
+						}
+					]
+				},
+				{
+					"id": "easing",
+					"title": "Easing: nothing starts at full speed",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A car doesn't go from 0 to 50 in an instant. Heavy things take longer to get going and to stop. That's **easing**, and it's how we feel weight."
+						},
+						{
+							"t": "visual",
+							"v": "EaseLab",
+							"caption": "The faint dots are equal moments. Close together means slow."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Ease out of a pose** (gentle start) and **into a pose** (gentle stop): the default Bézier.",
+								"**Exponential, Quintic**: snappy. Interfaces and motion graphics.",
+								"**Back**: goes a little too far and returns. Lively.",
+								"**Elastic, Bounce**: toys and cartoons. A little goes a long way.",
+								"**Linear**: machines, and things turning forever."
+							]
+						},
+						{
+							"t": "p",
+							"text": "To repeat a motion, use **Shift E → Make Cyclic**, or add a **Cycles** curve modifier. For an endless even turn: two keys, linear, extrapolate."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A logo flies in and should stop softly. What do you need?",
+							"choices": [
+								"Linear keys",
+								"A gentle end to the curve",
+								"A gentle start and a hard stop"
+							],
+							"answer": 1,
+							"why": "The dots get closer together toward the end."
+						},
+						{
+							"q": "What does Back do?",
+							"choices": [
+								"Goes a bit past the end and returns",
+								"Plays it in reverse"
+							],
+							"answer": 0,
+							"why": "Like a drawer that swings past and settles."
+						}
+					]
+				},
+				{
+					"id": "curve-modifiers",
+					"title": "Modifiers for curves",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Curves have modifiers too, in the Graph Editor's sidebar. Rules on top of your keys, always removable."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Cycles",
+									"Repeats, with or without moving on. Walks, wheels."
+								],
+								[
+									"Noise",
+									"Shakes. Camera, flickering lamps, trembling hands."
+								],
+								[
+									"Limits",
+									"Cuts values off."
+								],
+								[
+									"Stepped Interpolation",
+									"Holds each value for a few frames. Stop motion, or animation \"on twos\"."
+								],
+								[
+									"Envelope",
+									"Squeezes the curve between two lines."
+								],
+								[
+									"Generator, Built-In Function",
+									"A formula instead of keys: a line, a sine."
+								],
+								[
+									"Smooth (Gaussian)",
+									"Calms down shaky curves, such as motion capture."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "FunctionPlot",
+							"props": {
+								"fns": [
+									{
+										"expr": "sin(2*x)",
+										"label": "your keys"
+									},
+									{
+										"expr": "sin(2*x)+a*sin(17*x)*0.4+a*sin(29*x+1)*0.3",
+										"label": "with Noise"
+									}
+								],
+								"params": [
+									{
+										"name": "a",
+										"label": "Noise strength",
+										"min": 0,
+										"max": 1,
+										"step": 0.05,
+										"value": 0.4
+									}
+								],
+								"x": [
+									0,
+									6.3
+								],
+								"y": [
+									-2,
+									2
+								]
+							},
+							"caption": "Noise on top of keys."
+						},
+						{
+							"t": "p",
+							"text": "There are also **tools** that change keys for good: **Decimate** (fewer keys), **Butterworth** and **Gaussian Smooth**, **Ease**, **Blend to Neighbor**, **Breakdown**, **Match Slope**, **Push Pull**. Press `F3` and type their names."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your handheld camera should tremble. What's quickest?",
+							"choices": [
+								"A Noise modifier on its rotation curves",
+								"200 keys by hand",
+								"A Cycles modifier"
+							],
+							"answer": 0,
+							"why": "Set strength and scale, and it never repeats."
+						},
+						{
+							"q": "You want a film to look like stop motion, on twos. Which one?",
+							"choices": [
+								"Limits",
+								"Stepped Interpolation with a step of 2"
+							],
+							"answer": 1,
+							"why": "Each pose is held for two frames."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "craft",
+			"title": "The craft",
+			"track": "main",
+			"stage": "Making it alive",
+			"summary": "Principles that matter more than any tool.",
+			"lessons": [
+				{
+					"id": "timing-spacing",
+					"title": "Timing, spacing, weight",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "**Timing** is how many frames a move takes. **Spacing** is how the object is spread over those frames. The same distance in the same time can feel like a balloon or a bowling ball."
+						},
+						{
+							"t": "visual",
+							"v": "BounceLab",
+							"caption": "Tick \"Even spacing\". It takes just as long, and it's dead."
+						},
+						{
+							"t": "p",
+							"text": "What the bounce teaches:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"Fast near the ground, slow at the top: drawings far apart, then close together.",
+								"Each bounce is lower **and shorter** in time.",
+								"**Squash and stretch** shows softness and speed. Volume stays the same: flatter means wider.",
+								"The path is an **arc**. Living things move in arcs, machines in straight lines."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "motion-path",
+								"alt": "Turn on **Motion Paths** (Object Properties) to see the arc and the spacing in the viewport."
+							},
+							"caption": "Turn on **Motion Paths** (Object Properties) to see the arc and the spacing in the viewport."
+						},
+						{
+							"t": "note",
+							"text": "Before you animate anything, act it out and count the time. Film yourself with your phone. Every professional does."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A ball looks like it's floating. What's likely wrong?",
+							"choices": [
+								"It has too few faces",
+								"The render is too slow",
+								"The spacing near the ground is too close together"
+							],
+							"answer": 2,
+							"why": "It should be fastest right before the hit."
+						},
+						{
+							"q": "A ball flattens when it lands. What must happen to its width?",
+							"choices": [
+								"It stays the same",
+								"It grows"
+							],
+							"answer": 1,
+							"why": "Its volume stays the same."
+						}
+					]
+				},
+				{
+					"id": "principles",
+					"title": "Principles that bring things to life",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "The old masters of drawn animation left a list. These are the ones you'll use every day."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "anim-anticipation",
+										"label": "Anticipation",
+										"text": "A small move the other way before the big one. Crouch before the jump. It tells the viewer to look."
+									},
+									{
+										"src": "anim-follow",
+										"label": "Follow-through and overlap",
+										"text": "Not everything stops at once. The body halts, then the hair, then the tail's tip."
+									},
+									{
+										"src": "anim-staging",
+										"label": "Clear poses",
+										"text": "If the outline alone tells the story, the pose works. Test it in black."
+									},
+									{
+										"src": "anim-exaggerate",
+										"label": "Exaggeration",
+										"text": "Go a third further than real. On screen, real looks weak."
+									},
+									{
+										"src": "anim-secondary",
+										"label": "Secondary action",
+										"text": "Tapping fingers while waiting. Something small that says who this is."
+									}
+								]
+							},
+							"caption": "The same little character."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Anticipate",
+										"text": "Crouch down, arms back."
+									},
+									{
+										"label": "Launch",
+										"text": "Stretch, very quick."
+									},
+									{
+										"label": "Hang",
+										"text": "Slow at the top. Hold it a little longer than physics would."
+									},
+									{
+										"label": "Land",
+										"text": "Feet first, then squash."
+									},
+									{
+										"label": "Settle",
+										"text": "Overshoot down, come up, let the arms swing out."
+									}
+								]
+							},
+							"caption": "One jump, five moments. Remove the first and the last, and it feels weightless."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why does a character crouch before jumping?",
+							"choices": [
+								"To hide a mistake",
+								"Gravity demands it",
+								"It prepares the viewer and shows effort"
+							],
+							"answer": 2,
+							"why": "Without anticipation, the jump comes from nowhere."
+						},
+						{
+							"q": "A dog stops running, and its ears stop on the same frame. What's missing?",
+							"choices": [
+								"Follow-through",
+								"Anticipation"
+							],
+							"answer": 0,
+							"why": "Loose parts keep going for a few frames."
+						}
+					]
+				},
+				{
+					"id": "workflow",
+					"title": "How animators work",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Start rough, and refine only what already works. Each stage answers one question."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Reference",
+										"text": "What does it look like in life? Film yourself."
+									},
+									{
+										"label": "Blocking",
+										"text": "Key poses only, with Constant interpolation. Does the story read?"
+									},
+									{
+										"label": "Breakdowns",
+										"text": "One pose between two others. Shift E and drag. How does it get from A to B?"
+									},
+									{
+										"label": "Spline",
+										"text": "Switch to Bézier. It'll look mushy at first. That's normal."
+									},
+									{
+										"label": "Polish",
+										"text": "Arcs, overlaps, fingers, blinks. Stop when it's good."
+									}
+								]
+							},
+							"caption": "From idea to finished shot."
+						},
+						{
+							"t": "p",
+							"text": "Helpers in Pose Mode:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Breakdowner** `Shift E`: slide a pose between its neighbors. Favor one side for life.",
+								"**Push** `Ctrl E` and **Relax** `Alt E`: exaggerate or soften a pose.",
+								"**Pose library**: save poses as assets and drag to blend them in. Fists, phonemes, walks.",
+								"**Copy and paste mirrored**: `Ctrl C`, `Ctrl Shift V`.",
+								"**Onion skinning** isn't there for 3D objects, but motion paths show the way."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Keep all keys of a pose on **one frame** while blocking. Shift them apart only at the end."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your splined animation suddenly looks like it's underwater. What happened?",
+							"choices": [
+								"Every pose now eases in and out equally",
+								"The frame rate changed",
+								"The rig broke"
+							],
+							"answer": 0,
+							"why": "Default easing everywhere. Sharpen the curves where things should be quick."
+						},
+						{
+							"q": "What do you do first?",
+							"choices": [
+								"Rough key poses",
+								"Animate the fingers"
+							],
+							"answer": 0,
+							"why": "If they don't tell the story, detail won't either."
+						}
+					]
+				},
+				{
+					"id": "walk",
+					"title": "The walk cycle",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A walk is a controlled fall, repeated. Four poses make one step, then mirrored for the other foot."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "walk-poses",
+								"alt": "One step.",
+								"spots": [
+									{
+										"x": 14,
+										"y": 50,
+										"label": "Contact",
+										"text": "Both feet touch. Longest stride. Arms opposite to the legs."
+									},
+									{
+										"x": 38,
+										"y": 55,
+										"label": "Down",
+										"text": "The front leg takes the weight. The body is at its lowest."
+									},
+									{
+										"x": 62,
+										"y": 50,
+										"label": "Passing",
+										"text": "One leg passes the other. The body rises."
+									},
+									{
+										"x": 86,
+										"y": 45,
+										"label": "Up",
+										"text": "On the toes. The body is at its highest, about to fall forward."
+									}
+								]
+							},
+							"caption": "One step."
+						},
+						{
+							"t": "list",
+							"items": [
+								"About 12 frames per step is a normal walk at 24 fps. 16 is heavy or tired, 8 is marching.",
+								"The hips rise and fall, sway over the standing foot, and turn. The shoulders turn the **opposite** way.",
+								"Animate it **on the spot**, let the feet slide back evenly, and move the root forward at the same speed.",
+								"Repeat it with **Make Cyclic**. The last key must equal the first, one frame after the end."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Feet that slip give a walk away at once. Match the speed of the root to the speed of the foot on the ground."
+						}
+					],
+					"quiz": [
+						{
+							"q": "When is the body lowest?",
+							"choices": [
+								"At contact",
+								"Just after contact, as the leg takes the weight",
+								"In the passing pose"
+							],
+							"answer": 1,
+							"why": "The knee bends to cushion the landing."
+						},
+						{
+							"q": "The left leg is in front. Which arm is in front?",
+							"choices": [
+								"The right",
+								"The left"
+							],
+							"answer": 0,
+							"why": "Arms and legs swing in opposition for balance."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "faces",
+			"title": "Faces",
+			"track": "main",
+			"stage": "Making it alive",
+			"summary": "How a face talks and shows what it feels.",
+			"lessons": [
+				{
+					"id": "talking",
+					"title": "How a voice becomes a mouth",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Say \"boat\" slowly in front of a mirror. Your lips close, open round, then your teeth meet. Three shapes, not four letters. **A mouth follows sounds, never spelling.**"
+						},
+						{
+							"t": "visual",
+							"v": "FaceLab",
+							"props": {
+								"mode": "mouth"
+							},
+							"caption": "Press a shape to see its sounds. Then play a word and watch the bar."
+						},
+						{
+							"t": "p",
+							"text": "Many sounds look the same. M, B and P are one shape. S, T, D, N and K are another. So about **eight shapes** are enough for almost any language."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"M",
+									"Lips closed. The most important one: miss it, and everyone notices."
+								],
+								[
+									"F",
+									"Lower lip under the teeth. The second most important."
+								],
+								[
+									"Ah, Ee, Oh, Oo",
+									"The vowels. They're long, so they carry the look of the sentence."
+								],
+								[
+									"L, S",
+									"Quick ones in between. Often you can skip them."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "Three things make it look right:"
+						},
+						{
+							"t": "steps",
+							"items": [
+								"**Early**: the mouth is in place about 40 ms before the sound. That's one frame at 24 fps.",
+								"**Fewer**: drop shapes shorter than two frames. A mouth that hits every sound chatters.",
+								"**Loud is open**: shouting opens the jaw, mumbling hardly moves it."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Slices",
+										"text": "The sound is cut into 100 slices a second."
+									},
+									{
+										"label": "Pitches",
+										"text": "For each slice it measures how strong the low, middle and high tones are."
+									},
+									{
+										"label": "Compare",
+										"text": "Each speech sound has its own usual mix of tones. The closest one wins."
+									},
+									{
+										"label": "Order",
+										"text": "Some sounds rarely follow each other. That settles close calls."
+									},
+									{
+										"label": "Shapes",
+										"text": "Sounds become mouth shapes, short ones go, and the rest get keys."
+									}
+								]
+							},
+							"caption": "How a computer finds the shapes in a recording."
+						},
+						{
+							"t": "note",
+							"text": "The **Voice to Mouth Shapes** tool in this repository's Blender Tools does all of this: open a WAV, pick a face, press Speak. Every shape is a picture you can open and change."
+						},
+						{
+							"t": "p",
+							"text": "Without it: make one shape key (or pose) per shape, then key them by ear with **Audio Scrubbing** on."
+						},
+						{
+							"t": "see",
+							"subject": "rigging",
+							"unit": "controls",
+							"lesson": "shape-keys",
+							"text": "Shape keys, which most talking faces are made of"
+						}
+					],
+					"quiz": [
+						{
+							"q": "How many mouth shapes does the word \"phone\" need?",
+							"choices": [
+								"Five, one for each letter",
+								"One",
+								"Three: F, Oh, and teeth together"
+							],
+							"answer": 2,
+							"why": "PH sounds like F, O is round, N is teeth together. The E is silent."
+						},
+						{
+							"q": "A line of speech looks nervous and jittery. What do you try first?",
+							"choices": [
+								"Remove the shortest shapes",
+								"Add a shape for every sound",
+								"Move the keys later"
+							],
+							"answer": 0,
+							"why": "Fast mouths blur sounds together. Two frames is about the shortest that reads."
+						},
+						{
+							"q": "Why put the mouth shape before the sound?",
+							"choices": [
+								"Real mouths get into place before they make the sound",
+								"To make up for slow playback"
+							],
+							"answer": 0,
+							"why": "You can't say M until your lips are already closed."
+						}
+					]
+				},
+				{
+					"id": "expressions",
+					"title": "What a face says without words",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A feeling lives in three places: **eyebrows**, **eyelids** and the **corners of the mouth**. Eyebrows do most of the work. Cover the mouth on any photo and you can still tell."
+						},
+						{
+							"t": "visual",
+							"v": "FaceLab",
+							"props": {
+								"mode": "feeling"
+							},
+							"caption": "Pick a feeling, then change one thing at a time. Tilt the brows and see how much changes."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Inner brows up",
+									"Worry, sadness, asking."
+								],
+								[
+									"Inner brows down",
+									"Anger, or thinking hard."
+								],
+								[
+									"Both ends up",
+									"Surprise."
+								],
+								[
+									"Lids wide",
+									"Fear, surprise. The white above the iris is what we read."
+								],
+								[
+									"Lids half shut",
+									"Tired, bored, smug."
+								],
+								[
+									"Lower lids up",
+									"A real smile. Without it, a smile looks fake."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "shape-neutral",
+								"b": "shape-smile",
+								"la": "Rest",
+								"lb": "Smile"
+							},
+							"caption": "The corners move, and the cheeks and brows go along."
+						},
+						{
+							"t": "p",
+							"text": "**Mix, don't switch.** Build expressions so that they add to the mouth shapes. Then a character can say \"I'm fine\" with a sad face. Turn on \"Say ah\" above to see it."
+						},
+						{
+							"t": "p",
+							"text": "**Leave the middle alone.** Real faces are lopsided. One brow higher, one corner further: smirk, doubt, a wink."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"The eyes change first, one or two frames before the rest.",
+								"Get there in about 6 frames. Slower looks sleepy, instant looks like a mask.",
+								"Blink when the head turns or the thought changes. A blink is 2 frames down, 1 closed, 3 up."
+							]
+						},
+						{
+							"t": "note",
+							"text": "In Blender Tools, **Character → Expressions** has twelve of these as pictures, with what each one is for. Change them, add your own, and save the set for other characters."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A smile looks fake. What's missing?",
+							"choices": [
+								"The lower eyelids going up",
+								"More teeth",
+								"Higher eyebrows"
+							],
+							"answer": 0,
+							"why": "Cheeks push the lower lids up when a smile is real."
+						},
+						{
+							"q": "Which part should move first when a mood changes?",
+							"choices": [
+								"The mouth",
+								"The eyes"
+							],
+							"answer": 1,
+							"why": "We think, look, then react."
+						},
+						{
+							"q": "Why keep expressions apart from mouth shapes?",
+							"choices": [
+								"Blender can't mix them",
+								"So one character can say any line with any feeling"
+							],
+							"answer": 1,
+							"why": "Eight shapes and twelve expressions give you every combination."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "clips",
+			"title": "Whole pieces of motion",
+			"track": "main",
+			"stage": "Making it alive",
+			"summary": "Actions, layers, and motion from elsewhere.",
+			"lessons": [
+				{
+					"id": "actions",
+					"title": "Actions and slots",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "All the keys of something are packed into an **action**: \"Walk\", \"Jump\", \"Lamp flicker\". It's a data-block like a mesh. You can name it, copy it and use it again."
+						},
+						{
+							"t": "visual",
+							"v": "Tree",
+							"props": {
+								"root": {
+									"label": "Action: Walk",
+									"text": "A named piece of motion.",
+									"children": [
+										{
+											"label": "Slot: Hero rig",
+											"text": "Which thing these keys belong to. One action can hold keys for several.",
+											"children": [
+												{
+													"label": "Channel group: arm.L",
+													"text": "Usually one per bone.",
+													"children": [
+														{
+															"label": "F-Curve: rotation X",
+															"text": "One value over time."
+														},
+														{
+															"label": "F-Curve: rotation Y",
+															"text": "One value over time."
+														}
+													]
+												}
+											]
+										},
+										{
+											"label": "Slot: Camera",
+											"text": "The camera that belongs to this shot, in the same action."
+										}
+									]
+								}
+							},
+							"caption": "What's in an action."
+						},
+						{
+							"t": "p",
+							"text": "**Slots** let one action hold the animation of several things: a character, its prop and the camera. Move or link one action and you've moved them all."
+						},
+						{
+							"t": "p",
+							"text": "The **Dope Sheet** shows keys as dots and is for **timing**. Its **Action Editor** mode shows one action. The Graph Editor is for **shape**."
+						},
+						{
+							"t": "p",
+							"text": "In the Dope Sheet: `G` moves keys, `S` spreads them from the playhead, `Shift D` copies them, `R` changes their type (Keyframe, Breakdown, Extreme…), which is only a color for your own order."
+						},
+						{
+							"t": "note",
+							"text": "Actions with no users vanish when you reopen the file. Give important ones a fake user."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want everything to happen 10 percent slower. What do you do?",
+							"choices": [
+								"Change every curve by hand",
+								"Select all keys in the Dope Sheet and scale by 1.1",
+								"Lower the frame rate"
+							],
+							"answer": 1,
+							"why": "S, 1.1, Enter, with the playhead at the start."
+						},
+						{
+							"q": "What's a slot for?",
+							"choices": [
+								"Keeping apart the keys of different things in one action",
+								"A place on the shelf"
+							],
+							"answer": 0,
+							"why": "Each object is assigned to its slot."
+						}
+					]
+				},
+				{
+					"id": "nla",
+					"title": "Layers of motion: the NLA",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "In the **Nonlinear Animation** editor, whole actions become **strips** that you can move, stretch, repeat and mix, like clips in a video editor."
+						},
+						{
+							"t": "visual",
+							"v": "LayerLab",
+							"caption": "Play with influence. Then compare Replace with Add."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Push down",
+										"text": "Turn the walk action into a strip on track 1. Set Repeat."
+									},
+									{
+										"label": "Second track",
+										"text": "Add the wave action above it."
+									},
+									{
+										"label": "Blend",
+										"text": "Replace hides what's below. Combine or Add puts it on top."
+									},
+									{
+										"label": "Fade",
+										"text": "Blend In and Out over 10 frames, or animate the influence."
+									}
+								]
+							},
+							"caption": "Walk, and wave on the way."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Upper tracks win over lower ones.",
+								"**Extrapolation**: Hold keeps the last pose before and after. Set **Nothing** on upper strips, or they'll cover everything forever.",
+								"`Tab` on a strip lets you edit its keys. `Tab` again to leave.",
+								"The star **solos** a track.",
+								"**Bake Action** turns the mix back into plain keys."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your walk vanished after you added a wave above it. Why?",
+							"choices": [
+								"The walk was deleted",
+								"Strips can't overlap",
+								"The wave replaces every bone and holds before and after"
+							],
+							"answer": 2,
+							"why": "Set extrapolation to Nothing and key only the arm in the wave."
+						},
+						{
+							"q": "What does Repeat 5 on a walk strip do?",
+							"choices": [
+								"Plays the cycle five times",
+								"Makes it 5 times faster"
+							],
+							"answer": 0,
+							"why": "One cycle is all you had to animate."
+						}
+					]
+				},
+				{
+					"id": "paths-and-sound",
+					"title": "Paths, markers and sound",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "**Follow a path**: give the object a **Follow Path** constraint with a curve as its target. **Follow Curve** turns it along. Animate the offset, or the curve's Evaluation Time."
+						},
+						{
+							"t": "p",
+							"text": "**Markers** (`M`) are bookmarks in time: \"door closes\", \"music starts\". Bind cameras to them with `Ctrl B`."
+						},
+						{
+							"t": "p",
+							"text": "**Sound**: add a sound strip in the Video Sequencer, turn on **Audio Scrubbing**, and you hear it as you drag. Set the playback to **Sync to Audio**."
+						},
+						{
+							"t": "p",
+							"text": "**Lip sync** is about mouth shapes, not letters. It has a lesson of its own."
+						},
+						{
+							"t": "see",
+							"subject": "animation",
+							"unit": "faces",
+							"lesson": "talking",
+							"text": "How a voice becomes a mouth"
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "path-follow",
+								"alt": "One curve, one constraint, two keys."
+							},
+							"caption": "One curve, one constraint, two keys."
+						},
+						{
+							"t": "p",
+							"text": "You can also turn sound into a curve: **Graph Editor → Channel → Sound to Samples**. Drive a lamp with the bass."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A paper plane should fly along a loop. What do you use?",
+							"choices": [
+								"60 location keys",
+								"A curve with a Follow Path constraint",
+								"A driver"
+							],
+							"answer": 1,
+							"why": "The curve is easy to reshape at any time."
+						},
+						{
+							"q": "Which sounds need a fully closed mouth?",
+							"choices": [
+								"A, E, I",
+								"M, B, P"
+							],
+							"answer": 1,
+							"why": "Miss those and lip sync looks wrong right away."
+						}
+					]
+				},
+				{
+					"id": "mocap",
+					"title": "Motion capture and baked motion",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "You can get motion from others. Common formats are **BVH** (only the skeleton), **FBX**, **USD** and **glTF**."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Import",
+										"text": "The recorded skeleton comes in as an armature."
+									},
+									{
+										"label": "Match",
+										"text": "Put Copy Rotation constraints on your bones, each looking at its partner."
+									},
+									{
+										"label": "Bake",
+										"text": "Animation → Bake Action, with visual keying, writes the result as keys."
+									},
+									{
+										"label": "Clean",
+										"text": "Decimate or smooth the curves, and fix the feet with IK."
+									},
+									{
+										"label": "Exaggerate",
+										"text": "Recorded motion often looks a little weak."
+									}
+								]
+							},
+							"caption": "Someone else's walk on your character."
+						},
+						{
+							"t": "p",
+							"text": "**Retargeting** is the word for moving motion between skeletons with other proportions. Add-ons make it quicker."
+						},
+						{
+							"t": "p",
+							"text": "**Bake Action** is useful elsewhere, too: it turns constraints, drivers, physics or NLA mixes into plain keys, for export to a game."
+						},
+						{
+							"t": "p",
+							"text": "**Alembic** and **USD** store finished, moving geometry, with no rig at all. For handing simulations to another program."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why bake animation before exporting to a game?",
+							"choices": [
+								"To compress it",
+								"The game doesn't know Blender's constraints",
+								"Baked animation looks better"
+							],
+							"answer": 1,
+							"why": "Plain keys work everywhere."
+						},
+						{
+							"q": "Recorded data has a key on every frame. How do you make it editable?",
+							"choices": [
+								"Decimate the curves",
+								"Delete half of it by hand"
+							],
+							"answer": 0,
+							"why": "It keeps the shape with far fewer keys."
+						}
+					]
+				}
+			]
+		}
+	]
+}

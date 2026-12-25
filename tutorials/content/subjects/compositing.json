@@ -1,0 +1,917 @@
+{
+	"id": "compositing",
+	"title": "Compositing and visual effects",
+	"icon": "🎞️",
+	"hue": 260,
+	"position": 14,
+	"summary": "Working on finished pictures: layers, masks, color, green screens and matching a filmed camera.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "picture",
+			"title": "Working on pictures",
+			"track": "main",
+			"stage": "Compositing",
+			"summary": "How the compositor thinks, and the operations it's built from.",
+			"lessons": [
+				{
+					"id": "what-is-compositing",
+					"title": "After the render",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Compositing is where separate pictures become one. A render, some footage, a sky, some glow. It's also where you change your mind cheaply."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "comp-raw",
+								"b": "comp-final",
+								"la": "Straight from the render",
+								"lb": "After compositing"
+							},
+							"caption": "Glare, color, a touch of vignette. Two seconds of computing."
+						},
+						{
+							"t": "p",
+							"text": "The compositor is a node editor whose wires carry **whole pictures**."
+						},
+						{
+							"t": "visual",
+							"v": "NodeGraph",
+							"props": {
+								"nodes": [
+									{
+										"id": "r",
+										"x": 10,
+										"y": 40,
+										"title": "Render Layers",
+										"kind": "input",
+										"out": [
+											"Image",
+											"Alpha",
+											"Depth"
+										],
+										"text": "The fresh render and its passes."
+									},
+									{
+										"id": "g",
+										"x": 180,
+										"y": 20,
+										"title": "Glare",
+										"kind": "filter",
+										"in": [
+											"Image"
+										],
+										"out": [
+											"Image"
+										],
+										"text": "Bright spots glow."
+									},
+									{
+										"id": "c",
+										"x": 340,
+										"y": 40,
+										"title": "Color Balance",
+										"kind": "color",
+										"in": [
+											"Image"
+										],
+										"out": [
+											"Image"
+										],
+										"text": "Shadows bluer, highlights warmer."
+									},
+									{
+										"id": "o",
+										"x": 500,
+										"y": 60,
+										"title": "Group Output",
+										"kind": "output",
+										"in": [
+											"Image"
+										],
+										"text": "What gets saved."
+									}
+								],
+								"links": [
+									[
+										"r.Image",
+										"g.Image"
+									],
+									[
+										"g.Image",
+										"c.Image"
+									],
+									[
+										"c.Image",
+										"o.Image"
+									]
+								]
+							},
+							"caption": "The smallest useful setup."
+						},
+						{
+							"t": "p",
+							"text": "In Blender 5, a compositor setup is a **node group** you can reuse in several scenes. It can also run on a single strip in the Video Sequencer. Turn on **Viewport Shading → Compositor** to see it live while you work in 3D."
+						},
+						{
+							"t": "note",
+							"text": "`Ctrl Shift` click a node to look at its result behind the nodes. `V` and `Alt V` zoom that picture."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What do the wires in the compositor carry?",
+							"choices": [
+								"Pictures",
+								"Meshes",
+								"Materials"
+							],
+							"answer": 0,
+							"why": "Each node takes a picture, or a few, and gives one back."
+						},
+						{
+							"q": "Why make the glow here and not in the render?",
+							"choices": [
+								"It can't be done in the render",
+								"You can change it in seconds, without rendering again"
+							],
+							"answer": 1,
+							"why": "Hours of rendering stay as they are."
+						}
+					]
+				},
+				{
+					"id": "alpha",
+					"title": "Alpha: how much is there?",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Besides red, green and blue, a picture can have a fourth channel: **alpha**, how much of the pixel is covered. 1 is solid, 0 is empty, and between are soft edges, smoke, glass and motion blur."
+						},
+						{
+							"t": "visual",
+							"v": "AlphaLab",
+							"caption": "Go through color, alpha and layer. Then tick the wrong alpha type and look at the edge."
+						},
+						{
+							"t": "math",
+							"text": "result = top + bottom × (1 − alpha)",
+							"note": "\"Over\", the most common operation in all of film."
+						},
+						{
+							"t": "p",
+							"text": "There are two ways of storing it, and mixing them up gives **dark or bright fringes**:"
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Premultiplied",
+									"The color has been darkened by alpha already. Renders and EXR files."
+								],
+								[
+									"Straight",
+									"The color is full, even where it's thin. PNG files and most painting programs."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "**Alpha Over** puts one picture on another. **Alpha Convert** changes between the two kinds. **Set Alpha** gives a picture a mask as its alpha."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your cut-out character has a thin dark outline on a bright background. What's wrong?",
+							"choices": [
+								"The render has too few samples",
+								"Straight and premultiplied alpha got mixed up",
+								"The background is too bright"
+							],
+							"answer": 1,
+							"why": "The edge was darkened twice."
+						},
+						{
+							"q": "What does alpha 0.5 mean?",
+							"choices": [
+								"Half of what's behind shows through",
+								"Half as bright"
+							],
+							"answer": 0,
+							"why": "It says how much is covered, not how bright."
+						}
+					]
+				},
+				{
+					"id": "passes",
+					"title": "Rebuilding the picture from passes",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A render can be saved in parts. In the compositor, you put them back together, with your hand on each part."
+						},
+						{
+							"t": "visual",
+							"v": "NodeGraph",
+							"props": {
+								"nodes": [
+									{
+										"id": "r",
+										"x": 10,
+										"y": 40,
+										"title": "Render Layers",
+										"kind": "input",
+										"out": [
+											"Image",
+											"Crypto"
+										],
+										"text": "A render with Cryptomatte turned on."
+									},
+									{
+										"id": "k",
+										"x": 170,
+										"y": 130,
+										"title": "Cryptomatte",
+										"kind": "matte",
+										"in": [
+											"Image"
+										],
+										"out": [
+											"Matte"
+										],
+										"text": "Click the car in the picture, and it becomes a mask with clean edges."
+									},
+									{
+										"id": "h",
+										"x": 340,
+										"y": 20,
+										"title": "Hue/Saturation/Value",
+										"kind": "color",
+										"in": [
+											"Image",
+											"Factor"
+										],
+										"out": [
+											"Image"
+										],
+										"text": "Changes the color only where the mask is white."
+									},
+									{
+										"id": "a",
+										"x": 510,
+										"y": 40,
+										"title": "Glare",
+										"kind": "filter",
+										"in": [
+											"Image"
+										],
+										"out": [
+											"Image"
+										],
+										"text": "Finishing touches come last."
+									},
+									{
+										"id": "o",
+										"x": 660,
+										"y": 60,
+										"title": "Group Output",
+										"kind": "output",
+										"in": [
+											"Image"
+										],
+										"text": "Saved."
+									}
+								],
+								"links": [
+									[
+										"r.Image",
+										"h.Image"
+									],
+									[
+										"r.Crypto",
+										"k.Image"
+									],
+									[
+										"k.Matte",
+										"h.Factor"
+									],
+									[
+										"h.Image",
+										"a.Image"
+									],
+									[
+										"a.Image",
+										"o.Image"
+									]
+								]
+							},
+							"caption": "Tint only the car, using a mask that came with the render."
+						},
+						{
+							"t": "p",
+							"text": "What you can do with passes:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Depth** → Map Range → mix with a fog color. Or into **Defocus** for focus blur.",
+								"**Ambient occlusion** × picture: more weight in the corners.",
+								"**Light groups**: turn a lamp down or change its color.",
+								"**Vector** → Vector Blur: motion blur.",
+								"**Cryptomatte**, **ID Mask**: change one object.",
+								"**Normal**: fake a new light from one side."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "fog-off",
+								"b": "fog-on",
+								"la": "Render",
+								"lb": "Depth pass as fog"
+							},
+							"caption": "No new render."
+						},
+						{
+							"t": "p",
+							"text": "**File Output** saves several pictures or passes at once, each to its own place."
+						}
+					],
+					"quiz": [
+						{
+							"q": "How do you add fog after rendering?",
+							"choices": [
+								"Blur the picture",
+								"Lower the exposure",
+								"Mix in a color, using the depth pass as the factor"
+							],
+							"answer": 2,
+							"why": "Farther pixels get more of the fog color."
+						},
+						{
+							"q": "What does Cryptomatte give you?",
+							"choices": [
+								"Masks for objects or materials, picked by clicking",
+								"A secret file"
+							],
+							"answer": 0,
+							"why": "With soft edges, also through motion blur."
+						}
+					]
+				},
+				{
+					"id": "filters",
+					"title": "Blur, sharpen, glow",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Most effects are one idea: **every pixel looks at its neighbors**."
+						},
+						{
+							"t": "visual",
+							"v": "FilterLab",
+							"caption": "See how Glare is just \"keep the bright parts, blur them, add them on top\"."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Blur, Bokeh Blur, Directional Blur, Bilateral Blur",
+									"Soft, lens-shaped, in one direction, or soft while keeping edges."
+								],
+								[
+									"Defocus, Vector Blur",
+									"Focus blur from depth, motion blur from vectors."
+								],
+								[
+									"Glare",
+									"Bloom, streaks, ghosts, sun beams. The most overused node. Halve what you like."
+								],
+								[
+									"Filter, Kuwahara, Pixelate, Posterize",
+									"Sharpen, edges, painted look, big pixels, few colors."
+								],
+								[
+									"Denoise, Despeckle, Anti-Aliasing",
+									"Clean up."
+								],
+								[
+									"Lens Distortion, Movie Distortion",
+									"Bend the picture like a real lens, or unbend it."
+								],
+								[
+									"Dilate/Erode, Inpaint",
+									"Grow or shrink masks. Fill holes from their edges."
+								],
+								[
+									"Convolve",
+									"Filter with any picture as the pattern."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "Blender comes with ready node groups for the finishing look: **Bloom, Vignette, Film Grain, Chromatic Aberration, Sharpen** and more, under Add → from the Essentials library."
+						},
+						{
+							"t": "note",
+							"text": "A real lens is never perfect. A trace of grain, bloom and softness makes a render feel photographed. If you can see the effect, it's too much."
+						}
+					],
+					"quiz": [
+						{
+							"q": "How is bloom made?",
+							"choices": [
+								"Bright parts are blurred and added on top",
+								"The whole picture is blurred",
+								"Colors are inverted"
+							],
+							"answer": 0,
+							"why": "Only light above the threshold spreads."
+						},
+						{
+							"q": "Which blur keeps edges sharp?",
+							"choices": [
+								"Bilateral Blur",
+								"Blur"
+							],
+							"answer": 0,
+							"why": "It only mixes neighbors that look alike."
+						}
+					]
+				},
+				{
+					"id": "color-grading",
+					"title": "Correcting and grading",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "**Correcting** makes it right: white is white, shots match. **Grading** makes it feel: cold, warm, old, tense. In that order."
+						},
+						{
+							"t": "visual",
+							"v": "BalanceLab",
+							"caption": "Make it a cold morning. Then a hot evening. Watch the histogram."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Lift, Gamma, Gain",
+									"Shadows, middle, highlights. Each can be tinted. (Color Balance)"
+								],
+								[
+									"Curves",
+									"Draw how input becomes output. An S gives contrast."
+								],
+								[
+									"Hue Correct",
+									"\"Make only the greens less green.\""
+								],
+								[
+									"Exposure",
+									"Brightness in stops, as in a camera."
+								],
+								[
+									"Tone Map, Convert Colorspace, Convert to Display",
+									"Fit big brightness ranges into small ones."
+								],
+								[
+									"Levels, Normalize",
+									"Measure or stretch."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "Work in this order: exposure → white balance → contrast → color → details."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Skin is orange",
+										"text": "People and lamps are warm."
+									},
+									{
+										"label": "Push shadows to blue-green",
+										"text": "The opposite color."
+									},
+									{
+										"label": "Now people stand out",
+										"text": "Which is why half of all film posters look like that."
+									}
+								]
+							},
+							"caption": "A famous look, in one sentence."
+						},
+						{
+							"t": "p",
+							"text": "**Scopes** don't lie, and your eyes do: they get used to everything within a minute. In the Image Editor's sidebar are the histogram, waveform and vectorscope."
+						}
+					],
+					"quiz": [
+						{
+							"q": "In which order?",
+							"choices": [
+								"Grade first, then correct",
+								"Correct first, then grade"
+							],
+							"answer": 1,
+							"why": "A look on top of a wrong picture multiplies the mistake."
+						},
+						{
+							"q": "You want colder shadows only. What do you tint?",
+							"choices": [
+								"Gain",
+								"Lift"
+							],
+							"answer": 1,
+							"why": "Lift moves the dark end and hardly touches the bright one."
+						}
+					]
+				},
+				{
+					"id": "masks-transform",
+					"title": "Masks, moving and warping",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A mask is a black and white picture that says **where**."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"label": "Draw it",
+										"text": "The Mask editor: a curve around something, animated by hand. That's rotoscoping. Bring it in with the Mask node."
+									},
+									{
+										"label": "Generate it",
+										"text": "Box Mask, Ellipse Mask, or a gradient from Image Coordinates."
+									},
+									{
+										"label": "Pick it by color",
+										"text": "The keying nodes. Green screens, blue skies."
+									},
+									{
+										"label": "Get it from the render",
+										"text": "Cryptomatte, ID Mask, alpha or depth."
+									}
+								]
+							},
+							"caption": "Four ways to a mask."
+						},
+						{
+							"t": "p",
+							"text": "Improve it with **Dilate/Erode**, **Blur** and **Double Edge Mask**."
+						},
+						{
+							"t": "p",
+							"text": "**Moving pictures around**: Translate, Rotate, Scale, Transform, Flip, Crop, **Corner Pin** (put a picture on a filmed screen), **Displace** (heat haze, water), **Map UV** (swap a texture after rendering)."
+						},
+						{
+							"t": "note",
+							"text": "Drawing masks by hand takes forever if you use many points. Use few, and key only when they drift. Mark one part at a time: arm, body, head."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want to put a new picture on a filmed phone screen. Which node?",
+							"choices": [
+								"Blur",
+								"Crop",
+								"Corner Pin"
+							],
+							"answer": 2,
+							"why": "It stretches the picture to four corners, and tracked corners make it stick."
+						},
+						{
+							"q": "What's rotoscoping?",
+							"choices": [
+								"Drawing a mask by hand, frame by frame",
+								"A kind of lens"
+							],
+							"answer": 0,
+							"why": "Slow, honest work, for when no color can be keyed."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "footage",
+			"title": "Working with film",
+			"track": "main",
+			"stage": "Visual effects",
+			"summary": "Green screens, tracking and putting 3D into real shots.",
+			"lessons": [
+				{
+					"id": "keying",
+					"title": "Green screens",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Keying asks each pixel: \"how green are you?\" and turns the answer into a mask. Green, because skin has little of it and cameras see it well."
+						},
+						{
+							"t": "visual",
+							"v": "KeyingLab",
+							"caption": "Look at the matte. Raise the black level until the background is clean and the white level down until the body is solid. Then despill."
+						},
+						{
+							"t": "visual",
+							"v": "NodeGraph",
+							"props": {
+								"nodes": [
+									{
+										"id": "m",
+										"x": 10,
+										"y": 60,
+										"title": "Movie Clip",
+										"kind": "input",
+										"out": [
+											"Image"
+										],
+										"text": "Your footage."
+									},
+									{
+										"id": "k",
+										"x": 170,
+										"y": 30,
+										"title": "Keying",
+										"kind": "matte",
+										"in": [
+											"Image",
+											"Key Color",
+											"Garbage"
+										],
+										"out": [
+											"Image",
+											"Matte"
+										],
+										"text": "One node does it all: key, clean, despill."
+									},
+									{
+										"id": "g",
+										"x": 170,
+										"y": 200,
+										"title": "Mask",
+										"kind": "matte",
+										"out": [
+											"Mask"
+										],
+										"text": "A rough shape around the actor. Everything outside is thrown away: lamps, stands, edges."
+									},
+									{
+										"id": "b",
+										"x": 340,
+										"y": 170,
+										"title": "Background",
+										"kind": "input",
+										"out": [
+											"Image"
+										],
+										"text": "The new place."
+									},
+									{
+										"id": "a",
+										"x": 510,
+										"y": 60,
+										"title": "Alpha Over",
+										"kind": "color",
+										"in": [
+											"Background",
+											"Foreground"
+										],
+										"out": [
+											"Image"
+										],
+										"text": "Together."
+									}
+								],
+								"links": [
+									[
+										"m.Image",
+										"k.Image"
+									],
+									[
+										"g.Mask",
+										"k.Garbage"
+									],
+									[
+										"k.Image",
+										"a.Foreground"
+									],
+									[
+										"b.Image",
+										"a.Background"
+									]
+								]
+							},
+							"caption": "The usual setup."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Judge the **matte**, not the picture. Background: pure black. Body: pure white. Hair: gray.",
+								"**Despill** removes the green light on skin and hair.",
+								"**Keying Screen** builds an even key color from an uneven background.",
+								"Other keyers: **Chroma**, **Color**, **Difference**, **Distance**, **Channel**, **Luminance**."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Eighty percent happens on set: even light on the screen, two meters between actor and screen, a fast shutter."
+						},
+						{
+							"t": "note",
+							"text": "The key is perfect and it still looks fake? Match the light. The direction, the color, the blackest black and the grain must be the same in both."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A green glow remains around the hair. What do you raise?",
+							"choices": [
+								"White level",
+								"Blur",
+								"Despill"
+							],
+							"answer": 2,
+							"why": "That's green light reflected onto the hair, not background."
+						},
+						{
+							"q": "What's a garbage mask?",
+							"choices": [
+								"A bad mask",
+								"A rough shape that cuts away everything not needed"
+							],
+							"answer": 1,
+							"why": "Then the keyer has less to deal with."
+						}
+					]
+				},
+				{
+					"id": "tracking",
+					"title": "Tracking: following a point",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Tracking follows small patterns through a film. From how they move, Blender can work out **where the camera was**."
+						},
+						{
+							"t": "visual",
+							"v": "ParallaxLab",
+							"caption": "Slide the camera: near markers move more. Only turning gives no depth at all."
+						},
+						{
+							"t": "p",
+							"text": "That difference is called **parallax**, and it's the whole secret. Eight good points seen from different places are enough for the camera's path **and** the points' positions."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Load the clip in the **Movie Clip Editor** and press **Prefetch** and **Set Scene Frames**.",
+								"Add markers with `Ctrl` click: on corners and spots with contrast. Spread them out near and far.",
+								"**Track** with `Ctrl T`. Delete those that slip. You need **eight or more** on every frame.",
+								"Enter the camera's sensor and lens if you know them, or let Blender refine them.",
+								"Choose two **keyframes** with lots of parallax between them, and press **Solve Camera Motion**.",
+								"Check the **solve error**: under 1 pixel is fine, under 0.3 is great. Delete the worst tracks and solve again.",
+								"Set **floor, origin and scale**, then **Setup Tracking Scene**."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Never put a marker where two things only **seem** to cross, such as a branch in front of a house. There's no real point there."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why does a shot with a camera on a tripod give no 3D camera?",
+							"choices": [
+								"Without parallax there's no information about depth",
+								"The markers don't move",
+								"Tripods are too stable"
+							],
+							"answer": 0,
+							"why": "Use the Tripod option. You get the rotation only."
+						},
+						{
+							"q": "What's a good marker?",
+							"choices": [
+								"A reflection in a window",
+								"A corner of a painted sign"
+							],
+							"answer": 1,
+							"why": "It's fixed in the world and has contrast in two directions."
+						}
+					]
+				},
+				{
+					"id": "match",
+					"title": "Putting 3D into the shot",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "With the camera solved, your 3D things stay in place. Making them **belong** is the rest."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Perspective",
+										"text": "The tracked lens and height. If it slides, go back to tracking."
+									},
+									{
+										"label": "Light",
+										"text": "Same direction, same softness. Use an HDRI from the place, or a photo of a chrome ball."
+									},
+									{
+										"label": "Contact",
+										"text": "A shadow on the ground, and a dark line where it touches."
+									},
+									{
+										"label": "Reflections",
+										"text": "Shiny things must show the real place."
+									},
+									{
+										"label": "Black and white",
+										"text": "The darkest dark in both must match."
+									},
+									{
+										"label": "Focus and blur",
+										"text": "The same depth of field and motion blur."
+									},
+									{
+										"label": "Grain and distortion",
+										"text": "Add the camera's noise. Undistort the footage, add 3D, distort again."
+									}
+								]
+							},
+							"caption": "A checklist that professionals really use."
+						},
+						{
+							"t": "p",
+							"text": "**Shadow Catcher** (Object Properties → Visibility): a floor that's invisible, except for the shadows and reflections on it."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "catch-off",
+								"b": "catch-on",
+								"la": "Without a shadow",
+								"lb": "With a shadow catcher"
+							},
+							"caption": "The same render over a plain photo background."
+						},
+						{
+							"t": "p",
+							"text": "Also in the toolbox: **Object tracking** solves a moving thing (a face, a car). **Plane tracks** stick a picture on a wall. **Stabilize 2D** calms a shaky shot."
+						},
+						{
+							"t": "note",
+							"text": "Contact shadows matter more than anything else. People forgive wrong reflections, but nobody forgives floating."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your 3D robot seems to float over the filmed street. What's missing?",
+							"choices": [
+								"A contact shadow",
+								"A better track",
+								"Higher resolution"
+							],
+							"answer": 0,
+							"why": "A shadow catcher is what ties it to the ground."
+						},
+						{
+							"q": "What does a shadow catcher render?",
+							"choices": [
+								"The whole floor",
+								"Only what falls onto it"
+							],
+							"answer": 1,
+							"why": "Shadows and reflections, on a transparent background."
+						}
+					]
+				}
+			]
+		}
+	]
+}

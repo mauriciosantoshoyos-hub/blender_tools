@@ -1,0 +1,306 @@
+{
+	"Picture": {
+		"summary": "A picture made in Blender (content/figures/SRC.webp), with optional numbered spots.",
+		"props": {
+			"src": "required, the figure name without .webp",
+			"alt": "what it shows",
+			"spots": "a list of {x, y, label, text}; x and y in percent of the picture"
+		}
+	},
+	"Compare": {
+		"summary": "Two pictures with a line to drag between them.",
+		"props": {
+			"a": "required, the left figure",
+			"b": "required, the right figure",
+			"la": "label of a",
+			"lb": "label of b"
+		}
+	},
+	"Pick": {
+		"summary": "Versions of one thing to choose from.",
+		"props": {
+			"items": "required, a list of {src?, label, text}"
+		}
+	},
+	"Flow": {
+		"summary": "Steps joined by arrows.",
+		"props": {
+			"steps": "required, a list of {label, text, icon?}",
+			"loop": "true draws an arrow back to the start"
+		}
+	},
+	"Keys": {
+		"summary": "Keyboard shortcuts drawn as keys.",
+		"props": {
+			"items": "required, a list of [keys, action]; keys split on spaces"
+		}
+	},
+	"Tree": {
+		"summary": "Things inside things.",
+		"props": {
+			"root": "required, {label, text, icon?, children?}"
+		}
+	},
+	"NodeGraph": {
+		"summary": "A node setup drawn like the node editor.",
+		"props": {
+			"nodes": "required, a list of {id, x, y, title, kind?, in?, out?, text}",
+			"links": "required, a list of [\"node.output\", \"node.input\"]"
+		}
+	},
+	"FunctionPlot": {
+		"summary": "Graph of one or more y = f(x) curves, with sliders for named parameters. The workhorse for maths, motion graphs, waves, distributions, growth and decay.",
+		"props": {
+			"x": "[min, max] of the x axis. Default [-10, 10].",
+			"y": "[min, max] of the y axis. Default [-10, 10].",
+			"xLabel": "axis label, e.g. \"time t (s)\"",
+			"yLabel": "axis label",
+			"fns": "required. [{ expr: \"a*sin(x)\", label?: \"y = a sin x\" }], up to 4 curves. expr uses x, the params, and t when animate is set.",
+			"params": "[{ name: \"a\", label?: \"amplitude\", min, max, step, value }] one slider each. Names: letters/digits, not x, t, pi or e.",
+			"animate": "{ speed?: 1 } adds a play button that runs a variable t upward from 0 (speed = t units per second). Use t in expr for travelling waves.",
+			"tangent": "{ fn?: 0, at: \"x0\" } draws the tangent line to fns[fn] at x = the value of param \"x0\" and shows its slope.",
+			"area": "{ fn?: 0, from: number|\"paramName\", to: number|\"paramName\", rects?: number|\"paramName\" } shades the area under fns[fn] and shows its value; with rects, draws that many Riemann rectangles and their sum.",
+			"points": "[{ x, y, label? }] fixed marked points."
+		},
+		"exprProps": [
+			"fns[].expr"
+		]
+	},
+	"TransformLab": {
+		"summary": "Moving, turning and scaling a cube.",
+		"props": {
+			"show": "transform, orientation or pivot"
+		}
+	},
+	"ParentLab": {
+		"summary": "A base, arm and hand joined by parenting.",
+		"props": {}
+	},
+	"ScaleLab": {
+		"summary": "Object scale against mesh size, shown by a bevel.",
+		"props": {}
+	},
+	"DatablockLab": {
+		"summary": "Objects and the meshes they share, with user counts.",
+		"props": {}
+	},
+	"MeshLab": {
+		"summary": "Points, edges and faces; or which way faces point.",
+		"props": {
+			"show": "parts or normals"
+		}
+	},
+	"SubdivLab": {
+		"summary": "A cage and its smooth surface, with creases and holding loops.",
+		"props": {}
+	},
+	"ModifierLab": {
+		"summary": "A modifier stack to reorder.",
+		"props": {}
+	},
+	"TopologyLab": {
+		"summary": "Edge loops on a clean and a messy mesh.",
+		"props": {}
+	},
+	"FalloffLab": {
+		"summary": "Proportional editing with every falloff shape.",
+		"props": {}
+	},
+	"SculptPad": {
+		"summary": "A small sculpting pad.",
+		"props": {}
+	},
+	"RemeshLab": {
+		"summary": "A shape before and after a voxel remesh.",
+		"props": {}
+	},
+	"BooleanLab": {
+		"summary": "Union, difference and intersect; or metaballs.",
+		"props": {
+			"blobs": "true shows metaballs"
+		}
+	},
+	"CurveLab": {
+		"summary": "Bezier, NURBS and poly curves to drag.",
+		"props": {}
+	},
+	"UVLab": {
+		"summary": "A cube unfolding.",
+		"props": {}
+	},
+	"UVStretch": {
+		"summary": "UV corners to drag over a picture.",
+		"props": {}
+	},
+	"TextureLab": {
+		"summary": "Procedural textures with their settings.",
+		"props": {
+			"kind": "Noise, Voronoi, Cells, Wave, Checker or Gradient",
+			"ramp": "true adds a color ramp"
+		}
+	},
+	"BlendLab": {
+		"summary": "Blend modes on two pictures.",
+		"props": {}
+	},
+	"BumpLab": {
+		"summary": "Flat, bumped and displaced surface from the side.",
+		"props": {}
+	},
+	"ShaderBall": {
+		"summary": "A ball with the main Principled BSDF settings.",
+		"props": {
+			"metallic": "starting value",
+			"roughness": "starting value",
+			"hue": "starting color, 0 to 1"
+		}
+	},
+	"LightBounce": {
+		"summary": "Light paths traced through a room.",
+		"props": {}
+	},
+	"SampleLab": {
+		"summary": "Noise against samples, with denoising.",
+		"props": {}
+	},
+	"ShadowLab": {
+		"summary": "Light size and shadow softness.",
+		"props": {}
+	},
+	"ThreePoint": {
+		"summary": "A ball with key, fill and rim lamps.",
+		"props": {}
+	},
+	"LensLab": {
+		"summary": "Focal length and camera distance.",
+		"props": {}
+	},
+	"FocusLab": {
+		"summary": "Depth of field.",
+		"props": {}
+	},
+	"ViewLab": {
+		"summary": "Exposure and view transforms.",
+		"props": {}
+	},
+	"LinearLab": {
+		"summary": "Mixing colors as light or as screen numbers.",
+		"props": {}
+	},
+	"CurveEditor": {
+		"summary": "An animation curve with handles to drag.",
+		"props": {}
+	},
+	"EaseLab": {
+		"summary": "Easing in, out and both, for every kind.",
+		"props": {}
+	},
+	"BounceLab": {
+		"summary": "A bouncing ball: spacing, squash, arcs.",
+		"props": {}
+	},
+	"FpsLab": {
+		"summary": "One move at four frame rates, with motion blur.",
+		"props": {}
+	},
+	"LayerLab": {
+		"summary": "Walk and wave strips layered.",
+		"props": {}
+	},
+	"IKLab": {
+		"summary": "An arm posed by IK or FK.",
+		"props": {}
+	},
+	"WeightLab": {
+		"summary": "A bending tube with weights.",
+		"props": {}
+	},
+	"GimbalLab": {
+		"summary": "Euler rings and gimbal lock.",
+		"props": {}
+	},
+	"ConstraintLab": {
+		"summary": "Seven constraints following a target.",
+		"props": {}
+	},
+	"DriverLab": {
+		"summary": "Wheels driven by a cart.",
+		"props": {}
+	},
+	"FaceLab": {
+		"summary": "A face that talks, or one that shows feelings.",
+		"props": {
+			"mode": "mouth or feeling"
+		}
+	},
+	"ShapeKeyLab": {
+		"summary": "A face made of shape keys.",
+		"props": {}
+	},
+	"OnionLab": {
+		"summary": "Onion skins.",
+		"props": {}
+	},
+	"ClothLab": {
+		"summary": "Cloth to drag.",
+		"props": {}
+	},
+	"RigidLab": {
+		"summary": "Falling balls with mass, bounce and friction.",
+		"props": {}
+	},
+	"ParticleLab": {
+		"summary": "Particles and force fields.",
+		"props": {
+			"field": "None, Force, Attract, Vortex, Wind, Turbulence or Drag"
+		}
+	},
+	"SmokeLab": {
+		"summary": "A smoke solver with a resolution control.",
+		"props": {}
+	},
+	"FieldLab": {
+		"summary": "Fields evaluated at every point of a grid.",
+		"props": {}
+	},
+	"ScatterLab": {
+		"summary": "Points on a surface, then trees on them.",
+		"props": {}
+	},
+	"InstanceLab": {
+		"summary": "Memory for copies against instances.",
+		"props": {}
+	},
+	"AlphaLab": {
+		"summary": "Color, alpha and layering.",
+		"props": {}
+	},
+	"KeyingLab": {
+		"summary": "A green screen key.",
+		"props": {}
+	},
+	"BalanceLab": {
+		"summary": "Lift, gamma, gain and a histogram.",
+		"props": {}
+	},
+	"FilterLab": {
+		"summary": "Blur, sharpen, edges and glare.",
+		"props": {}
+	},
+	"ParallaxLab": {
+		"summary": "Camera tracking from parallax.",
+		"props": {}
+	},
+	"StripLab": {
+		"summary": "A small video timeline.",
+		"props": {}
+	},
+	"PixelLab": {
+		"summary": "Resolution, bit depth and compression.",
+		"props": {}
+	},
+	"RouteMap": {
+		"summary": "The whole pipeline as a map.",
+		"props": {}
+	}
+}

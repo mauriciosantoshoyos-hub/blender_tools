@@ -1,0 +1,751 @@
+{
+	"id": "rendering",
+	"title": "Rendering",
+	"icon": "📸",
+	"hue": 10,
+	"position": 9,
+	"summary": "How Blender turns a scene into pixels: three engines, noise, speed, color, and saving it right.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "engines",
+			"title": "The engines",
+			"track": "main",
+			"stage": "How pictures are made",
+			"summary": "Three ways to work out a picture, and when to use each.",
+			"lessons": [
+				{
+					"id": "what-rendering-is",
+					"title": "What rendering is",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "For every pixel, rendering asks one question: **how much light reaches the camera from there?** An answer needs the lamp, the surface, whatever is in between, and whatever bounces nearby."
+						},
+						{
+							"t": "p",
+							"text": "There are two basic ways to find out."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"label": "Draw it (rasterize)",
+										"text": "Take each triangle, find the pixels it covers, and color them. Incredibly fast. Shadows and reflections don't come naturally and need extra tricks. Games and EEVEE work like this."
+									},
+									{
+										"label": "Trace it (ray trace)",
+										"text": "From each pixel, send a ray out and follow it as it bounces. Slow. Shadows, reflections and soft light all come for free. Cycles works like this."
+									}
+								]
+							},
+							"caption": "The two families."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "eng-workbench",
+								"b": "eng-cycles",
+								"la": "Workbench",
+								"lb": "Cycles"
+							},
+							"caption": "The same scene, with no light at work and with all of it."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Workbench",
+									"The viewport's Solid look, as a render. Tests, diagrams, playblasts."
+								],
+								[
+									"EEVEE",
+									"Very fast, close to real. Stylized films, motion graphics, previews, long animations."
+								],
+								[
+									"Cycles",
+									"Follows real light. Products, architecture, visual effects, anything that must look true."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "F12 renders one picture. `Ctrl F12` renders the animation."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does every pixel ask?",
+							"choices": [
+								"Which object is biggest?",
+								"What color is the lamp?",
+								"How much light comes from there to the camera?"
+							],
+							"answer": 2,
+							"why": "The rest is a question of how carefully you work out the answer."
+						},
+						{
+							"q": "Which engine gives correct reflections with the least setup?",
+							"choices": [
+								"Cycles",
+								"Workbench"
+							],
+							"answer": 0,
+							"why": "Tracing light makes them a natural result."
+						}
+					]
+				},
+				{
+					"id": "cycles",
+					"title": "Cycles: following light",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Real light flies from lamps to your eye. Most of it misses. So Cycles goes **backward**: from the camera into the scene, bouncing off surfaces, hoping to find a lamp."
+						},
+						{
+							"t": "visual",
+							"v": "LightBounce",
+							"caption": "Raise the bounces: more paths find the light. Raise the samples: the answer gets steadier."
+						},
+						{
+							"t": "p",
+							"text": "Because each bounce picks a **random** direction, each try gives another answer. The average of many tries is the truth. The number of tries is the **sample** count."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Max Bounces**: how often light may bounce. Diffuse needs 3 or 4. Glass needs more, or it turns black.",
+								"A bounce off the red wall carries red with it. That's **color bleeding**, and it's a big part of what makes a picture look real."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "bounce-zero",
+								"b": "bounce-many",
+								"la": "0 bounces",
+								"lb": "8 bounces"
+							},
+							"caption": "All light in the shadows is bounced light."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Caustics**, the bright patterns under a glass, are paths that find a lamp by luck. They need many samples, or a special shadow caustics setting."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your glass looks black. What do you raise?",
+							"choices": [
+								"Transmission or total bounces",
+								"The samples",
+								"The exposure"
+							],
+							"answer": 0,
+							"why": "A ray must pass several surfaces. If it's cut off early, the result is black."
+						},
+						{
+							"q": "Why does Cycles trace from the camera and not from the lamps?",
+							"choices": [
+								"Lamps have no position",
+								"Most light from lamps would never reach the camera"
+							],
+							"answer": 1,
+							"why": "Going backward only follows paths that matter."
+						}
+					]
+				},
+				{
+					"id": "noise",
+					"title": "Noise, samples and denoising",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Noise isn't an error. It's an **unfinished average**. Some pixels had lucky tries and some had unlucky ones."
+						},
+						{
+							"t": "visual",
+							"v": "SampleLab",
+							"caption": "Each step to the right doubles the time. How much does the noise drop?"
+						},
+						{
+							"t": "math",
+							"text": "noise ∝ 1 ÷ √samples",
+							"note": "Half the noise costs four times the samples."
+						},
+						{
+							"t": "p",
+							"text": "That's a bad deal, and so Cycles has better ways:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Noise Threshold** (adaptive sampling): stop early in pixels that are already clean. Set the quality you want, not a number of tries.",
+								"**Denoise**: a trained network guesses the clean picture, helped by the colors and shapes underneath. Superb for stills. In animations it can shimmer, so give it more samples.",
+								"**Find the source.** Small bright lamps, light through tiny gaps, and glossy reflections of bright things make the most noise. Make lamps bigger, or cut the gap.",
+								"**Clamp Indirect**: limits rare, super-bright tries (\"fireflies\").",
+								"**Path Guiding** (CPU): learns where light comes from. For hard cases such as a room lit through a door."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "noise-raw",
+								"b": "noise-clean",
+								"la": "32 samples",
+								"lb": "32 samples, denoised"
+							},
+							"caption": "The same render."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want half the noise. How many more samples?",
+							"choices": [
+								"2 times",
+								"4 times",
+								"8 times"
+							],
+							"answer": 1,
+							"why": "Noise falls with the square root."
+						},
+						{
+							"q": "Single white dots all over the picture. What are they?",
+							"choices": [
+								"Broken pixels on the screen",
+								"Missing textures",
+								"Rare paths that hit something very bright"
+							],
+							"answer": 2,
+							"why": "Clamp Indirect, or bigger lamps, will calm them."
+						}
+					]
+				},
+				{
+					"id": "eevee",
+					"title": "EEVEE: clever shortcuts",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "EEVEE draws, it doesn't trace everything. For each effect that Cycles gets for free, EEVEE has a **trick**, and each trick has a limit. Know the limits and you'll know why something looks off."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Shadows",
+									"Drawn from the lamp's view into a map. Blocky? Raise the resolution or lower the lamp's limit."
+								],
+								[
+									"Ray tracing",
+									"Reflections and bounces from what's **on the screen**. Things behind the camera can't be reflected, unless a light probe fills in."
+								],
+								[
+									"Light probes",
+									"**Sphere** and **Plane** capture reflections. **Volume** stores bounced light in a room; bake it."
+								],
+								[
+									"Fast GI",
+									"Quick bounced light for the rest."
+								],
+								[
+									"Materials",
+									"**Dithered** handles most. **Blended** is for smooth transparency, with sorting trouble."
+								],
+								[
+									"Volumes",
+									"Fog in slices. Few steps look striped."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "eevee-plain",
+								"b": "eevee-rt",
+								"la": "Ray tracing off",
+								"lb": "Ray tracing on"
+							},
+							"caption": "Watch the floor and the shadows."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Screen trace",
+										"text": "Look for it in the picture itself. Quick, and sharp."
+									},
+									{
+										"label": "Sphere probe",
+										"text": "Not on screen? Use a picture taken from the nearest probe."
+									},
+									{
+										"label": "World",
+										"text": "No probe? Use the sky. That's the glow you see where the room should be."
+									}
+								]
+							},
+							"caption": "Why a reflection can go missing."
+						},
+						{
+							"t": "note",
+							"text": "EEVEE has samples too, for soft shadows, blur and focus. 64 is plenty for most."
+						}
+					],
+					"quiz": [
+						{
+							"q": "In EEVEE a mirror shows the sky and not the person behind the camera. Why?",
+							"choices": [
+								"The mirror is too rough",
+								"There aren't enough samples",
+								"Screen tracing only knows what's on screen"
+							],
+							"answer": 2,
+							"why": "Add a plane probe at the mirror, or use Cycles."
+						},
+						{
+							"q": "A closed room in EEVEE is too dark in the corners. What stores bounced light?",
+							"choices": [
+								"A volume light probe",
+								"A bigger lamp"
+							],
+							"answer": 0,
+							"why": "Bake it, and the light between the walls is stored at points in space."
+						}
+					]
+				},
+				{
+					"id": "workbench-npr",
+					"title": "Lines and looks: Workbench, Freestyle, toon",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Not every picture wants to be a photo."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Workbench** renders clean and quick, with outlines and cavity shading. Manuals, storyboards, clay renders.",
+								"**Freestyle** draws lines on top of a render: outlines, creases, borders. Switch it on in Render Properties, set it up in View Layer.",
+								"**Line Art**, the Grease Pencil modifier, does something similar with strokes you can edit.",
+								"**Shader to RGB** in EEVEE gives flat cartoon steps.",
+								"**Inverted hull**: a Solidify modifier with flipped normals and black color. An outline as games do it."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "npr-clay",
+								"b": "npr-ink",
+								"la": "Clay render",
+								"lb": "Lines and flat color"
+							},
+							"caption": "One model, two stories."
+						},
+						{
+							"t": "see",
+							"subject": "grease-pencil",
+							"text": "Drawing in 3D has a course of its own."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want editable ink lines around a 3D character. Which one?",
+							"choices": [
+								"Line Art",
+								"Freestyle"
+							],
+							"answer": 0,
+							"why": "Its lines are Grease Pencil strokes. Freestyle's are drawn into the picture."
+						},
+						{
+							"q": "Which engine suits a quick preview of an animation?",
+							"choices": [
+								"Workbench",
+								"Cycles"
+							],
+							"answer": 0,
+							"why": "No lights, no materials to work out, only shape and motion."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "picture",
+			"title": "From light to picture",
+			"track": "main",
+			"stage": "Color and output",
+			"summary": "Color management, passes and files.",
+			"lessons": [
+				{
+					"id": "color-management",
+					"title": "Why the raw result is wrong for your eyes",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A render holds **amounts of light**. A sunlit wall can be 500 times brighter than the shade beside it. A screen can't show that. Something has to **squeeze** it: the **view transform**."
+						},
+						{
+							"t": "visual",
+							"v": "ViewLab",
+							"caption": "Raise the exposure. **Standard** cuts everything off and colors go harsh. **AgX** rolls over gently, like film."
+						},
+						{
+							"t": "p",
+							"text": "Use **AgX** for anything realistic. Use **Standard** when colors must match exactly: logos, flat graphics, pictures you'll put on the screen as they are."
+						},
+						{
+							"t": "p",
+							"text": "**Exposure** is counted in stops, and each stop doubles the light. Set it here, not by turning up every lamp."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "view-standard",
+								"b": "view-agx",
+								"la": "Standard",
+								"lb": "AgX"
+							},
+							"caption": "The same render, shown in two ways."
+						},
+						{
+							"t": "p",
+							"text": "There's a second trap: screen numbers aren't light. A pixel value of 0.5 gives off about 21 percent of full light. Mixing must happen with **real light**."
+						},
+						{
+							"t": "visual",
+							"v": "LinearLab",
+							"caption": "The upper strip mixes screen numbers: dirty browns. The lower mixes light."
+						},
+						{
+							"t": "p",
+							"text": "Blender does it right as long as it knows what a picture is: **sRGB** for colors, **Non-Color** for data such as roughness and normals."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your bright lamp turns into an ugly flat yellow patch. What do you try?",
+							"choices": [
+								"A smaller lamp",
+								"The AgX view transform",
+								"More samples"
+							],
+							"answer": 1,
+							"why": "It fades very bright colors toward white, as eyes and film do."
+						},
+						{
+							"q": "A white logo comes out gray. Why?",
+							"choices": [
+								"The lamp is too weak",
+								"AgX leaves room above white"
+							],
+							"answer": 1,
+							"why": "For exact colors, switch the view transform to Standard."
+						}
+					]
+				},
+				{
+					"id": "passes",
+					"title": "Passes: the render in pieces",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A finished pixel is a sum: direct light + bounced light + reflections + glow. **Passes** save the parts separately, so you can change them later without rendering again."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "pass-combined",
+										"label": "Combined",
+										"text": "The whole thing."
+									},
+									{
+										"src": "pass-diffuse",
+										"label": "Diffuse color",
+										"text": "The bare paint, with no light."
+									},
+									{
+										"src": "pass-glossy",
+										"label": "Glossy",
+										"text": "Only reflections. Turn down the shine afterward."
+									},
+									{
+										"src": "pass-ao",
+										"label": "Ambient occlusion",
+										"text": "Darkness in the corners. Multiply on top for depth."
+									},
+									{
+										"src": "pass-depth",
+										"label": "Depth",
+										"text": "How far away. For fog and focus."
+									},
+									{
+										"src": "pass-normal",
+										"label": "Normal",
+										"text": "Which way it faces. For relighting."
+									},
+									{
+										"src": "pass-crypto",
+										"label": "Cryptomatte",
+										"text": "A mask for each object or material, with perfect edges."
+									}
+								]
+							},
+							"caption": "One render, seven passes."
+						},
+						{
+							"t": "p",
+							"text": "Turn them on in **View Layer Properties**. Save as **OpenEXR MultiLayer** to keep them all in one file. **AOVs** are passes of your own: any value from a material."
+						},
+						{
+							"t": "math",
+							"text": "combined = diffuse color × (direct + indirect) + glossy + emission …",
+							"note": "Add them up and you get the picture back."
+						},
+						{
+							"t": "see",
+							"subject": "compositing",
+							"unit": "picture",
+							"lesson": "passes",
+							"text": "How to put them together again."
+						}
+					],
+					"quiz": [
+						{
+							"q": "The client wants the car's paint 10 percent darker. The render took nine hours. What do you use?",
+							"choices": [
+								"Render it again",
+								"Paint over it by hand",
+								"Cryptomatte to select it, then change it in the compositor"
+							],
+							"answer": 2,
+							"why": "The mask comes with the render."
+						},
+						{
+							"q": "Which format keeps all passes together?",
+							"choices": [
+								"OpenEXR MultiLayer",
+								"JPEG",
+								"PNG"
+							],
+							"answer": 0,
+							"why": "It stores any number of layers with full brightness."
+						}
+					]
+				},
+				{
+					"id": "faster",
+					"title": "Rendering faster",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Before you buy a new computer, look at these. They're in order of effect."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"**Use the graphics card.** Preferences → System → Cycles Render Devices (CUDA or OptiX for NVIDIA, HIP for AMD, oneAPI for Intel, Metal for Apple), then Device: GPU.",
+								"**Noise threshold and denoise.** 0.01 for final stills, up to 0.1 for previews.",
+								"**Fewer bounces.** From 12 down to 4 is hard to notice in open scenes.",
+								"**Test small.** Render at 25 percent, or a region: `Ctrl B` in the camera view.",
+								"**Instances instead of copies**, and textures no bigger than they appear.",
+								"**Simplify** in Render Properties limits subdivision and texture size everywhere at once.",
+								"**Persistent Data** keeps the scene loaded between frames. Animations profit most."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "InstanceLab",
+							"caption": "A scene that doesn't fit into the card's memory gets much slower or fails."
+						},
+						{
+							"t": "note",
+							"text": "Multiply before you start: 250 frames × 4 minutes is 17 hours. Render frame 1, the middle and the last, and look at them well."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want to check only the character's face. What's fastest?",
+							"choices": [
+								"A lower f-stop",
+								"More bounces",
+								"A render region around it, with Ctrl B"
+							],
+							"answer": 2,
+							"why": "Only those pixels are worked out."
+						},
+						{
+							"q": "A 10 second film at 24 fps, 3 minutes per frame. How long?",
+							"choices": [
+								"12 hours",
+								"30 minutes",
+								"2 days"
+							],
+							"answer": 0,
+							"why": "240 frames × 3 minutes = 720 minutes."
+						}
+					]
+				},
+				{
+					"id": "output",
+					"title": "Files, frames and formats",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "**Never render an animation straight into a video file.** If it stops at frame 180, you have nothing. Render **pictures**, then join them. Then you can also redo ten bad frames alone."
+						},
+						{
+							"t": "visual",
+							"v": "PixelLab",
+							"caption": "What resolution, bit depth and compression do to a picture."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"PNG",
+									"No loss, with transparency. Good for most finished frames."
+								],
+								[
+									"OpenEXR",
+									"Real light values. For compositing and grading. DWAA compression keeps it small."
+								],
+								[
+									"JPEG, WebP, AVIF",
+									"Small, with loss. For showing around."
+								],
+								[
+									"TIFF",
+									"For print."
+								],
+								[
+									"FFmpeg video",
+									"H.264 in MPEG-4 plays everywhere. AV1 is smaller. ProRes and DNxHD are for editing programs."
+								]
+							]
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Resolution %** scales everything. 50 percent takes a quarter of the time.",
+								"**Frame rate** has to be right **before** you animate. 24 for film, 25 or 30 for video, 60 for games and sport.",
+								"**Film → Transparent** leaves out the background.",
+								"`//` at the start of a path means \"next to the .blend file\".",
+								"**Metadata** stores or stamps frame, time and camera on the picture."
+							]
+						},
+						{
+							"t": "see",
+							"subject": "video-editing",
+							"unit": "finishing",
+							"lesson": "output",
+							"text": "Joining frames into a movie takes a minute in the Video Sequencer."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your render crashed at frame 700 of 1,000. You rendered PNGs. What now?",
+							"choices": [
+								"Start from the beginning",
+								"The file can't be opened",
+								"Start again at frame 701"
+							],
+							"answer": 2,
+							"why": "Every finished frame is safe on disk. Turn off Overwrite and it skips them."
+						},
+						{
+							"q": "You'll do color grading later. What do you save?",
+							"choices": [
+								"JPEG",
+								"OpenEXR"
+							],
+							"answer": 1,
+							"why": "It keeps the light above white and below black."
+						}
+					]
+				},
+				{
+					"id": "motion-blur",
+					"title": "Motion blur",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A real camera's shutter is open for a moment, and whatever moves smears. Without it, fast animation flickers."
+						},
+						{
+							"t": "visual",
+							"v": "FpsLab",
+							"caption": "Four frame rates. Raise the shutter and watch 12 fps get smoother."
+						},
+						{
+							"t": "p",
+							"text": "**Shutter** is measured in frames. 0.5 is the film standard: open for half of each frame."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "blur-off",
+								"b": "blur-on",
+								"la": "No motion blur",
+								"lb": "Shutter 0.5"
+							},
+							"caption": "One frame of a spinning fan."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Cycles** traces rays at different moments: right, also in reflections.",
+								"**EEVEE** blurs afterward. Raise **Steps** for fast rotation.",
+								"The **Vector** pass lets the compositor do it later, with some mistakes at edges."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does Shutter 0.5 mean?",
+							"choices": [
+								"Half a second",
+								"Half of the objects are blurred",
+								"The shutter is open for half a frame"
+							],
+							"answer": 2,
+							"why": "At 24 fps that's 1/48 of a second, as in most films."
+						},
+						{
+							"q": "Why does fast animation look choppy without blur?",
+							"choices": [
+								"Each frame is a sharp, separate position",
+								"Too few faces"
+							],
+							"answer": 0,
+							"why": "The eye expects a smear between them."
+						}
+					]
+				}
+			]
+		}
+	]
+}

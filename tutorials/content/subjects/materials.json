@@ -1,0 +1,1448 @@
+{
+	"id": "materials",
+	"title": "Materials and textures",
+	"icon": "🎨",
+	"hue": 280,
+	"position": 7,
+	"summary": "How surfaces meet light, how pictures are wrapped around shapes, and how to build any look from a few nodes.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "surfaces",
+			"title": "How surfaces meet light",
+			"track": "main",
+			"stage": "Light and matter",
+			"summary": "The physics behind every material, without the physics lesson.",
+			"lessons": [
+				{
+					"id": "two-things",
+					"title": "Only two things can happen",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Light hits a surface. Some of it **bounces off** right away. The rest **goes in**, gets colored, and comes back out in every direction. Nearly every material is a mix of these two."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "mat-two",
+								"alt": "",
+								"spots": [
+									{
+										"x": 27,
+										"y": 45,
+										"label": "Diffuse",
+										"text": "Light went in, bounced around, took on the color and came out everywhere. It looks the same from any side."
+									},
+									{
+										"x": 73,
+										"y": 45,
+										"label": "Glossy",
+										"text": "Light bounced straight off. You see the room in it, and it moves when you move."
+									}
+								]
+							}
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Diffuse** gives a thing its color.",
+								"**Glossy** tells you what it feels like: wet, waxy, polished."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Now the surprise: **everything is shiny**. Paper, brick and skin all reflect. The reflection is just spread out so far that you don't notice."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "fresnel",
+								"alt": "The same floor. Look across it and it turns into a mirror. This is called **Fresnel**: at a shallow angle, everything reflects more."
+							},
+							"caption": "The same floor. Look across it and it turns into a mirror. This is called **Fresnel**: at a shallow angle, everything reflects more."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What makes brick look dull?",
+							"choices": [
+								"It doesn't reflect at all",
+								"Its reflection is spread out widely",
+								"It has no color"
+							],
+							"answer": 1,
+							"why": "A rough surface scatters its reflection in many directions."
+						},
+						{
+							"q": "You look at a lake from its shore. Why is the far water more mirror-like?",
+							"choices": [
+								"You see it at a shallower angle",
+								"It's deeper there"
+							],
+							"answer": 0,
+							"why": "Reflection grows toward grazing angles. That's Fresnel."
+						}
+					]
+				},
+				{
+					"id": "principled",
+					"title": "One node for almost everything",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "The **Principled BSDF** is a single node that can be plastic, metal, skin, glass or cloth. You don't need all of its settings. You need five."
+						},
+						{
+							"t": "visual",
+							"v": "ShaderBall",
+							"caption": "Try the buttons below the ball, then find your own."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Base Color",
+									"The color of the body. For metals, the color of the reflection."
+								],
+								[
+									"Metallic",
+									"0 or 1. Metals have no body color, only reflection. In-between is for dust and edges."
+								],
+								[
+									"Roughness",
+									"0 is a mirror, 1 is chalk. **The most important slider for realism.**"
+								],
+								[
+									"IOR",
+									"How strongly it bends and reflects light. Water 1.33, plastic and glass about 1.5, diamond 2.4. Leave it at 1.5 if unsure."
+								],
+								[
+									"Alpha",
+									"1 is there, 0 is gone."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "Two habits that make materials believable: no base color is pure black or pure white, and roughness is never the same all over. A thumb, a scratch or some dust changes it."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "rough-flat",
+								"b": "rough-varied",
+								"la": "One roughness",
+								"lb": "Roughness from a texture"
+							},
+							"caption": "Same color, same light."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What color does a gold ring's Base Color control?",
+							"choices": [
+								"The color under its surface",
+								"The color of its shadow",
+								"The color of its reflections"
+							],
+							"answer": 2,
+							"why": "Metals have no diffuse part. All their color is in what they reflect."
+						},
+						{
+							"q": "Your materials look like plastic toys. What do you change first?",
+							"choices": [
+								"Vary the roughness with a texture",
+								"More light"
+							],
+							"answer": 0,
+							"why": "Uniform shine is what gives computer pictures away."
+						}
+					]
+				},
+				{
+					"id": "principled-more",
+					"title": "The rest of the Principled panel",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "The closed panels are for special cases. Each one adds a real effect."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "pr-subsurface",
+										"label": "Subsurface",
+										"text": "Light goes in and comes out somewhere else. Skin, wax, milk, marble. Radius says how far each color travels: red goes farthest in skin."
+									},
+									{
+										"src": "pr-transmission",
+										"label": "Transmission",
+										"text": "Light passes through. Glass, water, gems. Roughness makes it frosted."
+									},
+									{
+										"src": "pr-coat",
+										"label": "Coat",
+										"text": "A clear layer on top, with its own roughness. Car paint, varnished wood, nails."
+									},
+									{
+										"src": "pr-sheen",
+										"label": "Sheen",
+										"text": "A soft glow at the edges from tiny fibers. Velvet, dust, peach skin."
+									},
+									{
+										"src": "pr-aniso",
+										"label": "Anisotropic",
+										"text": "Stretched highlights from fine grooves. Brushed steel, hair, a pan's bottom."
+									},
+									{
+										"src": "pr-emission",
+										"label": "Emission",
+										"text": "Gives off light. Screens, embers, lamps."
+									},
+									{
+										"src": "pr-thinfilm",
+										"label": "Thin Film",
+										"text": "Rainbow colors from a layer a few hundred nanometers thick. Soap bubbles, oil on water."
+									}
+								]
+							},
+							"caption": "One ball and seven effects."
+						},
+						{
+							"t": "p",
+							"text": "**Dispersion** splits white light in glass, as a prism does. **Thin Wall** treats the surface as a single sheet, right for window panes, leaves and bubbles that have no thickness."
+						},
+						{
+							"t": "note",
+							"text": "Emission lights its surroundings in Cycles. In EEVEE, ray tracing or a light probe must be on for that."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Which setting makes a candle look like wax?",
+							"choices": [
+								"Subsurface",
+								"Sheen",
+								"Metallic"
+							],
+							"answer": 0,
+							"why": "The light wanders inside and glows out of the thin parts."
+						},
+						{
+							"q": "Varnished wood is wood with...",
+							"choices": [
+								"more Metallic",
+								"a Coat"
+							],
+							"answer": 1,
+							"why": "The clear layer reflects sharply, while the wood below stays rough."
+						}
+					]
+				},
+				{
+					"id": "shader-kinds",
+					"title": "The other shaders",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Principled is made of simpler parts, and you can use those directly. **Mix Shader** blends two. **Add Shader** puts both on top of each other."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Diffuse, Glossy, Metallic, Glass, Refraction, Translucent, Transparent, Sheen, Toon",
+									"One effect each. Good for learning and for unusual looks."
+								],
+								[
+									"Subsurface Scattering, Hair, Principled Hair",
+									"Specialists for skin and fur."
+								],
+								[
+									"Emission, Background",
+									"Things that shine. Background belongs to the world."
+								],
+								[
+									"Holdout",
+									"Punches a hole into the picture."
+								],
+								[
+									"Ray Portal BSDF",
+									"Sends light on from somewhere else. Portals, and screens showing another place."
+								],
+								[
+									"Shader to RGB",
+									"EEVEE only. Turns the lit result into a color you can work on. The key to cartoon shading."
+								],
+								[
+									"Principled Volume, Absorption, Scatter, Coefficients",
+									"For what's **inside**: smoke, fog, colored liquid."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "toon",
+								"b": "toon-real",
+								"la": "Toon: three flat steps",
+								"lb": "Realistic"
+							},
+							"caption": "The toon side is Shader to RGB followed by a Color Ramp set to Constant."
+						},
+						{
+							"t": "p",
+							"text": "Every material ends in a **Material Output** with three sockets: **Surface** for the skin, **Volume** for the inside, **Displacement** for bumps."
+						}
+					],
+					"quiz": [
+						{
+							"q": "How do you get a three-tone cartoon look in EEVEE?",
+							"choices": [
+								"Shader to RGB, then a Color Ramp with hard steps",
+								"Three materials per object",
+								"A very rough Principled BSDF"
+							],
+							"answer": 0,
+							"why": "The ramp replaces smooth light with flat bands."
+						},
+						{
+							"q": "Which socket do you use for fog in a glass ball?",
+							"choices": [
+								"Surface",
+								"Volume"
+							],
+							"answer": 1,
+							"why": "Volume describes what fills the space inside."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "nodes",
+			"title": "Building a look",
+			"track": "main",
+			"stage": "Making materials",
+			"summary": "Textures by formula, mixing, and bumps.",
+			"lessons": [
+				{
+					"id": "shader-nodes",
+					"title": "Reading a material",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A material is a small machine: **where am I → what's here → how does it shine**. Learn that sentence and you can read any setup."
+						},
+						{
+							"t": "visual",
+							"v": "NodeGraph",
+							"props": {
+								"nodes": [
+									{
+										"id": "co",
+										"x": 10,
+										"y": 90,
+										"title": "Texture Coordinate",
+										"kind": "input",
+										"out": [
+											"Object"
+										],
+										"text": "Where am I? Object coordinates need no unwrapping."
+									},
+									{
+										"id": "no",
+										"x": 170,
+										"y": 70,
+										"title": "Noise Texture",
+										"kind": "texture",
+										"in": [
+											"Vector",
+											"Scale"
+										],
+										"out": [
+											"Factor"
+										],
+										"text": "What's here? A number from 0 to 1."
+									},
+									{
+										"id": "rm",
+										"x": 330,
+										"y": 10,
+										"title": "Color Ramp",
+										"kind": "convert",
+										"in": [
+											"Factor"
+										],
+										"out": [
+											"Color"
+										],
+										"text": "Turns the number into a hard-edged mask: rust or no rust."
+									},
+									{
+										"id": "mx",
+										"x": 490,
+										"y": 0,
+										"title": "Mix",
+										"kind": "color",
+										"in": [
+											"Factor",
+											"A",
+											"B"
+										],
+										"out": [
+											"Result"
+										],
+										"text": "Steel color where the mask is black, rust color where it's white."
+									},
+									{
+										"id": "bp",
+										"x": 490,
+										"y": 170,
+										"title": "Bump",
+										"kind": "vector",
+										"in": [
+											"Height"
+										],
+										"out": [
+											"Normal"
+										],
+										"text": "Rust sits higher, so it should catch light at its edges."
+									},
+									{
+										"id": "pb",
+										"x": 650,
+										"y": 60,
+										"title": "Principled BSDF",
+										"kind": "shader",
+										"in": [
+											"Base Color",
+											"Metallic",
+											"Roughness",
+											"Normal"
+										],
+										"out": [
+											"BSDF"
+										],
+										"text": "How does it shine? Rust isn't metallic and is rough."
+									}
+								],
+								"links": [
+									[
+										"co.Object",
+										"no.Vector"
+									],
+									[
+										"no.Factor",
+										"rm.Factor"
+									],
+									[
+										"rm.Color",
+										"mx.Factor"
+									],
+									[
+										"mx.Result",
+										"pb.Base Color"
+									],
+									[
+										"rm.Color",
+										"pb.Roughness"
+									],
+									[
+										"no.Factor",
+										"bp.Height"
+									],
+									[
+										"bp.Normal",
+										"pb.Normal"
+									]
+								]
+							},
+							"caption": "Rusty metal. Follow the wires from left to right."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "rust",
+								"alt": "What it makes."
+							},
+							"caption": "What it makes."
+						},
+						{
+							"t": "p",
+							"text": "See how **one** noise drives color, roughness and bump together. That's why it looks like one material and not like three effects."
+						},
+						{
+							"t": "note",
+							"text": "`Ctrl Shift` click a node to see only its output. It's the best way to debug a material."
+						},
+						{
+							"t": "p",
+							"text": "**Texture Coordinate** offers: **Generated** (stretched to the object's box), **Object** (real size, sticks to the object), **UV** (from your unwrap), **Camera**, **Window** and **Reflection**. A **Mapping** node moves, turns and scales any of them."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why use one mask for color, roughness and bump?",
+							"choices": [
+								"It's required by the renderer",
+								"In reality these change together",
+								"It saves a node"
+							],
+							"answer": 1,
+							"why": "Where there's rust, the color, shine and height all differ from the metal."
+						},
+						{
+							"q": "Which coordinates need an unwrap?",
+							"choices": [
+								"Object",
+								"Generated",
+								"UV"
+							],
+							"answer": 2,
+							"why": "The others come straight from the shape's position."
+						}
+					]
+				},
+				{
+					"id": "procedural",
+					"title": "Textures made of math",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A **procedural texture** isn't a picture. It's a formula that answers \"how bright is it **here**?\" for any place. So it never gets blurry, never repeats and needs no unwrap."
+						},
+						{
+							"t": "visual",
+							"v": "TextureLab",
+							"caption": "Start with Noise. Detail adds finer layers, and Roughness decides how loud they are."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Noise",
+									"Soft clouds. Dirt, terrain, unevenness of every kind. Your first choice for anything natural."
+								],
+								[
+									"Voronoi",
+									"Cells around scattered points. Scales, stones, cracks, giraffes, stars."
+								],
+								[
+									"Wave",
+									"Stripes or rings. Wood grain with a little distortion."
+								],
+								[
+									"White Noise",
+									"A new random number for every input. For a different color per tile."
+								],
+								[
+									"Gabor",
+									"Noise with a direction. Fabric, brushed metal."
+								],
+								[
+									"Magic, Brick, Checker, Gradient",
+									"Patterns for tiles and tests."
+								],
+								[
+									"Sky, Environment, IES",
+									"For the world and lamps."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "**Distortion trick**: add a little of one noise to the coordinates of another texture. Straight lines start to look grown."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "warp-off",
+								"b": "warp-on",
+								"la": "Wave texture",
+								"lb": "The same, with noise added to its coordinates"
+							},
+							"caption": "From stripes to wood."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why does a procedural texture stay sharp at any distance?",
+							"choices": [
+								"It has very many pixels",
+								"It's worked out for each point, not looked up in a picture"
+							],
+							"answer": 1,
+							"why": "There are no pixels that could run out."
+						},
+						{
+							"q": "Which one makes a cracked, dry riverbed?",
+							"choices": [
+								"Voronoi",
+								"Gradient",
+								"Checker"
+							],
+							"answer": 0,
+							"why": "The borders between its cells are the cracks (Distance to Edge)."
+						}
+					]
+				},
+				{
+					"id": "color-tools",
+					"title": "Ramps, mixes and curves",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Textures give numbers. These nodes turn them into a **look**."
+						},
+						{
+							"t": "visual",
+							"v": "TextureLab",
+							"props": {
+								"ramp": true
+							},
+							"caption": "Pull the two ramp stops close together: soft clouds turn into hard islands."
+						},
+						{
+							"t": "p",
+							"text": "**Color Ramp** is the most used. It says \"0.3 becomes this color, 0.7 becomes that\". With two stops close together, it makes a mask with a hard edge."
+						},
+						{
+							"t": "p",
+							"text": "**Mix Color** combines two, and its **blend mode** decides how."
+						},
+						{
+							"t": "visual",
+							"v": "BlendLab",
+							"caption": "The rules are plain arithmetic. Read the line under the pictures."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Multiply** to darken: dirt, shadows.",
+								"**Screen** or **Add** to brighten: glow.",
+								"**Overlay** for more contrast.",
+								"**Difference** to compare."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Also useful: **RGB Curves**, **Hue/Saturation/Value**, **Brightness/Contrast**, **Gamma**, **Invert**, **Map Range**, **Clamp**, and **Blackbody**, which turns a temperature into the color of glowing metal."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does Multiply with white do?",
+							"choices": [
+								"Makes it white",
+								"Makes it black",
+								"Nothing"
+							],
+							"answer": 2,
+							"why": "Anything times 1 stays as it is."
+						},
+						{
+							"q": "How do you turn soft noise into a crisp mask?",
+							"choices": [
+								"Move two Color Ramp stops close together",
+								"Add more Detail"
+							],
+							"answer": 0,
+							"why": "Everything below goes black, everything above goes white."
+						}
+					]
+				},
+				{
+					"id": "bump-normal",
+					"title": "Bumps, normals and real displacement",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Scratches and pores are too small to model. So we fake them: we leave the surface flat and **lie to the light** about which way it faces."
+						},
+						{
+							"t": "visual",
+							"v": "BumpLab",
+							"caption": "Compare the three from the side. Only one really changes the outline."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Bump",
+									"Works from height, black to white. Easy and works with any texture."
+								],
+								[
+									"Normal map",
+									"A picture that stores directions as color, mostly blue. Exact, from baking. Set its image to **Non-Color**."
+								],
+								[
+									"Displacement",
+									"Moves the actual surface. Needs many faces, and shows in the outline and in shadows."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "bump-only",
+								"b": "true-disp",
+								"la": "Bump",
+								"lb": "Displacement"
+							},
+							"caption": "Look at the edge of the ball."
+						},
+						{
+							"t": "p",
+							"text": "In Cycles, set the material to **Displacement and Bump** and use a Subdivision Surface modifier with adaptive subdivision: more faces near the camera, fewer far away."
+						},
+						{
+							"t": "note",
+							"text": "A normal map that looks odd is almost always set to sRGB instead of **Non-Color**. It holds directions, not colors."
+						}
+					],
+					"quiz": [
+						{
+							"q": "How do you tell bump from displacement?",
+							"choices": [
+								"The outline: only displacement changes it",
+								"The color",
+								"The highlights"
+							],
+							"answer": 0,
+							"why": "Bump only changes the shading, so silhouettes stay smooth."
+						},
+						{
+							"q": "What's stored in a normal map?",
+							"choices": [
+								"Heights",
+								"Directions"
+							],
+							"answer": 1,
+							"why": "Red, green and blue are the X, Y and Z of the way the surface faces."
+						}
+					]
+				},
+				{
+					"id": "layering",
+					"title": "Wear, dirt and edges",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A new object looks computer-made. Real things have a **history**. Dirt gathers in corners. Paint chips off at edges. Dust lies on top. Each of these is a **mask**."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "wear-clean",
+										"label": "Clean",
+										"text": "Just paint. It could be a toy."
+									},
+									{
+										"src": "wear-edges",
+										"label": "Edge wear",
+										"text": "Pointiness or the Bevel node finds the edges. Bare metal shows there."
+									},
+									{
+										"src": "wear-dirt",
+										"label": "Dirt in corners",
+										"text": "Ambient Occlusion finds the hollows. Dark and rough."
+									},
+									{
+										"src": "wear-dust",
+										"label": "Dust on top",
+										"text": "The normal's Z finds what faces up. Pale and very rough."
+									}
+								]
+							},
+							"caption": "One prop with a longer and longer life."
+						},
+						{
+							"t": "visual",
+							"v": "NodeGraph",
+							"props": {
+								"nodes": [
+									{
+										"id": "a",
+										"x": 10,
+										"y": 20,
+										"title": "Painted metal",
+										"kind": "shader",
+										"out": [
+											"BSDF"
+										],
+										"text": "The clean layer."
+									},
+									{
+										"id": "b",
+										"x": 10,
+										"y": 130,
+										"title": "Bare metal",
+										"kind": "shader",
+										"out": [
+											"BSDF"
+										],
+										"text": "What's underneath."
+									},
+									{
+										"id": "m",
+										"x": 10,
+										"y": 240,
+										"title": "Geometry",
+										"kind": "input",
+										"out": [
+											"Pointiness"
+										],
+										"text": "Bright at sharp edges. Cycles only."
+									},
+									{
+										"id": "r",
+										"x": 190,
+										"y": 230,
+										"title": "Color Ramp",
+										"kind": "convert",
+										"in": [
+											"Factor"
+										],
+										"out": [
+											"Color"
+										],
+										"text": "Sharpens it into a mask. Multiply with noise so it's uneven."
+									},
+									{
+										"id": "x",
+										"x": 370,
+										"y": 80,
+										"title": "Mix Shader",
+										"kind": "shader",
+										"in": [
+											"Factor",
+											"A",
+											"B"
+										],
+										"out": [
+											"Shader"
+										],
+										"text": "Bare metal where the mask is white."
+									},
+									{
+										"id": "o",
+										"x": 540,
+										"y": 90,
+										"title": "Material Output",
+										"kind": "output",
+										"in": [
+											"Surface"
+										],
+										"text": "Done, or the start of the next layer."
+									}
+								],
+								"links": [
+									[
+										"m.Pointiness",
+										"r.Factor"
+									],
+									[
+										"r.Color",
+										"x.Factor"
+									],
+									[
+										"a.BSDF",
+										"x.A"
+									],
+									[
+										"b.BSDF",
+										"x.B"
+									],
+									[
+										"x.Shader",
+										"o.Surface"
+									]
+								]
+							},
+							"caption": "Every layer uses the same pattern: mask, then mix."
+						},
+						{
+							"t": "p",
+							"text": "Think about the thing's life: Where do hands touch it? Where does rain run down? Where does it bump into things?"
+						}
+					],
+					"quiz": [
+						{
+							"q": "How do you find surfaces where dust would settle?",
+							"choices": [
+								"Those farthest from the camera",
+								"Those with the most faces",
+								"Those whose normal points up"
+							],
+							"answer": 2,
+							"why": "Use Separate XYZ on the normal and take Z."
+						},
+						{
+							"q": "Which node darkens corners for dirt?",
+							"choices": [
+								"Ambient Occlusion",
+								"Bevel"
+							],
+							"answer": 0,
+							"why": "It measures how closed-in each spot is."
+						}
+					]
+				},
+				{
+					"id": "info-nodes",
+					"title": "Nodes that know things",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Some inputs tell a material about its situation. They let **one** material look different on every object."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Object Info",
+									"Random number, location and color per object. A hundred books, one material, a hundred colors."
+								],
+								[
+									"Attribute, Color Attribute",
+									"Reads values you painted or stored with geometry nodes."
+								],
+								[
+									"Geometry",
+									"Position, normal, front or back, random per island."
+								],
+								[
+									"Layer Weight, Fresnel",
+									"How shallow you're looking."
+								],
+								[
+									"Light Path",
+									"What kind of ray is asking? Lets a thing look different to the camera than in reflections. Used for tricks."
+								],
+								[
+									"Camera Data",
+									"Distance from the camera. Fade things out."
+								],
+								[
+									"Hair/Curves Info, Point Info, Particle Info, Volume Info",
+									"For strands, points, particles and smoke."
+								],
+								[
+									"Wireframe, Tangent, Bevel, UV Map, Raycast",
+									"For special effects."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "object-random",
+								"alt": "One material on every book. Object Info → Random → Color Ramp."
+							},
+							"caption": "One material on every book. Object Info → Random → Color Ramp."
+						},
+						{
+							"t": "p",
+							"text": "**Node groups** (`Ctrl G`) work here too. Make \"my edge wear\" once and reuse it."
+						}
+					],
+					"quiz": [
+						{
+							"q": "How do 100 bricks get 100 different tones from one material?",
+							"choices": [
+								"Object Info's Random output into a Color Ramp",
+								"Copy the material 100 times",
+								"A 100-pixel image"
+							],
+							"answer": 0,
+							"why": "Each object (or instance) has its own fixed random number."
+						},
+						{
+							"q": "Which node knows whether a ray is a reflection?",
+							"choices": [
+								"Light Path",
+								"Geometry"
+							],
+							"answer": 0,
+							"why": "Is Camera Ray, Is Shadow Ray, Is Glossy Ray and more."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "uv",
+			"title": "Wrapping pictures around things",
+			"track": "main",
+			"stage": "Making materials",
+			"summary": "UVs, tiling and baking.",
+			"lessons": [
+				{
+					"id": "what-is-uv",
+					"title": "UVs: an address in a picture",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "To put a flat picture on a shape, every point needs to know **which spot of the picture** it gets. That address is called **UV**. U goes right, V goes up. (X, Y and Z were taken.)"
+						},
+						{
+							"t": "visual",
+							"v": "UVStretch",
+							"caption": "Drag the corners. The right side shows what lands on the face."
+						},
+						{
+							"t": "p",
+							"text": "Three things can go wrong, and you'll recognize them now:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Stretching**: the UV shape doesn't match the face's shape.",
+								"**Uneven size**: one face takes a big piece of the picture and its neighbor a tiny one.",
+								"**Overlap**: two faces share the same spot. Fine for tiles, bad for painting."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "uv-checker",
+								"b": "uv-good",
+								"la": "Bad unwrap",
+								"lb": "Good unwrap"
+							},
+							"caption": "A checker image tells you at once. Squares should be square, and all the same size."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does a UV coordinate say?",
+							"choices": [
+								"Which place in the picture belongs to this point",
+								"Where the point is in space",
+								"How bright it is"
+							],
+							"answer": 0,
+							"why": "It's an address in 2D."
+						},
+						{
+							"q": "The checker squares look like long rectangles. What's wrong?",
+							"choices": [
+								"The UVs are stretched",
+								"The image is too small"
+							],
+							"answer": 0,
+							"why": "The UV shape has other proportions than the face."
+						}
+					]
+				},
+				{
+					"id": "unwrap",
+					"title": "Unwrapping: cutting the skin",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Try flattening an orange peel. You have to **cut** it, and the smarter the cuts, the flatter it gets. Those cuts are **seams**."
+						},
+						{
+							"t": "visual",
+							"v": "UVLab",
+							"caption": "A box opens along its seams. For a box, nothing stretches."
+						},
+						{
+							"t": "p",
+							"text": "Round things can't be flattened perfectly. More cuts mean less stretching but more borders. You choose the balance:"
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Select edges where a tailor would cut: inside of the leg, under the arm, behind the ear. `U` → **Mark Seam**.",
+								"Select all, then `U` → **Unwrap**.",
+								"Look at a checker texture. Where it's stretched, add a seam.",
+								"Give every piece the same scale (**Average Islands Scale**), then **Pack Islands**."
+							]
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Unwrap (Angle Based, Conformal, Minimum Stretch)",
+									"Uses your seams. Minimum Stretch also keeps sizes even."
+								],
+								[
+									"Smart UV Project",
+									"Cuts by angle, by itself. Good for hard things nobody looks at closely."
+								],
+								[
+									"Lightmap Pack",
+									"Every face gets its own space. For baked light."
+								],
+								[
+									"Follow Active Quads",
+									"Straight, even strips. Roads, belts, hoses."
+								],
+								[
+									"Cube, Cylinder, Sphere, View projection",
+									"Thrown on from outside."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "seams",
+								"alt": "Red lines are seams. Hidden where no one looks."
+							},
+							"caption": "Red lines are seams. Hidden where no one looks."
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"U",
+										"Unwrap menu"
+									],
+									[
+										"Ctrl E",
+										"Edge menu with seams"
+									],
+									[
+										"L",
+										"Select an island"
+									],
+									[
+										"P",
+										"Pin a point"
+									],
+									[
+										"Alt V",
+										"Stitch islands"
+									]
+								]
+							}
+						}
+					],
+					"quiz": [
+						{
+							"q": "Where do you put a seam on a shirt sleeve?",
+							"choices": [
+								"Along the inside of the arm",
+								"Around the middle of the forearm"
+							],
+							"answer": 0,
+							"why": "Real tailors hide it there as well."
+						},
+						{
+							"q": "Checker squares are tiny on the head and huge on the hands. What do you run?",
+							"choices": [
+								"Average Islands Scale",
+								"Pin",
+								"Smart UV Project"
+							],
+							"answer": 0,
+							"why": "All islands then get the same detail per meter."
+						}
+					]
+				},
+				{
+					"id": "images-tiling",
+					"title": "Images, tiling and PBR sets",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Downloaded materials come as **sets**. Each picture plugs into one socket."
+						},
+						{
+							"t": "visual",
+							"v": "NodeGraph",
+							"props": {
+								"nodes": [
+									{
+										"id": "u",
+										"x": 10,
+										"y": 110,
+										"title": "Texture Coordinate",
+										"kind": "input",
+										"out": [
+											"UV"
+										],
+										"text": "Addresses from your unwrap."
+									},
+									{
+										"id": "m",
+										"x": 150,
+										"y": 110,
+										"title": "Mapping",
+										"kind": "vector",
+										"in": [
+											"Vector"
+										],
+										"out": [
+											"Vector"
+										],
+										"text": "Scale 4 repeats it four times."
+									},
+									{
+										"id": "c",
+										"x": 300,
+										"y": 0,
+										"title": "Base Color",
+										"kind": "texture",
+										"in": [
+											"Vector"
+										],
+										"out": [
+											"Color"
+										],
+										"text": "sRGB. The only picture meant for your eyes."
+									},
+									{
+										"id": "r",
+										"x": 300,
+										"y": 90,
+										"title": "Roughness",
+										"kind": "texture",
+										"in": [
+											"Vector"
+										],
+										"out": [
+											"Color"
+										],
+										"text": "Non-Color. White is rough."
+									},
+									{
+										"id": "n",
+										"x": 300,
+										"y": 180,
+										"title": "Normal",
+										"kind": "texture",
+										"in": [
+											"Vector"
+										],
+										"out": [
+											"Color"
+										],
+										"text": "Non-Color. Mostly blue."
+									},
+									{
+										"id": "k",
+										"x": 450,
+										"y": 190,
+										"title": "Normal Map",
+										"kind": "vector",
+										"in": [
+											"Color"
+										],
+										"out": [
+											"Normal"
+										],
+										"text": "Decodes the blue picture into directions."
+									},
+									{
+										"id": "p",
+										"x": 600,
+										"y": 60,
+										"title": "Principled BSDF",
+										"kind": "shader",
+										"in": [
+											"Base Color",
+											"Roughness",
+											"Normal"
+										],
+										"out": [
+											"BSDF"
+										],
+										"text": "All of it together."
+									}
+								],
+								"links": [
+									[
+										"u.UV",
+										"m.Vector"
+									],
+									[
+										"m.Vector",
+										"c.Vector"
+									],
+									[
+										"m.Vector",
+										"r.Vector"
+									],
+									[
+										"m.Vector",
+										"n.Vector"
+									],
+									[
+										"c.Color",
+										"p.Base Color"
+									],
+									[
+										"r.Color",
+										"p.Roughness"
+									],
+									[
+										"n.Color",
+										"k.Color"
+									],
+									[
+										"k.Normal",
+										"p.Normal"
+									]
+								]
+							},
+							"caption": "A typical set. Only one of the pictures is really a color."
+						},
+						{
+							"t": "note",
+							"text": "With the **Node Wrangler** add-on, select the Principled BSDF and press `Ctrl Shift T`. Pick all the pictures and it builds this for you."
+						},
+						{
+							"t": "p",
+							"text": "Repetition gives tiling away. Break it up: mix two scales, add big soft noise to the color, or put unique things (stains, leaves) on top."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "tile-repeat",
+								"b": "tile-broken",
+								"la": "Tiled 8 times",
+								"lb": "With large noise on top"
+							},
+							"caption": "The same image."
+						},
+						{
+							"t": "p",
+							"text": "**UDIM** splits one model across several pictures: head on one, body on the next. For film-quality detail."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Which setting does a roughness picture need?",
+							"choices": [
+								"Non-Color",
+								"sRGB"
+							],
+							"answer": 0,
+							"why": "It holds numbers, not a color meant for the eye. sRGB would bend them."
+						},
+						{
+							"q": "A brick wall shows an obvious repeating pattern. What helps?",
+							"choices": [
+								"Mix in large soft noise",
+								"A larger scale"
+							],
+							"answer": 0,
+							"why": "It changes the color over a bigger distance than the tile."
+						}
+					]
+				},
+				{
+					"id": "baking",
+					"title": "Baking: cooking detail into pictures",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "**Baking** renders the surface of a model into its own UV layout. Why? To make expensive things cheap."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "bake-high",
+								"b": "bake-low",
+								"la": "32,000 faces",
+								"lb": "600 faces and a normal map"
+							},
+							"caption": "The low one borrows its detail from a picture."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "High",
+										"text": "The sculpt with every detail."
+									},
+									{
+										"label": "Low",
+										"text": "A light mesh of the same shape, with UVs."
+									},
+									{
+										"label": "Bake",
+										"text": "From each spot on the low mesh, look for the high one and note its direction."
+									},
+									{
+										"label": "Use",
+										"text": "The picture goes into the low mesh's Normal Map."
+									}
+								]
+							},
+							"caption": "From sculpt to game model."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"In Cycles, open **Render Properties → Bake**.",
+								"In the low mesh's material, add an empty Image Texture node and **select it**. That's the target.",
+								"Select the high mesh, then the low one. Turn on **Selected to Active**.",
+								"Choose a type: Normal, Ambient Occlusion, Roughness, Combined… and press **Bake**.",
+								"**Save the image.**"
+							]
+						},
+						{
+							"t": "note",
+							"text": "Holes and smears? Raise **Extrusion** a little, so the rays start outside the high mesh. Give UV islands some space and a **Margin**."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Which image does the bake go into?",
+							"choices": [
+								"A new file on the desktop",
+								"The one in the selected Image Texture node",
+								"The render result"
+							],
+							"answer": 1,
+							"why": "That's why the most common error is \"no active image found\"."
+						},
+						{
+							"q": "Why bake a procedural material?",
+							"choices": [
+								"Other programs and games can't run Blender's nodes",
+								"It looks better"
+							],
+							"answer": 0,
+							"why": "A picture works everywhere."
+						}
+					]
+				}
+			]
+		}
+	]
+}

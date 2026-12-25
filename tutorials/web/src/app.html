@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#e0662f" />
+		<!-- Sets the theme and text size before the page draws, so it never
+		     flashes the wrong colours. Mirrors lib/prefs.js; the server's CSP
+		     allows this script by its hash, so keep its tag free of attributes. -->
+		<script>
+			(function () {
+				var root = document.documentElement;
+				var dark = matchMedia('(prefers-color-scheme: dark)');
+				function saved(key) {
+					try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+				}
+				function apply() {
+					var theme = saved('tutorials.theme');
+					root.dataset.theme = theme === 'light' || theme === 'dark' ? theme : dark.matches ? 'dark' : 'light';
+					var size = parseInt(saved('tutorials.font'), 10);
+					root.style.fontSize = size >= 12 && size <= 26 ? size + 'px' : '';
+				}
+				apply();
+				dark.addEventListener('change', apply);
+			})();
+		</script>
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link rel="icon" href="/icon-192.png" />
+		<link rel="apple-touch-icon" href="/icon-192.png" />
+		<title>Blender, explained</title>
+		%sveltekit.head%
+	</head>
+	<body>
+		<div id="app">%sveltekit.body%</div>
+	</body>
+</html>

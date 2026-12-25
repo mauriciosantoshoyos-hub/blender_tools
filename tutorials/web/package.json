@@ -1,0 +1,22 @@
+{
+	"name": "web",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"test": "node --test src/lib/*.test.js src/lib/visuals/*.test.js",
+		"check-content": "node scripts/check-content.js",
+		"themes": "node scripts/make-themes.js"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.5.3",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"svelte": "^5.61.1",
+		"vite": "^8.4.4"
+	}
+}

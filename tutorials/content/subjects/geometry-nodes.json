@@ -1,0 +1,1274 @@
+{
+	"id": "geometry-nodes",
+	"title": "Geometry nodes",
+	"icon": "🕸️",
+	"hue": 150,
+	"position": 5,
+	"summary": "Building shapes by rules. Fields, instances, attributes, loops, simulation and volumes, explained from the bottom up.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "basics",
+			"title": "Thinking in nodes",
+			"track": "main",
+			"stage": "The idea",
+			"summary": "What flows through the wires, and the one idea that makes it click.",
+			"lessons": [
+				{
+					"id": "a-factory",
+					"title": "A factory for shapes",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A node setup is a **factory line**. Geometry comes in on the left, each box does one job, and the result leaves on the right."
+						},
+						{
+							"t": "visual",
+							"v": "NodeGraph",
+							"props": {
+								"nodes": [
+									{
+										"id": "in",
+										"x": 10,
+										"y": 60,
+										"title": "Group Input",
+										"kind": "group",
+										"out": [
+											"Geometry"
+										],
+										"text": "Your object's own mesh comes in here."
+									},
+									{
+										"id": "sub",
+										"x": 180,
+										"y": 40,
+										"title": "Subdivide Mesh",
+										"kind": "geometry",
+										"in": [
+											"Mesh",
+											"Level"
+										],
+										"out": [
+											"Mesh"
+										],
+										"text": "Splits faces so there are enough points to move."
+									},
+									{
+										"id": "noise",
+										"x": 180,
+										"y": 170,
+										"title": "Noise Texture",
+										"kind": "texture",
+										"in": [
+											"Scale"
+										],
+										"out": [
+											"Factor"
+										],
+										"text": "A smooth random number for every place in space."
+									},
+									{
+										"id": "pos",
+										"x": 350,
+										"y": 40,
+										"title": "Set Position",
+										"kind": "geometry",
+										"in": [
+											"Geometry",
+											"Offset"
+										],
+										"out": [
+											"Geometry"
+										],
+										"text": "Moves each point by the offset it's given."
+									},
+									{
+										"id": "out",
+										"x": 520,
+										"y": 60,
+										"title": "Group Output",
+										"kind": "group",
+										"in": [
+											"Geometry"
+										],
+										"text": "What you see in the viewport."
+									}
+								],
+								"links": [
+									[
+										"in.Geometry",
+										"sub.Mesh"
+									],
+									[
+										"sub.Mesh",
+										"pos.Geometry"
+									],
+									[
+										"noise.Factor",
+										"pos.Offset"
+									],
+									[
+										"pos.Geometry",
+										"out.Geometry"
+									]
+								]
+							},
+							"caption": "The shortest useful setup: turn any object into a lumpy version of itself."
+						},
+						{
+							"t": "p",
+							"text": "It's a **modifier**, so it sits in the same stack as the others and follows the same rules. You can use one node group on many objects, and offer sliders for each."
+						},
+						{
+							"t": "p",
+							"text": "Sockets have colors for a reason. **Green** is geometry. **Gray** is a number, **purple** a direction or position, **yellow** a color, **pink** yes or no. Wires only make sense between kinds that can be turned into each other."
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"Shift A",
+										"Add a node"
+									],
+									[
+										"Ctrl Shift click",
+										"See this node's output in the viewport"
+									],
+									[
+										"M",
+										"Switch a node off"
+									],
+									[
+										"Ctrl J",
+										"Frame around nodes"
+									],
+									[
+										"Ctrl G",
+										"Make a group"
+									],
+									[
+										"Ctrl Right-drag",
+										"Cut wires"
+									]
+								]
+							}
+						},
+						{
+							"t": "note",
+							"text": "The **Viewer** node shows you a halfway result, in the viewport and as numbers in the Spreadsheet. When something is off, look at each step."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Where does a geometry node setup sit?",
+							"choices": [
+								"In the modifier stack",
+								"In the material",
+								"In the render settings"
+							],
+							"answer": 0,
+							"why": "It's a modifier, so its order among others matters."
+						},
+						{
+							"q": "What color is a wire that carries geometry?",
+							"choices": [
+								"Yellow",
+								"Green"
+							],
+							"answer": 1,
+							"why": "Follow the green line from left to right first. It's the main road."
+						}
+					]
+				},
+				{
+					"id": "fields",
+					"title": "Fields: a question, not an answer",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "This is **the** idea. Connect a Noise Texture to a height, and you might expect one number. Instead every point gets its own. How?"
+						},
+						{
+							"t": "p",
+							"text": "The wire doesn't carry a number. It carries a **recipe**: \"ask me with your position and I'll tell you\". The node that uses it asks **once for every point**."
+						},
+						{
+							"t": "visual",
+							"v": "FieldLab",
+							"caption": "The same formula, asked at each point. Compare Constant with Slope: that's the difference between a value and a field."
+						},
+						{
+							"t": "p",
+							"text": "Nodes like **Position**, **Index** and **Normal** are the start of recipes. They mean \"whoever is asking: your position\", \"your number\", \"your direction\"."
+						},
+						{
+							"t": "list",
+							"items": [
+								"A **round** socket holds one value for everything.",
+								"A **diamond** socket accepts a field, so it can differ from point to point.",
+								"A diamond with a dot can be a field, and right now it's one value."
+							]
+						},
+						{
+							"t": "note",
+							"text": "A dashed wire carries a field. If you connect one to a round socket the wire turns red. The node wants a single answer, and you gave it a recipe. Use **Attribute Statistic** or **Sample Index** to get one number out."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does the Position node output?",
+							"choices": [
+								"The object's location",
+								"A recipe: \"the position of whichever point is asked\"",
+								"The first point's position"
+							],
+							"answer": 1,
+							"why": "It has no value until a node evaluates it for each point."
+						},
+						{
+							"q": "A wire turns red. What does that often mean?",
+							"choices": [
+								"The graphics card is too slow",
+								"A field goes into a socket that wants one value"
+							],
+							"answer": 1,
+							"why": "Round sockets can't differ from point to point."
+						}
+					]
+				},
+				{
+					"id": "domains",
+					"title": "Points, edges, faces and corners",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A mesh can store information in four places, called **domains**. Color per point fades smoothly. Color per face makes hard patches."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "domain-point",
+										"label": "Point",
+										"text": "One value per vertex. Blends across faces. Position lives here."
+									},
+									{
+										"src": "domain-face",
+										"label": "Face",
+										"text": "One value per face. Hard borders. Material choice lives here."
+									},
+									{
+										"src": "domain-corner",
+										"label": "Face corner",
+										"text": "One value for each corner of each face, so a point can have several. UVs and split normals live here."
+									},
+									{
+										"src": "domain-instance",
+										"label": "Instance",
+										"text": "One value for a whole copy. Good for a random color per tree."
+									}
+								]
+							},
+							"caption": "The same random numbers, stored in four places."
+						},
+						{
+							"t": "p",
+							"text": "There's **edge** as well (sharpness, creases), and **spline** for whole curves. When a value moves from one domain to another, Blender averages. **Evaluate on Domain** lets you choose where it's worked out."
+						},
+						{
+							"t": "p",
+							"text": "Two more words you'll meet: **Capture Attribute** says \"remember this value **now**\", before later nodes change the shape. **Store Named Attribute** saves it under a name, so materials and other modifiers can read it."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "capture-off",
+								"b": "capture-on",
+								"la": "Asked after moving",
+								"lb": "Captured before moving"
+							},
+							"caption": "Stripes by X position, then a twist. On the left the stripes are worked out after the twist, too late to turn with it."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want a color that differs from face to face with sharp borders. Which domain?",
+							"choices": [
+								"Point",
+								"Face"
+							],
+							"answer": 1,
+							"why": "On points it would blend across each face."
+						},
+						{
+							"q": "Why use Capture Attribute?",
+							"choices": [
+								"To make the file smaller",
+								"To record an animation",
+								"To keep a value from before the shape changes"
+							],
+							"answer": 2,
+							"why": "Fields are asked at the moment they're used. Capturing freezes the answer earlier."
+						}
+					]
+				},
+				{
+					"id": "math-you-need",
+					"title": "The little math you need",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "You can get far with five nodes. Think of them as shaping a number that runs from 0 to 1."
+						},
+						{
+							"t": "visual",
+							"v": "FunctionPlot",
+							"props": {
+								"fns": [
+									{
+										"expr": "x",
+										"label": "as it is"
+									},
+									{
+										"expr": "x^3",
+										"label": "Power 3"
+									},
+									{
+										"expr": "0.5+0.5*sin(6*x)",
+										"label": "Sine"
+									}
+								],
+								"x": [
+									0,
+									2
+								],
+								"y": [
+									-0.2,
+									2
+								]
+							},
+							"caption": "Three ways to treat the same number."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Map Range",
+									"\"What was 0 to 5 becomes 0.2 to 1.\" The most useful node of all."
+								],
+								[
+									"Math",
+									"Add, multiply, power, sine, snap and more. Power makes the change start late."
+								],
+								[
+									"Vector Math",
+									"The same for directions. Length, distance and dot product live here."
+								],
+								[
+									"Compare",
+									"Is it bigger? Answers yes or no, which you can use as a selection."
+								],
+								[
+									"Random Value",
+									"A different number for each point, always the same for the same seed."
+								],
+								[
+									"Float Curve, Color Ramp",
+									"Draw the response by hand."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "**Dot product** deserves a sentence. It says how much two directions agree: 1 for the same, 0 for sideways, −1 for opposite. \"Snow only on top\" is one dot product of the normal with up."
+						},
+						{
+							"t": "math",
+							"text": "snow = dot(normal, up) > 0.6",
+							"note": "True on flat tops, false on walls."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "dot-snow",
+								"alt": "That formula at work."
+							},
+							"caption": "That formula at work."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Heights go from 0 to 8 and you need scale from 0.5 to 2. Which node?",
+							"choices": [
+								"Random Value",
+								"Compare",
+								"Map Range"
+							],
+							"answer": 2,
+							"why": "It stretches one range onto another in a single step."
+						},
+						{
+							"q": "What is the dot product of a wall's normal and up?",
+							"choices": [
+								"1",
+								"0"
+							],
+							"answer": 1,
+							"why": "The wall faces sideways, so the directions don't agree at all."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "building",
+			"title": "Building things",
+			"track": "main",
+			"stage": "The idea",
+			"summary": "Scatter, curves and the everyday setups.",
+			"lessons": [
+				{
+					"id": "scatter",
+					"title": "Scattering: points, then things",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Forests, crowds, gravel and hair all use one pattern: **make points, then put something on each**."
+						},
+						{
+							"t": "visual",
+							"v": "ScatterLab",
+							"caption": "Walk through the three steps. Then play with variation and the mask."
+						},
+						{
+							"t": "visual",
+							"v": "NodeGraph",
+							"props": {
+								"nodes": [
+									{
+										"id": "g",
+										"x": 10,
+										"y": 50,
+										"title": "Group Input",
+										"kind": "group",
+										"out": [
+											"Geometry"
+										],
+										"text": "The ground."
+									},
+									{
+										"id": "d",
+										"x": 180,
+										"y": 20,
+										"title": "Distribute Points",
+										"kind": "geometry",
+										"in": [
+											"Mesh",
+											"Density",
+											"Selection"
+										],
+										"out": [
+											"Points",
+											"Rotation"
+										],
+										"text": "Drops points on the faces. Poisson Disk keeps a distance between them."
+									},
+									{
+										"id": "o",
+										"x": 180,
+										"y": 170,
+										"title": "Object Info",
+										"kind": "input",
+										"out": [
+											"Geometry"
+										],
+										"text": "The tree to be placed. Turn on As Instance."
+									},
+									{
+										"id": "i",
+										"x": 370,
+										"y": 50,
+										"title": "Instance on Points",
+										"kind": "geometry",
+										"in": [
+											"Points",
+											"Instance",
+											"Rotation",
+											"Scale"
+										],
+										"out": [
+											"Instances"
+										],
+										"text": "Shows the tree at every point."
+									},
+									{
+										"id": "r",
+										"x": 190,
+										"y": 270,
+										"title": "Random Value",
+										"kind": "input",
+										"in": [
+											"Min",
+											"Max"
+										],
+										"out": [
+											"Value"
+										],
+										"text": "A different size for each."
+									},
+									{
+										"id": "j",
+										"x": 560,
+										"y": 40,
+										"title": "Join Geometry",
+										"kind": "geometry",
+										"in": [
+											"Geometry"
+										],
+										"out": [
+											"Geometry"
+										],
+										"text": "Ground and trees together."
+									}
+								],
+								"links": [
+									[
+										"g.Geometry",
+										"d.Mesh"
+									],
+									[
+										"d.Points",
+										"i.Points"
+									],
+									[
+										"d.Rotation",
+										"i.Rotation"
+									],
+									[
+										"o.Geometry",
+										"i.Instance"
+									],
+									[
+										"r.Value",
+										"i.Scale"
+									],
+									[
+										"i.Instances",
+										"j.Geometry"
+									],
+									[
+										"g.Geometry",
+										"j.Geometry"
+									]
+								]
+							},
+							"caption": "The setup behind it."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Density** can be a field: paint it, or use noise for clumps. Nature is never even.",
+								"**Pick Instance** with a collection chooses a random tree from several.",
+								"Give each a small tilt. Perfect uprightness looks fake."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Ready-made: the asset **Scatter on Surface** comes with Blender. Add it from the Add menu and open it to see how it's built."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why does the tree in step 3 cost almost no memory each time?",
+							"choices": [
+								"It's an instance, not a copy",
+								"It has no material",
+								"It's hidden from the camera"
+							],
+							"answer": 0,
+							"why": "Only a place, turn and size are stored for each."
+						},
+						{
+							"q": "Trees overlap badly. What do you change?",
+							"choices": [
+								"The distribution method to Poisson Disk",
+								"The seed"
+							],
+							"answer": 0,
+							"why": "It guarantees a minimum distance between points."
+						}
+					]
+				},
+				{
+					"id": "curves-in-nodes",
+					"title": "Curves are great raw material",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A curve is light and easy to steer, so many setups go **curve → points or mesh**. You draw a line. The nodes build the fence."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Draw",
+										"text": "A Bézier curve on the ground. Yours to change at any time."
+									},
+									{
+										"label": "Resample Curve",
+										"text": "Points at equal distances along it, one per post."
+									},
+									{
+										"label": "Instance on Points",
+										"text": "A post on each. Align Rotation to Vector with Curve Tangent turns it the right way."
+									},
+									{
+										"label": "Curve to Mesh",
+										"text": "The same line, lifted, with a small rectangle as its profile: the rails."
+									},
+									{
+										"label": "Join Geometry",
+										"text": "Posts and rails, together."
+									}
+								]
+							},
+							"caption": "From a hand-drawn line to a fence."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "fence",
+								"alt": "The result. Move one point of the line and the whole fence follows."
+							},
+							"caption": "The result. Move one point of the line and the whole fence follows."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Spline Parameter",
+									"How far along you are, from 0 to 1. Feed it to the radius for a tapering tentacle."
+								],
+								[
+									"Curve Tangent",
+									"The direction the line is going."
+								],
+								[
+									"Sample Curve",
+									"What's at 30 percent of the way?"
+								],
+								[
+									"Trim Curve",
+									"Show only a part. Animate it to draw a line."
+								],
+								[
+									"Fillet Curve",
+									"Round the corners."
+								],
+								[
+									"Fill Curve",
+									"Turn a closed outline into a face."
+								]
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "How do you make a tentacle that gets thin at the end?",
+							"choices": [
+								"Spline Parameter into the curve's radius",
+								"A random radius for each point",
+								"Trim Curve"
+							],
+							"answer": 0,
+							"why": "It grows from 0 to 1 along the curve. Turn it around and the end gets thin."
+						},
+						{
+							"q": "What gives evenly spaced posts on a curve with uneven points?",
+							"choices": [
+								"Resample Curve",
+								"Subdivide Curve"
+							],
+							"answer": 0,
+							"why": "It measures along the curve and ignores where your points happen to be."
+						}
+					]
+				},
+				{
+					"id": "instances-realize",
+					"title": "Instances, and when to make them real",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "After Instance on Points, nodes that edit points often seem to do **nothing**. The reason: you hold a list of notes saying \"tree here\", not trees."
+						},
+						{
+							"t": "p",
+							"text": "**Realize Instances** turns the notes into actual geometry. Now every leaf is real and can be moved, and your memory use shows it."
+						},
+						{
+							"t": "visual",
+							"v": "InstanceLab",
+							"caption": "What it costs."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Want to turn, scale or move whole copies? **Rotate, Scale, Translate Instances**. No need to realize.",
+								"Want to bend, cut or weld them? Realize first, as late as possible.",
+								"**Geometry to Instance** goes the other way and packs a mesh into a single instance.",
+								"**Split to Instances** cuts a mesh into groups you can move separately."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "Set Position moves your trees as wholes, but you want the leaves to flutter. What's missing?",
+							"choices": [
+								"More lamps",
+								"Realize Instances",
+								"A second object"
+							],
+							"answer": 1,
+							"why": "Only then do the leaves' own points exist."
+						},
+						{
+							"q": "You only want each rock turned at random. Do you need to realize?",
+							"choices": [
+								"No, Rotate Instances does it",
+								"Yes"
+							],
+							"answer": 0,
+							"why": "Whole-copy changes work directly on instances."
+						}
+					]
+				},
+				{
+					"id": "selection-and-topology",
+					"title": "Asking the neighbors",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Real modeling in nodes needs questions like \"which edges are at the border?\" or \"what's next to me?\"."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Selections are fields** of yes and no. Compare, Boolean Math and Random Value make them. Extrude, Delete Geometry, Set Material and most others take them.",
+								"**Edge Angle, Edge Neighbors, Face Neighbors, Is Face Planar** describe the surroundings.",
+								"**Extrude Mesh** gives back new selections: the top and the sides of what it made. Chain them, and you get towers.",
+								"**Sample Nearest Surface**, **Raycast** and **Geometry Proximity** ask **another** object: what's there, what would I hit, how far is it?",
+								"**Accumulate Field** adds things up in order: boxes of different widths, side by side.",
+								"**Mesh Island** gives every loose piece its own number."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "nodes-greeble",
+								"alt": "A plain cube: random faces inset, extruded, and extruded again."
+							},
+							"caption": "A plain cube: random faces inset, extruded, and extruded again."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Set Position",
+									"Move points."
+								],
+								[
+									"Extrude, Scale Elements, Split Edges, Subdivide, Triangulate, Dual Mesh, Mesh Bevel",
+									"Change the mesh."
+								],
+								[
+									"Merge by Distance, Mesh Boolean, Convex Hull, Bounding Box",
+									"Combine or simplify."
+								],
+								[
+									"Mesh to Curve, Edge Paths to Curves",
+									"Turn edges into lines. Cracks, vines, lightning."
+								]
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want to extrude only faces that point up. What do you plug into Selection?",
+							"choices": [
+								"A Compare on the normal's Z",
+								"A material"
+							],
+							"answer": 0,
+							"why": "Each face answers yes or no for itself."
+						},
+						{
+							"q": "Which node tells a point how far away another object is?",
+							"choices": [
+								"Mesh Island",
+								"Edge Angle",
+								"Geometry Proximity"
+							],
+							"answer": 2,
+							"why": "Use the distance to grow, color or hide things near it."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "power",
+			"title": "Power tools",
+			"track": "main",
+			"stage": "Going further",
+			"summary": "Rotations, loops, time, volumes and reusable tools.",
+			"lessons": [
+				{
+					"id": "rotations",
+					"title": "Rotations and matrices without fear",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A direction needs only an arrow. An **orientation** needs an arrow **and** a roll around it. That's why a tree aligned to a slope can still face any way."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Align Rotation to Vector**: aim one axis along a direction. Use it for \"stand on the surface\" and \"follow the curve\".",
+								"**Rotate Rotation**: add a turn on top. **Local** means around its own axis.",
+								"**Axes to Rotation**: give two directions and get the exact orientation.",
+								"**Random turn**: Random Value from 0 to 360 degrees around Z, combined with the slope's."
+							]
+						},
+						{
+							"t": "p",
+							"text": "A **matrix** is location, rotation and scale packed into one wire. **Combine Transform** packs, **Separate Transform** unpacks, **Multiply Matrices** does \"first this, then that\", and **Invert Matrix** undoes it. \"Where is that object, seen from me?\" is one invert and one multiply."
+						},
+						{
+							"t": "visual",
+							"v": "GimbalLab",
+							"caption": "Why Blender's nodes pass rotations as one thing instead of three angles."
+						},
+						{
+							"t": "see",
+							"subject": "rigging",
+							"unit": "controls",
+							"lesson": "rotations",
+							"text": "Euler angles, quaternions and gimbal lock are explained there."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Trees on a slope should stand up from the ground and face random ways. What do you combine?",
+							"choices": [
+								"Align Rotation to Vector, then a random local turn around Z",
+								"Two random scales",
+								"Three random angles"
+							],
+							"answer": 0,
+							"why": "The first sets \"up\", the second spins around it."
+						},
+						{
+							"q": "What does a matrix hold?",
+							"choices": [
+								"A location, rotation and scale together",
+								"A list of points"
+							],
+							"answer": 0,
+							"why": "One wire for a whole placement."
+						}
+					]
+				},
+				{
+					"id": "repeat-and-foreach",
+					"title": "Doing it again: zones",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A **zone** is a colored region in the node editor whose inside runs more than once."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Repeat Zone",
+									"Runs a set number of times. Each round gets the last one's result. Branches on branches, snowflakes, stacked towers."
+								],
+								[
+									"For Each Element Zone",
+									"Runs once per point, face or instance, alone. Give every window its own random curtains."
+								],
+								[
+									"Simulation Zone",
+									"Runs once per frame and remembers. Growth, trails, melting."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "repeat-tree",
+								"alt": "Six rounds of \"put two smaller copies on the end\"."
+							},
+							"caption": "Six rounds of \"put two smaller copies on the end\"."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Start",
+										"text": "One trunk."
+									},
+									{
+										"label": "Inside the zone",
+										"text": "On every tip, add two smaller branches with a random turn."
+									},
+									{
+										"label": "Hand over",
+										"text": "The bigger tree becomes the start of the next round."
+									}
+								],
+								"loop": true
+							},
+							"caption": "A Repeat Zone in words."
+						},
+						{
+							"t": "note",
+							"text": "Things double fast: 2 new branches in 10 rounds is 1,024 tips. Raise the count one at a time."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Which zone remembers the last frame?",
+							"choices": [
+								"Repeat",
+								"Simulation"
+							],
+							"answer": 1,
+							"why": "The others start fresh in every frame."
+						},
+						{
+							"q": "You want to handle each instance completely on its own. Which zone?",
+							"choices": [
+								"Repeat",
+								"For Each Element"
+							],
+							"answer": 1,
+							"why": "It gives you one element at a time and joins the results."
+						}
+					]
+				},
+				{
+					"id": "simulation",
+					"title": "Simulation: remembering the last frame",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A normal setup only knows **now**. Frame 50 is worked out without frame 49. Growth, trails and dripping need a **memory**. The Simulation Zone hands the last frame's result to the next one."
+						},
+						{
+							"t": "math",
+							"text": "new position = old position + speed × Delta Time",
+							"note": "Delta Time is how long one frame lasts. Multiply by it, and the result doesn't depend on the frame rate."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Read",
+										"text": "Take the geometry as it was after the last frame."
+									},
+									{
+										"label": "Change",
+										"text": "Move it, add to it, or delete from it."
+									},
+									{
+										"label": "Store",
+										"text": "Keep it for the next frame, and show it."
+									}
+								]
+							},
+							"caption": "What happens in each frame."
+						},
+						{
+							"t": "p",
+							"text": "Because each frame needs the one before, you must play **from the start**. Blender caches what it has worked out, shown as a line in the timeline. **Bake** it before rendering."
+						},
+						{
+							"t": "p",
+							"text": "Ready-made: Blender ships dynamics assets such as **Hair Dynamics** and **Cloth Dynamics**, built on the **XPBD Solver** node. XPBD is a way to move points and then gently correct them until every rule (\"this thread is 2 cm long\") holds again."
+						},
+						{
+							"t": "see",
+							"subject": "physics",
+							"unit": "how",
+							"lesson": "how-simulation-works",
+							"text": "Steps, stiffness and baking are explained in Physics."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why can't you jump to frame 200 of a simulation?",
+							"choices": [
+								"Blender only renders 100 frames",
+								"Frame 200 depends on all the frames before it",
+								"The timeline is locked"
+							],
+							"answer": 1,
+							"why": "There's no formula for it, only a step repeated 199 times."
+						},
+						{
+							"q": "Why multiply movement by Delta Time?",
+							"choices": [
+								"So it moves at the same speed at any frame rate",
+								"To make it smoother"
+							],
+							"answer": 0,
+							"why": "At 60 frames per second each step is shorter."
+						}
+					]
+				},
+				{
+					"id": "volumes",
+					"title": "Volumes and SDFs: shapes made of distance",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A mesh is a skin. A **volume** is a block of space cut into little cubes, **voxels**, each holding a number. For smoke that number is thickness."
+						},
+						{
+							"t": "p",
+							"text": "Now store something clever in each voxel: **how far is it to the surface**, negative on the inside. That's a **signed distance field**, or SDF. The shape is wherever the number is zero."
+						},
+						{
+							"t": "visual",
+							"v": "BooleanLab",
+							"caption": "Drag \"Soften the join\". Blending two distances melts shapes together, with no messy mesh."
+						},
+						{
+							"t": "p",
+							"text": "With distances, hard things turn easy:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Grow or shrink**: add a number. (SDF Grid Offset)",
+								"**Join, cut**: take the smaller or bigger of two. (SDF Grid Boolean)",
+								"**Round the inner corners**: SDF Grid Fillet. **Smooth**: mean, median or Laplacian filters."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Mesh to SDF Grid",
+										"text": "Any closed meshes, overlapping as they like."
+									},
+									{
+										"label": "SDF Grid Boolean",
+										"text": "Union, difference or intersect."
+									},
+									{
+										"label": "SDF Grid Fillet",
+										"text": "Soften where they meet."
+									},
+									{
+										"label": "Grid to Mesh",
+										"text": "Back to a surface with even faces."
+									}
+								]
+							},
+							"caption": "Clay from broken pieces."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "sdf-melt",
+								"alt": "Separate spheres and boxes, melted into one skin."
+							},
+							"caption": "Separate spheres and boxes, melted into one skin."
+						},
+						{
+							"t": "p",
+							"text": "The price is memory. Halving the voxel size takes up to **eight times** as many."
+						},
+						{
+							"t": "p",
+							"text": "Volume grids can also carry flow: **Advect Grid** moves one grid along another, and **Grid Solve Poisson** is the step that keeps a fluid from squeezing together. You can build your own smoke with them."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does an SDF store at each spot?",
+							"choices": [
+								"The color",
+								"The distance to the surface",
+								"A face number"
+							],
+							"answer": 1,
+							"why": "Negative inside, positive outside, zero on the surface."
+						},
+						{
+							"q": "You make voxels half as big. How much more memory might it take?",
+							"choices": [
+								"2 times",
+								"4 times",
+								"8 times"
+							],
+							"answer": 2,
+							"why": "Twice as many along each of three directions: 2 × 2 × 2."
+						}
+					]
+				},
+				{
+					"id": "bundles-closures",
+					"title": "Bundles, closures and lists",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Three newer ideas that tidy up big setups. You can go far without them."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Bundle",
+									"Several values tied into one wire, with names. Like a labeled lunch box: material, size and seed travel together."
+								],
+								[
+									"Closure",
+									"A piece of node setup you can send down a wire. \"Here's how to make a leaf. Use it whenever you need one.\""
+								],
+								[
+									"List",
+									"A row of values with a length, not tied to any geometry. For \"the last ten positions\" or a set of choices."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Closure Zone",
+										"text": "Build a small recipe with its own inputs and outputs. It doesn't run yet."
+									},
+									{
+										"label": "Wire",
+										"text": "Plug it into a group, like any value."
+									},
+									{
+										"label": "Evaluate Closure",
+										"text": "Inside the group, run it with whatever inputs you like, as often as you like."
+									}
+								]
+							},
+							"caption": "How a closure works."
+						},
+						{
+							"t": "p",
+							"text": "Closures turn a node group into something you can customize. A \"scatter\" group can accept **your** rule for how each copy looks, and never has to be opened."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What travels in a closure's wire?",
+							"choices": [
+								"A finished mesh",
+								"A picture",
+								"A recipe that hasn't run yet"
+							],
+							"answer": 2,
+							"why": "The receiver decides when, and with which inputs, it runs."
+						},
+						{
+							"q": "You're passing eight settings through five groups. What makes that tidy?",
+							"choices": [
+								"A closure",
+								"A bundle"
+							],
+							"answer": 1,
+							"why": "One wire carries all eight by name."
+						}
+					]
+				},
+				{
+					"id": "node-tools",
+					"title": "Node groups as tools and assets",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Once a setup works, wrap it so that you, or others, can use it without looking inside."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Select the nodes and press `Ctrl G`. Name the inputs clearly, set sensible ranges and defaults, and put rare ones in a closed panel.",
+								"Mark the group as an **asset** and put it in your asset library. It then shows up in the Add Modifier menu.",
+								"Or set it up as a **tool**: it runs once when clicked, on what's selected in Edit or Sculpt Mode, and changes the mesh for good."
+							]
+						},
+						{
+							"t": "p",
+							"text": "In tools you get extra inputs: **Selection**, **Active Element**, **Mouse Position**, **3D Cursor**, **Face Set** and **Viewport Transform**. **Gizmo** nodes put handles in the viewport, so nobody has to hunt for a slider."
+						},
+						{
+							"t": "note",
+							"text": "The **Warning** node lets your group speak up: \"This needs a curve\". Future you will be thankful."
+						},
+						{
+							"t": "see",
+							"subject": "modifiers",
+							"text": "A finished group behaves like any other modifier."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What's the difference between a node modifier and a node tool?",
+							"choices": [
+								"A tool runs once and changes the mesh; a modifier stays live",
+								"Tools are faster",
+								"Modifiers only work on curves"
+							],
+							"answer": 0,
+							"why": "The same nodes, used in two ways."
+						},
+						{
+							"q": "How do you share a setup with all your future files?",
+							"choices": [
+								"Copy and paste it each time",
+								"Mark it as an asset in a library"
+							],
+							"answer": 1,
+							"why": "Then it appears in the menus of every file."
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,853 @@
+{
+	"id": "scenes",
+	"title": "Objects and scenes",
+	"icon": "🏠",
+	"hue": 210,
+	"position": 2,
+	"summary": "How things are held together: parents, collections, view layers and scenes, and every kind of object there is.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "objects",
+			"title": "Kinds of objects",
+			"track": "main",
+			"stage": "Objects",
+			"summary": "What you can add to a scene, and what each kind is for.",
+			"lessons": [
+				{
+					"id": "every-object",
+					"title": "Everything Shift A offers",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "The Add menu looks long, but there are only three families: things that **have a shape**, things that **shine or watch**, and **helpers** that never show up in the picture."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "objects-family",
+								"alt": "Shapes, lights, a camera and helpers, all in one scene."
+							},
+							"caption": "Shapes, lights, a camera and helpers, all in one scene."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Mesh",
+									"Points, edges and faces. Most things you'll ever make."
+								],
+								[
+									"Curve",
+									"A line defined by a few points. Cables, rails, logos."
+								],
+								[
+									"Surface",
+									"A smooth sheet steered by a grid of points (NURBS). Rare today."
+								],
+								[
+									"Metaball",
+									"Blobs that melt together when close."
+								],
+								[
+									"Text",
+									"Letters you can still type in."
+								],
+								[
+									"Volume",
+									"Smoke, clouds and fog as a cloud of numbers. Usually loaded from OpenVDB files."
+								],
+								[
+									"Grease Pencil",
+									"Drawn strokes that live in 3D space."
+								],
+								[
+									"Hair Curves",
+									"Thousands of thin strands growing from a surface."
+								],
+								[
+									"Point Cloud",
+									"Bare points with a size, from scans or nodes."
+								],
+								[
+									"Armature",
+									"A skeleton of bones."
+								],
+								[
+									"Lattice",
+									"A box-shaped cage that bends what's inside."
+								],
+								[
+									"Empty",
+									"Nothing at all, except a position. Surprisingly useful."
+								],
+								[
+									"Light",
+									"Point, Sun, Spot or Area."
+								],
+								[
+									"Light Probe",
+									"Helps EEVEE with reflections and bounced light."
+								],
+								[
+									"Camera",
+									"Where the picture is taken from."
+								],
+								[
+									"Speaker",
+									"A sound with a place, getting louder as the camera comes near."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "There are also **force fields**, which are empties that push physics around, and **collection instances**, which show a whole group of objects as one."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does an Empty hold?",
+							"choices": [
+								"A mesh with no faces",
+								"Hidden geometry",
+								"A location, rotation and scale, and nothing else"
+							],
+							"answer": 2,
+							"why": "It's a point in space with axes. That makes it a perfect handle, target or parent."
+						},
+						{
+							"q": "You need a garden hose with an adjustable path. Which object?",
+							"choices": [
+								"Curve",
+								"Mesh",
+								"Lattice"
+							],
+							"answer": 0,
+							"why": "A curve needs only a few points for its path, and its thickness is one number."
+						}
+					]
+				},
+				{
+					"id": "empties",
+					"title": "Empties: handles made of nothing",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "An empty never renders. It's there so **other things can refer to it**: \"look at that spot\", \"all of you, follow this\"."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**A handle for a group.** Parent twenty parts of a robot to an empty and move one thing.",
+								"**A target.** Aim the camera and its focus at an empty, then move the empty.",
+								"**A center.** The Mirror and Array modifiers can use an empty as their middle or their step.",
+								"**A reference picture.** Drag an image into the viewport and it becomes an image empty."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "empty-uses",
+								"alt": "An empty as a target: the lamps and camera all aim at the small axes."
+							},
+							"caption": "An empty as a target: the lamps and camera all aim at the small axes."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want the camera to always look at an actor's face as they walk. What helps?",
+							"choices": [
+								"Many keyframes on the camera",
+								"An empty at the face, as the target of a Track To constraint",
+								"A larger lens"
+							],
+							"answer": 1,
+							"why": "The empty travels with the face, and the camera keeps turning to it."
+						},
+						{
+							"q": "Why use an empty instead of a small cube as a handle?",
+							"choices": [
+								"Empties move faster",
+								"It never shows in the render"
+							],
+							"answer": 1,
+							"why": "Empties are never rendered, so there's nothing to hide."
+						}
+					]
+				},
+				{
+					"id": "metaballs-text-lattice",
+					"title": "Text, metaballs and lattices",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Three smaller object types that solve special problems beautifully."
+						},
+						{
+							"t": "p",
+							"text": "**Text** stays editable: `Tab` lets you type. In its data properties you choose the font, give it depth with **Extrude** and round its edges with **Bevel**. Convert it to a mesh only when you need to sculpt or break it."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "text-3d",
+								"alt": "Text with extrude and bevel. The letters can still be changed."
+							},
+							"caption": "Text with extrude and bevel. The letters can still be changed."
+						},
+						{
+							"t": "p",
+							"text": "**Metaballs** aren't surfaces. Each ball is a field that fades with distance, and Blender draws a skin where the fields **add up to enough**. When two come close, their sum is enough in the gap, and a bridge appears."
+						},
+						{
+							"t": "visual",
+							"v": "BooleanLab",
+							"props": {
+								"blobs": true
+							},
+							"caption": "Bring them together. Then change the threshold: how much field counts as \"inside\"."
+						},
+						{
+							"t": "p",
+							"text": "**A lattice** is a soft box. Give another object a Lattice modifier, and when you bend the box, the object bends with it. You steer a million points with eight."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "lattice-before",
+								"b": "lattice-after",
+								"la": "Straight",
+								"lb": "Lattice bent"
+							},
+							"caption": "The mesh is untouched. Only the cage moved."
+						},
+						{
+							"t": "see",
+							"subject": "geometry-nodes",
+							"unit": "power",
+							"lesson": "volumes",
+							"text": "The same idea as metaballs, with far more control, is called an SDF."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why do metaballs join before they touch?",
+							"choices": [
+								"Their fields add up in the gap",
+								"They're magnets",
+								"A modifier joins them"
+							],
+							"answer": 0,
+							"why": "Neither field is strong enough alone, but together they pass the threshold."
+						},
+						{
+							"q": "When should you turn text into a mesh?",
+							"choices": [
+								"Only when you need to edit its points",
+								"Always, right away"
+							],
+							"answer": 0,
+							"why": "Once it's a mesh you can't type in it any more."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "together",
+			"title": "Holding things together",
+			"track": "main",
+			"stage": "Structure",
+			"summary": "Parents, collections and links between files.",
+			"lessons": [
+				{
+					"id": "parenting",
+					"title": "Parents: a space inside a space",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Make the hand a child of the arm, and the arm a child of the base. Turn the base and everything follows. Turn the hand and nothing else does."
+						},
+						{
+							"t": "visual",
+							"v": "ParentLab",
+							"caption": "Give the hand an angle first, then turn the base. The hand keeps its angle **relative to the arm**."
+						},
+						{
+							"t": "p",
+							"text": "The idea underneath: a child's numbers are measured **from its parent**, not from the world. \"Hand: 40 degrees\" means 40 from wherever the arm points."
+						},
+						{
+							"t": "list",
+							"items": [
+								"`Ctrl P` sets a parent. Select the children first, the parent last.",
+								"`Alt P` clears it. **Clear and Keep Transformation** stops the child from jumping.",
+								"You can also parent to a **vertex**, or to a **bone**, so a hat follows a head."
+							]
+						},
+						{
+							"t": "note",
+							"text": "**Keep Transform** in the `Ctrl P` menu is the safe choice when the child has been moved or scaled before."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A child's location says 0, 0, 0. Where is it?",
+							"choices": [
+								"At the world's center",
+								"Nowhere",
+								"At its parent's origin"
+							],
+							"answer": 2,
+							"why": "Its numbers are counted from the parent."
+						},
+						{
+							"q": "You clear a parent and the child flies away. How do you prevent that?",
+							"choices": [
+								"Choose Clear and Keep Transformation",
+								"Apply the scale first"
+							],
+							"answer": 0,
+							"why": "That turns the place it seems to be at into its own numbers."
+						}
+					]
+				},
+				{
+					"id": "collections",
+					"title": "Collections: labeled boxes",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A parent is about **movement**. A **collection** is about **order**: \"everything in the kitchen\", \"all the lamps\". An object can be in several collections at once, like a photo in several albums."
+						},
+						{
+							"t": "visual",
+							"v": "Tree",
+							"props": {
+								"root": {
+									"label": "Scene Collection",
+									"icon": "🎬",
+									"text": "The top box. It always exists.",
+									"children": [
+										{
+											"label": "Set",
+											"icon": "📁",
+											"text": "Switch off this one box and the whole room is gone while you animate.",
+											"children": [
+												{
+													"label": "Walls",
+													"icon": "📁",
+													"text": "Collections can hold collections."
+												},
+												{
+													"label": "Furniture",
+													"icon": "📁",
+													"text": "Instance this and a second room is furnished at once."
+												}
+											]
+										},
+										{
+											"label": "Characters",
+											"icon": "📁",
+											"text": "Link this one into other files."
+										},
+										{
+											"label": "Lights",
+											"icon": "📁",
+											"text": "Lights can also be told to affect only one collection. That's light linking."
+										}
+									]
+								}
+							},
+							"caption": "Click the boxes."
+						},
+						{
+							"t": "p",
+							"text": "Each collection and object has small switches in the Outliner. They look alike and do different things:"
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Checkbox (exclude)",
+									"Leaves the collection out of this view layer completely. Fastest to work with."
+								],
+								[
+									"Eye",
+									"Hides it in the viewport for now."
+								],
+								[
+									"Screen",
+									"Hides it in every viewport. It doesn't use time for display."
+								],
+								[
+									"Camera",
+									"Hides it in renders."
+								],
+								[
+									"Arrow",
+									"Makes it impossible to click by accident."
+								]
+							]
+						},
+						{
+							"t": "p",
+							"text": "The funnel at the top right of the Outliner shows the ones that are hidden."
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"M",
+										"Move to a collection"
+									],
+									[
+										"Shift M",
+										"Also put in another collection"
+									],
+									[
+										"Ctrl H",
+										"Hide collections by number"
+									],
+									[
+										"1 to 0",
+										"Show only that collection"
+									]
+								]
+							}
+						}
+					],
+					"quiz": [
+						{
+							"q": "Something is missing in the render but you see it in the viewport. What do you check?",
+							"choices": [
+								"The eye icon",
+								"Its material",
+								"The camera icon in the Outliner"
+							],
+							"answer": 2,
+							"why": "The camera icon controls renders. The eye only controls the viewport."
+						},
+						{
+							"q": "You want 30 parts to move as one. A collection or a parent?",
+							"choices": [
+								"A collection",
+								"A parent"
+							],
+							"answer": 1,
+							"why": "Collections only sort. A parent, often an empty, moves its children."
+						}
+					]
+				},
+				{
+					"id": "instances",
+					"title": "Showing one thing many times",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A forest of a thousand trees with twenty thousand faces each would fill your memory if every tree were real. An **instance** is only a note: \"show the tree again, here\"."
+						},
+						{
+							"t": "visual",
+							"v": "InstanceLab",
+							"caption": "Add trees and compare. Each step to the right is ten times more."
+						},
+						{
+							"t": "p",
+							"text": "There are several ways to get instances, for different needs:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"`Alt D`: linked objects you place by hand.",
+								"**Add → Collection Instance**: a whole furnished room as one object.",
+								"**Object Properties → Instancing**: children appear on each vertex or face of the parent.",
+								"**Geometry Nodes**: scatter them by rules. The most powerful way."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "instance-forest",
+								"alt": "One tree, shown two thousand times with random turn and size."
+							},
+							"caption": "One tree, shown two thousand times with random turn and size."
+						},
+						{
+							"t": "p",
+							"text": "The price of being cheap: all instances share a shape. You can turn and scale each, but not push in the bark of one. **Make Instances Real** turns them into objects when you need that."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why can a scene show a billion faces on a normal computer?",
+							"choices": [
+								"The faces behind others are deleted",
+								"Blender compresses the file",
+								"Instances store the shape once and only the places many times"
+							],
+							"answer": 2,
+							"why": "200 bytes for a placement against megabytes for a copy."
+						},
+						{
+							"q": "You need to break one branch on a single tree. What then?",
+							"choices": [
+								"It can't be done",
+								"Make that one real"
+							],
+							"answer": 1,
+							"why": "Once it's an ordinary object with its own mesh, you can change it alone."
+						}
+					]
+				},
+				{
+					"id": "scenes-layers",
+					"title": "Scenes and view layers",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "One file can hold several **scenes**. A shot, the next shot, a small set for testing materials: each has its own camera and settings, and they can share objects."
+						},
+						{
+							"t": "p",
+							"text": "A **view layer** is a different idea. It's one scene, **rendered in separate pieces**. The background in one layer and the character in another, so that each can be changed later without the other."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "layer-back",
+								"b": "layer-front",
+								"la": "Background layer",
+								"lb": "Character layer"
+							},
+							"caption": "One scene rendered as two layers. Checkers mean \"nothing here\"."
+						},
+						{
+							"t": "p",
+							"text": "For each collection, a view layer can say:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Exclude**: not here at all.",
+								"**Holdout**: cut a hole in the picture where it would be.",
+								"**Indirect Only**: not visible, but its shadows and reflections still are."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Ask yourself what should differ. **Different objects or camera**: a scene. **The same shot in separate parts**: a view layer."
+						},
+						{
+							"t": "see",
+							"subject": "compositing",
+							"unit": "picture",
+							"lesson": "passes",
+							"text": "What you do with those pieces is compositing."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want the car on its own so the background can be blurred later. What do you use?",
+							"choices": [
+								"A second scene with the car rebuilt in it",
+								"A second view layer"
+							],
+							"answer": 1,
+							"why": "The same scene, with the car's collection in one layer and the rest in the other."
+						},
+						{
+							"q": "What does Holdout do?",
+							"choices": [
+								"Makes the object brighter",
+								"Leaves a hole where the object would be",
+								"Freezes its animation"
+							],
+							"answer": 1,
+							"why": "So another picture can be put behind, with everything lining up."
+						}
+					]
+				},
+				{
+					"id": "outliner",
+					"title": "The Outliner is a map",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "When a scene has three hundred objects, clicking in the viewport stops working. The Outliner is where you **find, sort and rename**."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "ui-outliner",
+								"alt": "The Outliner.",
+								"spots": [
+									{
+										"x": 7,
+										"y": 2.5,
+										"label": "Display mode",
+										"text": "View Layer, Scenes, Blender File, Library Overrides or Unused Data."
+									},
+									{
+										"x": 55,
+										"y": 2.5,
+										"label": "Search",
+										"text": "Type part of a name."
+									},
+									{
+										"x": 97,
+										"y": 2.5,
+										"label": "Filter",
+										"text": "Choose which switches and types you see."
+									},
+									{
+										"x": 14,
+										"y": 35,
+										"label": "Rows",
+										"text": "Drag one onto another to move it to that collection. Hold Shift to parent."
+									}
+								]
+							},
+							"caption": "The Outliner."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Double-click to rename, or `F2` in the viewport. `Ctrl F2` renames many at once.",
+								"With the mouse over the Outliner, `Numpad .` jumps to what you've selected.",
+								"`Ctrl`-click an eye to show only that one. `Shift`-click to include everything inside."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Good names are worth it. In half a year, `Cube.047` tells you nothing and `lamp_shade_left` tells you everything. Exporters, drivers and node groups all find things by name."
+						}
+					],
+					"quiz": [
+						{
+							"q": "How do you rename forty objects at once?",
+							"choices": [
+								"Ctrl F2",
+								"One by one with F2",
+								"It isn't possible"
+							],
+							"answer": 0,
+							"why": "Batch Rename can replace, add or number names for everything selected."
+						},
+						{
+							"q": "What does the Unused Data display show?",
+							"choices": [
+								"Objects behind the camera",
+								"Data-blocks with no users"
+							],
+							"answer": 1,
+							"why": "Those are the ones that will be gone after you save and reopen."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "display",
+			"title": "What the viewport shows",
+			"track": "main",
+			"stage": "Structure",
+			"summary": "Shading, overlays, and seeing only what you need.",
+			"lessons": [
+				{
+					"id": "shading-modes",
+					"title": "Four ways to draw the same scene",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "The viewport has to be fast while you work and faithful when you judge. So you choose how much work it does."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "shade-wire",
+										"label": "Wireframe",
+										"text": "Only edges. See and select what's behind."
+									},
+									{
+										"src": "shade-solid",
+										"label": "Solid",
+										"text": "Quick, plain light that isn't part of your scene. For modeling."
+									},
+									{
+										"src": "shade-material",
+										"label": "Material Preview",
+										"text": "Your materials, under ready-made studio light. For building surfaces."
+									},
+									{
+										"src": "shade-render",
+										"label": "Rendered",
+										"text": "Your real lights, with the render engine you chose. For judging the picture."
+									}
+								]
+							},
+							"caption": "Click through the four."
+						},
+						{
+							"t": "p",
+							"text": "Solid mode has options that make shape problems obvious. **MatCap** paints a ball's shading onto everything, and bumps jump out. **Cavity** darkens creases. **Random** color separates the objects."
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"Z",
+										"Pie menu of the four"
+									],
+									[
+										"Shift Z",
+										"Wireframe on or off"
+									],
+									[
+										"Alt Z",
+										"X-ray: see and select through"
+									]
+								]
+							}
+						},
+						{
+							"t": "note",
+							"text": "Judge light only in **Rendered**. Solid mode's light follows your view and lies to you kindly."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Your lamp seems to do nothing. What do you check first?",
+							"choices": [
+								"The lamp's name",
+								"That the viewport is in Rendered mode",
+								"The timeline"
+							],
+							"answer": 1,
+							"why": "Solid and Material Preview don't use your scene's lights by default."
+						},
+						{
+							"q": "Which mode is best for finding small dents in a car body?",
+							"choices": [
+								"Wireframe",
+								"Solid with a MatCap"
+							],
+							"answer": 1,
+							"why": "A shiny MatCap shows every wobble in the way its reflection bends."
+						}
+					]
+				},
+				{
+					"id": "overlays",
+					"title": "Overlays, gizmos and hiding",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Lines, dots, the grid, bones and icons aren't in your picture. They're **overlays**. One button, two overlapping circles at the top right, switches them all off for a clean look."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "overlay-on",
+								"b": "overlay-off",
+								"la": "Overlays on",
+								"lb": "Overlays off"
+							},
+							"caption": "The same view."
+						},
+						{
+							"t": "p",
+							"text": "Useful overlays that are off by default:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Statistics**: how many faces you have.",
+								"**Face Orientation**: blue is outside, red is inside.",
+								"**Wireframe** over solid.",
+								"In Edit Mode: **edge lengths and angles**, and marked **seams, creases and sharp edges**."
+							]
+						},
+						{
+							"t": "p",
+							"text": "**Local View**, `Numpad /`, shows only what's selected and hides the rest until you press it again. It's the fastest way to work on one screw inside an engine."
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"Shift Alt Z",
+										"Overlays on or off"
+									],
+									[
+										"Numpad /",
+										"Show only the selection"
+									],
+									[
+										"H",
+										"Hide"
+									],
+									[
+										"Shift H",
+										"Hide everything else"
+									],
+									[
+										"Alt H",
+										"Show all"
+									],
+									[
+										"Alt B",
+										"Cut the view to a box"
+									]
+								]
+							}
+						}
+					],
+					"quiz": [
+						{
+							"q": "Half your model looks fine and half is red with Face Orientation on. What does red mean?",
+							"choices": [
+								"You're looking at the back of those faces",
+								"Those faces are hidden",
+								"The material is broken"
+							],
+							"answer": 0,
+							"why": "Red faces point the wrong way. Recalculate the normals to fix them."
+						},
+						{
+							"q": "All objects but one have vanished, and Alt H does nothing. What happened?",
+							"choices": [
+								"They were deleted",
+								"You're in Local View"
+							],
+							"answer": 1,
+							"why": "Press Numpad / to leave it."
+						}
+					]
+				}
+			]
+		}
+	]
+}

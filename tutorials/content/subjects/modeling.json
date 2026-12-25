@@ -1,0 +1,933 @@
+{
+	"id": "modeling",
+	"title": "Modeling",
+	"icon": "📦",
+	"hue": 25,
+	"position": 3,
+	"summary": "Building shapes from points and faces, and why some meshes behave and others fight you.",
+	"tracks": [
+		{
+			"id": "main",
+			"title": "Main line"
+		}
+	],
+	"units": [
+		{
+			"id": "mesh",
+			"title": "What a mesh is",
+			"track": "main",
+			"stage": "Foundations",
+			"summary": "Points, edges, faces, and which side is out.",
+			"lessons": [
+				{
+					"id": "parts",
+					"title": "Points, edges and faces",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A mesh is a surface made of flat pieces. **Vertices** are points. **Edges** join two points. **Faces** fill the space between edges. That's all there is, from a cube to a dragon."
+						},
+						{
+							"t": "visual",
+							"v": "MeshLab",
+							"caption": "Switch each part off and on. Then choose Ball and raise the detail."
+						},
+						{
+							"t": "p",
+							"text": "Only points really have a place. Edges and faces are just lists: \"join 3 and 7\", \"fill 1, 2, 6, 5\". Move a point and everything attached follows."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Tri",
+									"A face with 3 sides. Always flat. Every graphics card works in tris."
+								],
+								[
+									"Quad",
+									"A face with 4 sides. The one you want while modeling."
+								],
+								[
+									"N-gon",
+									"A face with 5 or more sides. Fine on flat parts, trouble on bending ones."
+								],
+								[
+									"Loose",
+									"Points or edges with no face. Usually leftovers."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Keys",
+							"props": {
+								"items": [
+									[
+										"1 / 2 / 3",
+										"Work with points, edges, faces"
+									],
+									[
+										"Alt click",
+										"Select a whole loop"
+									],
+									[
+										"Ctrl L",
+										"Select everything connected"
+									],
+									[
+										"F",
+										"Make an edge or face from the selection"
+									]
+								]
+							}
+						}
+					],
+					"quiz": [
+						{
+							"q": "What holds the actual position in a mesh?",
+							"choices": [
+								"The faces",
+								"The edges",
+								"The vertices"
+							],
+							"answer": 2,
+							"why": "Edges and faces only say which vertices belong together."
+						},
+						{
+							"q": "Which face is always perfectly flat?",
+							"choices": [
+								"A tri",
+								"An n-gon",
+								"A quad"
+							],
+							"answer": 0,
+							"why": "Three points always lie in one plane. Four or more might not."
+						}
+					]
+				},
+				{
+					"id": "normals",
+					"title": "Which side is out?",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "A face is a sheet of paper with a front and a back. The arrow pointing out of its front is the **normal**. Light, bevels, extrusions, physics and games all rely on it."
+						},
+						{
+							"t": "visual",
+							"v": "MeshLab",
+							"props": {
+								"show": "normals"
+							},
+							"caption": "Flip some faces. The red ones point inward now."
+						},
+						{
+							"t": "p",
+							"text": "Wrong normals show up as black patches, holes in a game, or a bevel going the wrong way."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Turn on **Overlays → Face Orientation**. All blue from outside is right.",
+								"`Shift N` recalculates them outward.",
+								"`Alt N` opens more, including **Flip**."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Points have normals too: the average of the faces around them. Smooth shading uses those."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A game shows a hole where your model has a face. What's likely wrong?",
+							"choices": [
+								"The face has no material",
+								"The file is too big",
+								"That face points inward"
+							],
+							"answer": 2,
+							"why": "Games usually skip the backs of faces to save time."
+						},
+						{
+							"q": "What does Shift N do?",
+							"choices": [
+								"Deletes bad faces",
+								"Makes the normals point outward consistently"
+							],
+							"answer": 1,
+							"why": "It works out which side is outside and turns the faces that disagree."
+						}
+					]
+				},
+				{
+					"id": "smooth-shading",
+					"title": "Smooth without more faces",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Look at the outline of these two balls. It's the same: slightly angular. Only the **shading** differs."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "shade-flat",
+								"b": "shade-smooth",
+								"la": "Flat",
+								"lb": "Smooth"
+							},
+							"caption": "The same mesh, the same 480 faces."
+						},
+						{
+							"t": "p",
+							"text": "**Shade Smooth** blends the normals across each face, so light changes gradually and your eye believes in a curve. The shape hasn't moved at all."
+						},
+						{
+							"t": "p",
+							"text": "That trick fails at hard corners. A box shaded smooth looks like a badly lit pillow, because Blender tries to blend around a 90 degree edge. So you tell it where to stop:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"Mark edges as **Sharp**.",
+								"**Object → Shade Auto Smooth** adds a small node modifier that keeps edges over an angle sharp.",
+								"Better still, **bevel** the edge. Real edges are never perfectly sharp, and the thin strip catches the light."
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "bevel-none",
+								"b": "bevel-small",
+								"la": "Sharp edges",
+								"lb": "A 1 cm bevel"
+							},
+							"caption": "Bevels are the cheapest way to look real."
+						}
+					],
+					"quiz": [
+						{
+							"q": "What does Shade Smooth change?",
+							"choices": [
+								"The number of faces",
+								"Only how light is worked out across them",
+								"The position of the points"
+							],
+							"answer": 1,
+							"why": "That's why the outline stays angular."
+						},
+						{
+							"q": "Your smooth-shaded box has strange dark gradients. What fixes it?",
+							"choices": [
+								"Add more lamps",
+								"Use another material",
+								"Bevel its edges or mark them sharp"
+							],
+							"answer": 2,
+							"why": "Smoothing tried to blend across a hard corner."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "editing",
+			"title": "The tools that matter",
+			"track": "main",
+			"stage": "Foundations",
+			"summary": "A small set of moves that builds almost anything.",
+			"lessons": [
+				{
+					"id": "core-moves",
+					"title": "Six moves that build almost everything",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Blender has hundreds of modeling commands, and you can build nearly everything with six. Learn these well before you look at the rest."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "tool-extrude",
+										"label": "Extrude E",
+										"text": "Pull new surface out of what's selected. Walls from a floor, a sleeve from a body."
+									},
+									{
+										"src": "tool-inset",
+										"label": "Inset I",
+										"text": "Draw a smaller copy of a face inside itself. The start of windows, screens and buttons."
+									},
+									{
+										"src": "tool-bevel",
+										"label": "Bevel Ctrl B",
+										"text": "Cut a corner into a strip. Scroll for more segments and a rounder edge."
+									},
+									{
+										"src": "tool-loopcut",
+										"label": "Loop Cut Ctrl R",
+										"text": "Add a ring of edges around a shape. More detail exactly where you need it."
+									},
+									{
+										"src": "tool-knife",
+										"label": "Knife K",
+										"text": "Draw new edges freehand. For what the others can't do."
+									},
+									{
+										"src": "tool-bridge",
+										"label": "Bridge Edge Loops",
+										"text": "Join two open rings with a tube of faces. Handles, tunnels, necks."
+									}
+								]
+							},
+							"caption": "Click each to see it."
+						},
+						{
+							"t": "p",
+							"text": "Most models are these six, over and over. A window: inset, extrude inward. A bottle: extrude a circle up, scale, extrude, scale. A mug: a cylinder, inset the top, extrude down, bridge a handle."
+						},
+						{
+							"t": "visual",
+							"v": "Flow",
+							"props": {
+								"steps": [
+									{
+										"label": "Cylinder",
+										"text": "Shift A, Mesh, Cylinder. 32 sides is plenty."
+									},
+									{
+										"label": "Inset the top",
+										"text": "Select the top face, press I. The ring becomes the rim."
+									},
+									{
+										"label": "Extrude down",
+										"text": "E, then drag down. Now it's hollow."
+									},
+									{
+										"label": "Handle",
+										"text": "Extrude two faces on the side and bridge them, or use a curve."
+									},
+									{
+										"label": "Round it",
+										"text": "Bevel the rim and add a Subdivision Surface modifier."
+									}
+								]
+							},
+							"caption": "A mug in five moves."
+						},
+						{
+							"t": "note",
+							"text": "`E` followed by a right-click **looks** canceled, but the new points exist, on top of the old ones. Undo it with `Ctrl Z`. If it already happened, `M` → **By Distance** merges doubles."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Which move starts a window in a wall?",
+							"choices": [
+								"Bevel",
+								"Inset",
+								"Bridge"
+							],
+							"answer": 1,
+							"why": "Inset makes the smaller face, and extruding it inward makes the depth."
+						},
+						{
+							"q": "You pressed E and then right-clicked. What's in the mesh?",
+							"choices": [
+								"Nothing changed",
+								"The face was deleted",
+								"New points exactly on top of the old ones"
+							],
+							"answer": 2,
+							"why": "Right-click only cancels the moving part. The extrusion stays."
+						}
+					]
+				},
+				{
+					"id": "every-tool",
+					"title": "The rest of the toolbox",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Knowing a tool exists is half the skill. You can look up the details with `F3` when you need them."
+						},
+						{
+							"t": "terms",
+							"items": [
+								[
+									"Extrude Along Normals, Individual",
+									"Thicken along each face's own direction, or pull each face out alone."
+								],
+								[
+									"Spin",
+									"Turn a selection around an axis and leave a trail. Vases, screw threads, arches."
+								],
+								[
+									"Bisect",
+									"Cut straight through everything with one line."
+								],
+								[
+									"Offset Edge Slide",
+									"Add a loop on both sides of an edge at once."
+								],
+								[
+									"Edge Slide, Vertex Slide",
+									"Move along the existing surface instead of off it. Press G twice."
+								],
+								[
+									"Shrink/Fatten Alt S",
+									"Puff up or shrink along the normals."
+								],
+								[
+									"Push/Pull",
+									"Move everything toward or away from the pivot by the same distance."
+								],
+								[
+									"To Sphere, Shear",
+									"Round a selection, or lean it over."
+								],
+								[
+									"Smooth, Randomize",
+									"Even out points, or roughen them."
+								],
+								[
+									"Rip V, Split Y",
+									"Tear the mesh open along an edge, or cut faces loose while leaving them in place."
+								],
+								[
+									"Poly Build",
+									"Draw faces one by one. For retopology."
+								],
+								[
+									"Fill, Grid Fill",
+									"Close a hole. Grid Fill gives neat quads."
+								],
+								[
+									"Dissolve",
+									"Remove an edge without leaving a hole. The gentle version of delete."
+								],
+								[
+									"Merge M",
+									"Weld points together: at the center, at the last one, or all that are close."
+								],
+								[
+									"Separate P",
+									"Move the selection into its own object."
+								],
+								[
+									"Symmetrize",
+									"Copy one half onto the other."
+								]
+							]
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "spin-vase",
+								"alt": "One wavy line and the Spin tool."
+							},
+							"caption": "One wavy line and the Spin tool."
+						},
+						{
+							"t": "note",
+							"text": "`X` asks what to delete. **Dissolve Edges** keeps the surface. **Edges** takes the faces with it. That difference causes half of all beginner holes."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You want to remove an extra loop but keep the surface. What do you choose?",
+							"choices": [
+								"X, Edges",
+								"X, Dissolve Edges",
+								"H"
+							],
+							"answer": 1,
+							"why": "Dissolving merges the faces on either side."
+						},
+						{
+							"q": "Which tool makes a wine glass from one line?",
+							"choices": [
+								"Bisect",
+								"Push/Pull",
+								"Spin"
+							],
+							"answer": 2,
+							"why": "It sweeps the outline around an axis."
+						}
+					]
+				},
+				{
+					"id": "proportional",
+					"title": "Soft pulling",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Grab one point on a face and you get a spike. With **proportional editing** (`O`), points nearby come along, less and less with distance."
+						},
+						{
+							"t": "visual",
+							"v": "FalloffLab",
+							"caption": "Change the shape of the falloff, then the radius."
+						},
+						{
+							"t": "p",
+							"text": "The curve that decides \"how much\" is a **falloff**. You'll meet it again in sculpting brushes, weight paint, force fields and lamps. Learn it here and you know it everywhere."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Scroll while moving to change the radius.",
+								"**Connected Only** follows the surface, so pulling the upper lip leaves the lower one alone.",
+								"**Projected from View** ignores depth.",
+								"It works in Object Mode too: move one tree and the forest bends around it."
+							]
+						},
+						{
+							"t": "note",
+							"text": "If distant parts of your model move by themselves, proportional editing is on with a huge radius. Check the round button in the header."
+						}
+					],
+					"quiz": [
+						{
+							"q": "You move the upper lip and the lower one follows. What do you switch on?",
+							"choices": [
+								"Snapping",
+								"Connected Only",
+								"X-ray"
+							],
+							"answer": 1,
+							"why": "Distance is then measured along the surface, and the lips are far apart that way."
+						},
+						{
+							"q": "What does a falloff describe?",
+							"choices": [
+								"How many faces there are",
+								"How fast a render is",
+								"How an effect fades with distance"
+							],
+							"answer": 2,
+							"why": "It's the same idea in brushes, lamps and forces."
+						}
+					]
+				},
+				{
+					"id": "curves",
+					"title": "Modeling with curves",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Some things are really a **line with a thickness**: cables, pipes, rails, hair, letters. A curve describes the line with a few points."
+						},
+						{
+							"t": "visual",
+							"v": "CurveLab",
+							"caption": "Drag the points. Then compare the three types."
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Bézier**: passes through its points, with handles for direction. Easy to steer.",
+								"**NURBS**: pulled toward its points. Always smooth.",
+								"**Poly**: straight lines."
+							]
+						},
+						{
+							"t": "p",
+							"text": "Give it body in the curve's data properties: **Bevel → Depth** for a round pipe, or an **Object** bevel to sweep any outline along it. **Taper** changes the thickness along the way."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "curve-rail",
+								"alt": "One curve, one outline, one picture frame."
+							},
+							"caption": "One curve, one outline, one picture frame."
+						},
+						{
+							"t": "p",
+							"text": "Bézier handles come in types (press `V`): **Automatic** is smooth without thinking, **Aligned** keeps both sides in a line, **Vector** makes corners, **Free** allows anything."
+						},
+						{
+							"t": "p",
+							"text": "Curves can be a **path** as well: a Curve modifier bends a mesh along one, an Array repeats something along one, and an object can travel on one."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Which curve touches all of its control points?",
+							"choices": [
+								"Bézier",
+								"NURBS"
+							],
+							"answer": 0,
+							"why": "NURBS points pull on the curve from a distance."
+						},
+						{
+							"q": "How do you make a pipe from a curve?",
+							"choices": [
+								"Raise the Bevel Depth",
+								"Extrude its points in Edit Mode"
+							],
+							"answer": 0,
+							"why": "Depth gives the line a round thickness that you can change any time."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "good-meshes",
+			"title": "Meshes that behave",
+			"track": "main",
+			"stage": "Craft",
+			"summary": "Topology: why the same shape can be easy or awful to work with.",
+			"lessons": [
+				{
+					"id": "topology",
+					"title": "Topology: how the lines flow",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Two meshes can have the same shape and very different **wiring**. How faces connect is called **topology**, and it decides how easy everything after will be."
+						},
+						{
+							"t": "visual",
+							"v": "TopologyLab",
+							"caption": "Click an edge. On the clean grid the loop runs all the way. Triangles stop it."
+						},
+						{
+							"t": "p",
+							"text": "Loops are why modelers love quads. A loop lets you select a ring with one click, add detail with `Ctrl R`, slide a line along the surface, and mark a clean seam. A loop goes on only where **four edges meet**."
+						},
+						{
+							"t": "p",
+							"text": "A point where three, or five or more, edges meet is a **pole**. You can't avoid them. You can only choose where to put them: on calm, flat spots, never where something bends or shines."
+						},
+						{
+							"t": "visual",
+							"v": "Picture",
+							"props": {
+								"src": "topo-face",
+								"alt": "Loops circle the eyes and the mouth, because that's how the skin moves."
+							},
+							"caption": "Loops circle the eyes and the mouth, because that's how the skin moves."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Bending parts need loops **across** the bend, three or more.",
+								"Round things need rings.",
+								"Flat things that never move can be anything. Don't waste time there."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why do modelers prefer quads?",
+							"choices": [
+								"They render faster",
+								"Loops can run through them",
+								"They use less memory"
+							],
+							"answer": 1,
+							"why": "Loops give you quick selection, clean cuts and good bending."
+						},
+						{
+							"q": "Where should a pole go?",
+							"choices": [
+								"On the elbow",
+								"On a shiny curve",
+								"On a flat, still area"
+							],
+							"answer": 2,
+							"why": "Poles pinch when bent and show up in reflections."
+						}
+					]
+				},
+				{
+					"id": "subdivision",
+					"title": "Subdivision: small cage, smooth shape",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Film models are often built twice as simply as they look. You edit a rough **cage**, and Blender works out a smooth surface from it. That's **subdivision surface**."
+						},
+						{
+							"t": "visual",
+							"v": "SubdivLab",
+							"caption": "Raise the levels. Then find two ways to keep an edge tight."
+						},
+						{
+							"t": "p",
+							"text": "Each level splits every face into four and moves the points toward the average of their neighbors. That's why corners melt: they're averaged away."
+						},
+						{
+							"t": "math",
+							"text": "faces = cage faces × 4^levels",
+							"note": "1,000 faces at level 3 is 64,000. At level 6 it's 4 million."
+						},
+						{
+							"t": "p",
+							"text": "Two ways to keep an edge crisp:"
+						},
+						{
+							"t": "list",
+							"items": [
+								"**Holding loops**: put an extra loop close to it. The closer, the tighter. Works everywhere, also in other programs.",
+								"**Crease** (`Shift E`): tell the edge directly. No extra geometry."
+							]
+						},
+						{
+							"t": "note",
+							"text": "Set the viewport level lower than the render level. You stay fast, and the final picture stays smooth."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why does a cube turn into something like a ball?",
+							"choices": [
+								"Blender swaps it for a sphere",
+								"Its points move toward the average of their neighbors",
+								"Faces are deleted"
+							],
+							"answer": 1,
+							"why": "Corners stick out the most, so they move the most."
+						},
+						{
+							"q": "You add a loop next to an edge. What happens to the smooth surface?",
+							"choices": [
+								"It gets tighter there",
+								"It gets rounder there"
+							],
+							"answer": 0,
+							"why": "The averaging now happens over a much shorter distance."
+						}
+					]
+				},
+				{
+					"id": "fixing",
+					"title": "Finding and fixing a broken mesh",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Most mysterious problems are one of five things. Check them in this order."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"label": "Doubles",
+										"text": "Two points in the same spot. Looks fine, but shading breaks and bevels stop. Fix: select all, M, By Distance."
+									},
+									{
+										"label": "Flipped normals",
+										"text": "Dark patches, missing faces in games. Fix: select all, Shift N."
+									},
+									{
+										"label": "Inner faces",
+										"text": "Faces trapped inside the shape. Smoothing pinches there. Fix: Select, All by Trait, Interior Faces, then delete."
+									},
+									{
+										"label": "Non-manifold edges",
+										"text": "An edge with one face, or three. The shape isn't a closed solid. Fix: Select, All by Trait, Non Manifold, then fill or weld."
+									},
+									{
+										"label": "Scale not applied",
+										"text": "The mesh is fine, but the object is stretched. Fix: Ctrl A, Scale."
+									}
+								]
+							},
+							"caption": "The usual suspects."
+						},
+						{
+							"t": "p",
+							"text": "**Manifold** means \"could exist as a solid\": every edge has exactly two faces, and there's a clear inside and outside. 3D printing, booleans, fluids and voxel remeshing all need it."
+						},
+						{
+							"t": "p",
+							"text": "**Mesh → Clean Up** has tools for the rest: delete loose bits, dissolve flat areas, fill holes, split bent faces."
+						},
+						{
+							"t": "see",
+							"subject": "pipeline",
+							"unit": "exchange",
+							"lesson": "output",
+							"text": "3D printing asks for all of this. See the checklist there."
+						}
+					],
+					"quiz": [
+						{
+							"q": "A bevel stops halfway along an edge. What do you try first?",
+							"choices": [
+								"Merge by distance",
+								"Restart Blender",
+								"Subdivide everything"
+							],
+							"answer": 0,
+							"why": "There's probably a double point there, so the edge isn't really connected."
+						},
+						{
+							"q": "Which edge is non-manifold?",
+							"choices": [
+								"One shared by three faces",
+								"One between two faces"
+							],
+							"answer": 0,
+							"why": "With three faces there's no clear inside and outside."
+						}
+					]
+				},
+				{
+					"id": "strategies",
+					"title": "Which way of building?",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "There's no best way to model, only a good match between a method and a shape."
+						},
+						{
+							"t": "visual",
+							"v": "Pick",
+							"props": {
+								"items": [
+									{
+										"src": "way-box",
+										"label": "Box modeling",
+										"text": "Start with a block, cut and pull. Furniture, buildings, simple characters."
+									},
+									{
+										"src": "way-poly",
+										"label": "Edge by edge",
+										"text": "Draw along a reference, face by face. Car bodies, faces, retopology."
+									},
+									{
+										"src": "way-hard",
+										"label": "Booleans and bevels",
+										"text": "Cut shapes out of shapes. Machines, weapons, gadgets."
+									},
+									{
+										"src": "way-sculpt",
+										"label": "Sculpt, then rebuild",
+										"text": "Shape it like clay, then put clean faces on top. Creatures and people."
+									},
+									{
+										"src": "way-nodes",
+										"label": "Rules",
+										"text": "Describe it once and get a hundred variations. Fences, cities, forests, jewelry."
+									}
+								]
+							},
+							"caption": "Five ways, five kinds of things."
+						},
+						{
+							"t": "p",
+							"text": "Whatever you choose, work **from big to small**. Get the outline right at arm's length, then the main parts, then the details. A beautiful rivet on a wrong shape is still a wrong shape."
+						},
+						{
+							"t": "list",
+							"items": [
+								"Use references. Drag photos in as image empties, or keep them open beside you.",
+								"Keep modifiers live as long as you can. Mirror alone halves the work.",
+								"Before you add detail, ask how close the camera gets."
+							]
+						}
+					],
+					"quiz": [
+						{
+							"q": "You need forty slightly different fence posts. Which way?",
+							"choices": [
+								"Rules, with geometry nodes",
+								"Sculpt each one",
+								"Edge by edge"
+							],
+							"answer": 0,
+							"why": "Variation by rule costs the same for forty or four thousand."
+						},
+						{
+							"q": "What comes first?",
+							"choices": [
+								"Screws and scratches",
+								"The overall outline",
+								"The material"
+							],
+							"answer": 1,
+							"why": "Detail can't rescue wrong proportions."
+						}
+					]
+				},
+				{
+					"id": "retopology",
+					"title": "Retopology: new wiring on an old shape",
+					"blocks": [
+						{
+							"t": "p",
+							"text": "Sculpts and scans have millions of faces in no order. They can't be animated or put in a game. **Retopology** lays a clean, light mesh over them, like dressing a statue."
+						},
+						{
+							"t": "visual",
+							"v": "Compare",
+							"props": {
+								"a": "retopo-before",
+								"b": "retopo-after",
+								"la": "Sculpt: 20,000 faces",
+								"lb": "Rebuilt: 1,300 faces"
+							},
+							"caption": "Nearly the same shape for a fifteenth of the cost. Real sculpts have millions."
+						},
+						{
+							"t": "steps",
+							"items": [
+								"Add a new mesh and turn on snapping to **Face Project** or **Face Nearest**, so every new point lands on the sculpt.",
+								"Turn on the **Retopology** overlay so your faces are visible over the sculpt.",
+								"Draw the important loops first: eyes, mouth, shoulders, knees.",
+								"Fill the space between with quads. **Poly Build** and `F` do most of it.",
+								"Add **Shrinkwrap** to pull everything tight."
+							]
+						},
+						{
+							"t": "p",
+							"text": "In a hurry? **Quad remesh** in the mesh's data properties makes even quads by itself. It's good for still props and not good enough for faces."
+						},
+						{
+							"t": "see",
+							"subject": "materials",
+							"unit": "uv",
+							"lesson": "baking",
+							"text": "The lost detail comes back as a picture, by baking a normal map."
+						}
+					],
+					"quiz": [
+						{
+							"q": "Why rebuild a finished sculpt?",
+							"choices": [
+								"Sculpts can't have materials",
+								"It has far too many faces, in no useful order",
+								"Blender can't render sculpts"
+							],
+							"answer": 1,
+							"why": "Animation, UVs and games need few faces and clean loops."
+						},
+						{
+							"q": "Which modifier keeps the new mesh lying on the sculpt?",
+							"choices": [
+								"Mirror",
+								"Decimate",
+								"Shrinkwrap"
+							],
+							"answer": 2,
+							"why": "It moves every point to the nearest spot on the target."
+						}
+					]
+				}
+			]
+		}
+	]
+}

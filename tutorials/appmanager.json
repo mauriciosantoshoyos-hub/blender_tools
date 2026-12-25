@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "blender-tutorials",
+  "name": "Blender, explained",
+  "git": { "remote": "origin", "branch": "main", "require_pushed": true },
+  "checks": [],
+  "build": { "containerfile": "Containerfile", "context": "." },
+  "run": {
+    "port": 8080,
+    "env": {
+      "APP_URL": "https://blender.example.com",
+      "TRUST_PROXY": "true",
+      "SMTP_HOST": "smtp.example.com",
+      "SMTP_PORT": "587",
+      "SMTP_USER": "blender@example.com",
+      "SMTP_FROM": "blender@example.com"
+    },
+    "secrets": ["ADMIN_PASSWORD", "SMTP_PASS", "CONTENT_API_TOKEN", "ASK_API_KEY"],
+    "memory": "512m"
+  },
+  "deploy": { "domain": "blender.example.com", "keep_images": 3 },
+  "health": { "path": "/healthz", "interval_s": 60, "timeout_s": 5, "slow_ms": 2000 },
+  "login": { "url": "/login", "username": "admin" },
+  "data": { "sqlite": ["app.db"] },
+  "migrations": { "dir": "migrations/sql" }
+}
