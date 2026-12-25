@@ -38,18 +38,28 @@ It also works on any mesh with shape keys for talking, such as game avatars and 
 
 ## Install on Guix
 
-This installs Blender 5.3 and these tools:
+This installs Blender 5.3 and these tools. There's no channel to add and no `guix pull` to run:
 
 ```sh
 git clone https://github.com/mauriciosantoshoyos-hub/blender_tools
 guix install -L blender_tools/guix blender5.3 blender-tools
 ```
 
-Or run `blender_tools/start.scm`, which does the same, ticks the add-on for you and opens Blender. Run it again any time to update.
+Then start it with `blender`. The first time, open Edit > Preferences > Add-ons and tick Blender Tools.
 
-It's the official build from blender.org, so nothing has to be compiled. Cycles can use an NVIDIA or AMD graphics card only when the maker's own software (CUDA, or ROCm 7) is on the system. Everything else on the graphics card works with the normal drivers.
+To update, run this from the folder that holds `blender_tools`:
 
-To compile Blender yourself instead, which takes hours and leaves some parts out: `guix install -L blender_tools/guix-from-source blender5.3-from-source`.
+```sh
+git -C blender_tools pull
+guix install -L blender_tools/guix blender5.3 blender-tools
+```
+
+Or let `./blender_tools/start.scm` do all of it: it pulls, installs or updates, ticks the add-on and opens Blender.
+
+- **Nothing to compile.** It's the official build from blender.org, a 387 MB download, plus a few system libraries from Guix.
+- **Graphics cards.** The viewport and EEVEE work with your normal drivers. Cycles uses an NVIDIA card only with CUDA on the system, and an AMD card only with ROCm 7. Otherwise it renders on the processor.
+- **`canonicalize-path: No such file or directory: "../../blender_tools"`** means your copy is from before this was fixed. Pull and install again.
+- **Compiling Blender yourself** takes hours and leaves some parts out: `guix install -L blender_tools/guix-from-source blender5.3-from-source`.
 
 ## Let an AI assistant drive
 
