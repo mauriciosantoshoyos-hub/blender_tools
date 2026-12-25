@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
+from .expressions import BROW_IN, BROW_OUT, EYE_CONTROLS, LID_LOW, LID_TOP, USUAL_EXPRESSIONS, Expression, face_moves
+from .lips import CORNER, LOW, TONGUE, TOP, eye_size, eye_spots, place_of
+from .mouth import USUAL, MouthShape, lip_moves, words_for
 from .names import LEFT, RIGHT
 from .result import Err, Ok, Problem, Result
 from .rig import (
@@ -13,6 +17,7 @@ from .rig import (
     ROOT,
     Bone,
     Constraint,
+    Drive,
     Layer,
     Limb,
     Link,
@@ -40,6 +45,7 @@ from .vectors import (
     bounds,
     cross,
     distance,
+    flip_x,
     lerp,
     normal,
     rotate,
@@ -110,6 +116,12 @@ class CharacterRig:
     # Kept in the file so a rig fits a character of another height.
     height: float = 1.0
     notes: str = field(default="")
+    # Empty for no lips, "own" for a mouth that's part of the mesh, "simple" for one these tools made.
+    mouth: str = ""
+    # Its mouth shapes; the usual ones when there are none.
+    shapes: tuple[MouthShape, ...] = ()
+    # And its expressions.
+    expressions: tuple[Expression, ...] = ()
 
 
 _ARM = LimbPlan(
@@ -282,6 +294,9 @@ def build_character(rig: CharacterRig) -> Result[RigSpec]:
         parts += [_finger(name, side, points) for name in plan.fingers for side in (LEFT, RIGHT)]
     if rig.face:
         parts.append(_face(points, height))
+        if rig.mouth:
+            around = mirror_points({**eye_spots(points), **points})
+            parts = [*parts[:-1], _talking_face(parts[-1], around, height, rig)]
     spec = join(height, *parts)
     mistakes = check(spec)
     if mistakes:
@@ -482,3 +497,87 @@ def _face(points: Mapping[str, Vec3], height: float) -> RigSpec:
         bones += [target, deform]
         ties.append(Constraint(deform.name, Link.AIM, target.name))
     return RigSpec(tuple(bones), tuple(ties))
+
+
+@dataclass(frozen=True, slots=True)
+class _Sliders:
+    """A control with one slider for each shape in a library. `opens` turns the jaw, in radians; `moves` shifts the other controls."""
+
+    hub: str
+    suffix: str
+    tips: Mapping[str, str]
+    opens: Mapping[str, float]
+    moves: Mapping[str, Mapping[str, Vec3]]
+
+
+def _talking_face(face: RigSpec, points: Mapping[str, Vec3], height: float, rig: CharacterRig) -> RigSpec:
+    """Add lips, a tongue, eyebrows and eyelids to a face, with sliders for mouth shapes and for expressions.
+
+    The sliders move hidden bones that the visible controls hang from, one
+    after the other. So a character can talk with a smile, and an animator can
+    still nudge anything on top of both.
+    """
+    place, eye = place_of(points), eye_size(points)
+    half, (x, y, z), reach = place.half, place.middle, jaw_reach(points)
+    shapes, expressions = rig.shapes or USUAL.shapes, rig.expressions or USUAL_EXPRESSIONS.expressions
+    sets = (
+        _Sliders("mouth", "", {s.name: words_for(s) for s in shapes}, {s.name: -math.atan2(s.drop, reach) for s in shapes}, {s.name: lip_moves(s) for s in shapes}),
+        _Sliders("expression", "_face", {e.name: e.use for e in expressions}, {e.name: -math.atan2(e.drop, reach) for e in expressions}, {e.name: face_moves(e) for e in expressions}),
+    )
+    jaw = next(bone for bone in face.bones if bone.name == "jaw")
+    openers = tuple(replace(jaw, name=f"{MECHANISM}jaw{s.suffix}", parent=f"{MECHANISM}jaw{sets[i - 1].suffix}" if i else jaw.parent, layer=Layer.MECHANISM, shape=Shape.NONE, free=())
+                    for i, s in enumerate(sets))
+    # The corners of a mouth go down with the jaw, but not all the way.
+    halfway = replace(openers[0], name=f"{MECHANISM}cheek")
+    # Every control here points forward with Z up, so X is to the character's right.
+    ahead: Vec3 = (0.0, -half * 0.5, 0.0)
+    out: Vec3 = (x, y - half * 1.3, z - half * 0.05)
+    brow = max(points[f"{BROW_OUT}{LEFT}"][2], points[f"{BROW_IN}{LEFT}"][2])
+    over: Vec3 = (x, min(points["eye.L"][1], y) - eye * 1.2, brow + eye * 1.6)
+    hubs = (Bone("mouth", out, add(out, ahead), Z, "head", Layer.FACE, Shape.DIAMOND, 1.2, ("location",)),
+            Bone("expression", over, add(over, ahead), Z, "head", Layer.FACE, Shape.DIAMOND, 1.2, ("location",)))
+    bones = [*openers, *(replace(b, parent=openers[-1].name) if b.name == "jaw" else b for b in face.bones), halfway, *hubs]
+    ties = [*face.constraints, Constraint(halfway.name, Link.COPY_ALL, "jaw", influence=0.4)]
+    drives = [Drive(o.name, "rotation_euler", 0, _parts(s.opens), s.hub) for o, s in zip(openers, sets, strict=True)]
+    corner: Vec3 = (half, 0.0, place.rise)
+    # Each control: where it is, what carries it, and how far 1 moves it.
+    lips: tuple[tuple[str, Vec3, str, float], ...] = (
+        (TOP, points.get(TOP, place.middle), "head", half), (LOW, points.get(LOW, place.middle), "jaw", half),
+        (CORNER + LEFT, add(place.middle, corner), halfway.name, half), (CORNER + RIGHT, add(place.middle, flip_x(corner)), halfway.name, half),
+        (TONGUE, add(place.middle, (0.0, half * 0.6, 0.0)), "jaw", half),
+    )
+    around_eyes = tuple((name, points[name], "head", eye) for name in EYE_CONTROLS)
+    for name, at, above, unit in (*lips, *around_eyes):
+        used = sets if name not in EYE_CONTROLS else sets[1:]
+        carriers = [Bone(f"{MECHANISM}{name}{s.suffix}", at, add(at, ahead), Z, f"{MECHANISM}{name}{used[i - 1].suffix}" if i else above) for i, s in enumerate(used)]
+        lid = name.startswith((LID_TOP, LID_LOW))
+        control = Bone(name, at, add(at, ahead), Z, carriers[-1].name, Layer.FACE, Shape.SPHERE, 0.45 if unit == half else 0.6, ("location",) if lid else ("location", "rotation", "scale"))
+        bones += [*carriers, control]
+        if lid:
+            # Eyelids turn around the middle of the eye, so they slide over it instead of through it.
+            center = points["eye" + name[-2:]]
+            bones.append(Bone(f"{DEFORM}{name}", center, at, Z, f"{DEFORM}head", Layer.DEFORM))
+            ties.append(Constraint(f"{DEFORM}{name}", Link.AIM, name))
+        else:
+            deform, tie = deform_for(control, f"{DEFORM}jaw" if above == "jaw" else f"{DEFORM}head")
+            bones.append(deform)
+            ties.append(tie)
+        if name != TONGUE:
+            ties.append(Constraint(carriers[0].name, Link.COPY_LOCATION, used[0].hub, local=True, additive=True))
+        for carrier, group in zip(carriers, used, strict=True):
+            # Left, forward and up are the bone's -X, Y and Z.
+            for axis, (part, way) in enumerate(((0, -unit), (2, unit), (1, unit))):
+                if parts := _parts({key: move[name][part] * way for key, move in group.moves.items()}):
+                    drives.append(Drive(carrier.name, "location", axis, parts, group.hub))
+    sliders = tuple(Switch(name, 0.0, tip, s.hub) for s in sets for name, tip in s.tips.items())
+    return RigSpec(tuple(bones), tuple(ties), sliders, size=height, drives=tuple(drives))
+
+
+def jaw_reach(markers: Mapping[str, Vec3]) -> float:
+    """Return how far the lips are from the jaw's hinge, next to half the mouth's width."""
+    place = place_of(markers)
+    return max(distance(markers["jaw"], place.middle) / place.half, 1.0)
+
+
+def _parts(amounts: Mapping[str, float]) -> tuple[tuple[str, float], ...]:
+    return tuple((name, amount) for name, amount in amounts.items() if amount != 0.0)

@@ -12,6 +12,9 @@ import numpy as np
 from bpy.types import Material, Object, Scene
 from mathutils import Euler, Vector
 
+from ..core.expressions import ExpressionLibrary
+from ..core.face_picture import draw_face, draw_mouth
+from ..core.mouth import MouthLibrary
 from ..core.story import TONES, Panel
 from ..core.vectors import bounds
 from .common import box_points
@@ -164,6 +167,27 @@ def picture_of_panel(panel: Panel, path: Path, aspect: float) -> bool:
             _draw(page, spots, [max(w * wide, 0.6) for w in stroke.widths], color)
     path.parent.mkdir(parents=True, exist_ok=True)
     return save_picture(page, path)
+
+
+def picture_of_mouths(library: MouthLibrary, path: Path) -> bool:
+    """Draw up to nine shapes of a mouth library."""
+    return _nine([draw_mouth(shape, SIZE // 3) for shape in library.shapes[:9]], path)
+
+
+def picture_of_faces(library: ExpressionLibrary, path: Path) -> bool:
+    """Draw up to nine expressions of a library."""
+    return _nine([draw_face(face, SIZE // 3) for face in library.expressions[:9]], path)
+
+
+def _nine(pages: Sequence[np.ndarray], path: Path) -> bool:
+    side, across = SIZE // 3, 3
+    whole = np.full((side * across, side * across, 3), 0.16, dtype=np.float32)
+    for index, page in enumerate(pages):
+        row, column = across - 1 - index // across, index % across
+        spot = whole[row * side : (row + 1) * side, column * side : (column + 1) * side]
+        spot[:] = page[..., :3] * page[..., 3:] + spot * (1.0 - page[..., 3:])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return save_picture(whole, path)
 
 
 def save_picture(page: np.ndarray, path: Path) -> bool:

@@ -9,10 +9,10 @@ from bpy.types import Context, Panel, UILayout
 
 from ..core.result import Ok, Result
 from ..core.toolbox import STAGES, TOOLS, tools_in
-from . import animate, build, finish, plan, rig
+from . import animate, build, finish, plan, rig, talk
 from .base import operator
 
-DRAWS = {**plan.DRAWS, **build.DRAWS, **rig.DRAWS, **animate.DRAWS, **finish.DRAWS}
+DRAWS = {**plan.DRAWS, **build.DRAWS, **rig.DRAWS, **animate.DRAWS, **talk.DRAWS, **finish.DRAWS}
 
 
 def _tool(context: Context, op: Any) -> Result[str]:

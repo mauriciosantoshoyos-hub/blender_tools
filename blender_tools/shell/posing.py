@@ -137,7 +137,7 @@ def reset_pose(rig: Object) -> None:
     """Put every control back to rest, leaving IK/FK sliders where they are."""
     for bone in rig.pose.bones:
         if is_control(bone):
-            _write_bone(bone, BonePose())
+            _write_bone(bone, BonePose(settings={k: 0.0 for k, v in bone.items() if isinstance(v, float)} if bone.name in ("mouth", "expression") else {}))
     refresh(rig)
 
 

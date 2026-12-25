@@ -42,6 +42,8 @@ class Kind(StrEnum):
     STORYBOARD = "storyboard"
     EDIT = "edit"
     EXPORT_PRESET = "export_preset"
+    MOUTH_SHAPES = "mouth_shapes"
+    EXPRESSIONS = "expressions"
 
 
 KIND_LABELS: Mapping[Kind, str] = {
@@ -69,6 +71,8 @@ KIND_LABELS: Mapping[Kind, str] = {
     Kind.STORYBOARD: "Storyboard",
     Kind.EDIT: "Edit",
     Kind.EXPORT_PRESET: "Export preset",
+    Kind.MOUTH_SHAPES: "Mouth shapes",
+    Kind.EXPRESSIONS: "Expressions",
 }
 
 

@@ -1,22 +1,38 @@
 # Blender Tools
 
-Nineteen production tools for Blender 5.2 and newer, in one sidebar panel.
+Twenty production tools for Blender 5.2 and newer, in one sidebar panel.
 
 | Plan | Build | Rig | Animate | Finish |
 | --- | --- | --- | --- | --- |
 | Storyboard | Modeling | Character | Animation | Caches |
-| Scene | Shaders | Vehicle | Effects | Render |
-| Library | Textures | Prop | Lights | Compositing |
-| | | Constraints | Cameras | Editor |
-| | | | | Export |
+| Scene | Shaders | Vehicle | Voice to Mouth Shapes | Render |
+| Library | Textures | Prop | Effects | Compositing |
+| | | Constraints | Lights | Editor |
+| | | | Cameras | Export |
 
 ![Six of the panels](docs/panels.png)
 
 *Blender 5.3.1.*
 
+## Faces that talk and feel
+
+![Twelve expressions, and the library of mouth shapes](docs/faces.png)
+
+1. Rig a character. Under Expressions, press **Make a simple face**, or **Use the face it has** when the mesh has lips and eyes of its own.
+2. In Voice to Mouth Shapes, open a WAV file and press **Speak**. It hears the sounds, keys the mouth and adds the recording to the timeline.
+3. In Character > Expressions, pick a face and key it. Expressions mix with speech.
+
+Mouth shapes and expressions are two libraries. Every picture opens a shape you can change, rename, or pose by hand, and mouth shapes say which sounds they're for. Changing one updates everything already animated with it. Save a set and load it on any other character.
+
+It also works on any mesh with shape keys for talking, such as game avatars and face tracking sets. It was made for English; other languages work, less exactly.
+
+## Learn Blender
+
+`tutorials/` is a web app that explains all of Blender with pictures, from the first cube to a finished film. See its [README](tutorials/README.md).
+
 ## Install
 
-1. Run `python scripts/build.py`. It writes `dist/blender_tools-1.1.0.zip`.
+1. Run `python scripts/build.py`. It writes `dist/blender_tools-1.2.0.zip`.
 2. In Blender, open Edit > Preferences > Get Extensions, choose Install from Disk in the top right menu, and pick the zip.
 3. In the 3D view, press N and open the **Tools** tab.
 
@@ -81,4 +97,4 @@ The gallery pictures come from the presets themselves: `python scripts/make_thum
 - `blender_tools/ui` is the panels and buttons.
 - `blender_tools/agent` lets an assistant press every button. It's made from the same list, so nothing is missing from it.
 
-Licensed under the GPL, version 3 or later.
+Licensed under the GPL, version 3 or later. The speech model in `blender_tools/data` comes from CMU Sphinx and has its own [license](blender_tools/data/NOTICE.txt).

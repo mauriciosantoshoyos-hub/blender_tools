@@ -8,7 +8,7 @@ from bpy.types import Constraint as BlenderConstraint
 from mathutils import Vector
 
 from ..core.names import LEFT, RIGHT, side_of
-from ..core.rig import HIDDEN_LAYERS, ROOT, Bone, Constraint, Layer, Link, RigSpec, Shape
+from ..core.rig import HIDDEN_LAYERS, ROOT, Bone, Constraint, Drive, Layer, Link, RigSpec, Shape
 from ..core.widgets import WIRES
 from .common import activate, in_mode
 
@@ -43,6 +43,8 @@ def build_rig(context: Context, spec: RigSpec, name: str, existing: Object | Non
     _add_switches(rig, spec)
     for item in spec.constraints:
         _constrain(rig, item)
+    for drive in spec.drives:
+        _move_by_sliders(rig, drive)
     rig["bt_size"] = spec.size
     rig[LIMBS] = [
         {"name": limb.name, "switch": limb.switch, "fk": ",".join(limb.fk), "ik": ",".join(limb.ik),
@@ -52,6 +54,31 @@ def build_rig(context: Context, spec: RigSpec, name: str, existing: Object | Non
     activate(context, rig)
     context.view_layer.update()
     return rig
+
+
+def update_sliders(rig: Object, spec: RigSpec, owner: str) -> None:
+    """Change a control's sliders, and what they move, without touching the rest of the rig.
+
+    Args:
+        rig: The rig, already built.
+        spec: Its new description. Its bones are the same.
+        owner: The control. Sliders it has that aren't in the description go away.
+    """
+    wanted = {switch.name for switch in spec.switches if switch.owner == owner}
+    control = rig.pose.bones[owner]
+    for name in [name for name, value in control.items() if isinstance(value, float) and not name.startswith("bt_") and name not in wanted]:
+        del control[name]
+    _add_switches(rig, spec)
+    for drive in spec.drives:
+        if drive.owner == owner:
+            _move_by_sliders(rig, drive)
+    # A bone that no shape moves any more goes back to where it belongs.
+    driven = {(drive.bone, drive.path, drive.axis) for drive in spec.drives}
+    for bone in {drive.bone for drive in spec.drives}:
+        for axis in range(3):
+            if (bone, "location", axis) not in driven:
+                rig.pose.bones[bone].driver_remove("location", axis)
+                rig.pose.bones[bone].location[axis] = 0.0
 
 
 def _new_armature(context: Context, name: str) -> Object:
@@ -128,15 +155,31 @@ def _widget(shape: Shape) -> Object:
 
 
 def _add_switches(rig: Object, spec: RigSpec) -> None:
-    if not spec.switches:
-        return
-    root = rig.pose.bones[ROOT]
     for switch in spec.switches:
-        if switch.name not in root:
-            root[switch.name] = switch.default
-        root.id_properties_ui(switch.name).update(
+        owner = rig.pose.bones[switch.owner]
+        if switch.name not in owner:
+            owner[switch.name] = switch.default
+        owner.id_properties_ui(switch.name).update(
             min=0.0, max=1.0, soft_min=0.0, soft_max=1.0, default=switch.default, description=switch.label
         )
+
+
+def _move_by_sliders(rig: Object, drive: Drive) -> None:
+    pose_bone = rig.pose.bones[drive.bone]
+    pose_bone.rotation_mode = "XYZ"
+    pose_bone.driver_remove(drive.path, drive.axis)
+    curve = pose_bone.driver_add(drive.path, drive.axis)
+    curve.driver.type = "SCRIPTED"
+    terms = []
+    for index, (slider, amount) in enumerate(drive.parts):
+        variable = curve.driver.variables.new()
+        # One letter each, because Blender only allows 256 characters.
+        variable.name = "abcdfghijklmnopqrstuvwxyz"[index]
+        variable.targets[0].id = rig
+        variable.targets[0].data_path = f'pose.bones["{drive.owner}"]["{slider}"]'
+        terms.append(f"{'-' if amount < 0.0 else '+'}{variable.name}*{f'{abs(amount):.4g}'.removeprefix('0')}")
+    # Plain sums like this run without Python, so they're fast and need no permission.
+    curve.driver.expression = "".join(terms).removeprefix("+")
 
 
 def _constrain(rig: Object, item: Constraint) -> None:
@@ -165,6 +208,8 @@ def _details(made: BlenderConstraint, rig: Object, item: Constraint) -> None:
     elif item.link is Link.COPY_ROTATION:
         made.use_x, made.use_y, made.use_z = ("X" in item.axes, "Y" in item.axes, "Z" in item.axes)
         made.mix_mode = "ADD" if item.additive else "REPLACE"
+    elif item.link is Link.COPY_LOCATION:
+        made.use_offset = item.additive
     elif item.link is Link.LIMIT_ROTATION:
         made.use_limit_x = made.use_limit_y = made.use_limit_z = True
         made.min_x, made.min_y, made.min_z = item.low

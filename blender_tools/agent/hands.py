@@ -20,9 +20,11 @@ from ..core.correctives import CorrectiveSet
 from ..core.document import Document, Kind, slug
 from ..core.edit import CutList
 from ..core.effects import Effect
+from ..core.expressions import ExpressionLibrary
 from ..core.lights import LightSetup
 from ..core.links import LINKS, LinkSetup, label_of
 from ..core.looks import Look
+from ..core.mouth import MouthLibrary
 from ..core.poses import Pose
 from ..core.prop import PropRig
 from ..core.render import RenderPreset
@@ -34,7 +36,7 @@ from ..core.textures import TextureSet
 from ..core.vectors import Vec3
 from ..core.vehicle import VehicleRig
 from ..core.weights import MeshWeights
-from ..shell import arranging, caching, documents, editing, linking, overview, posing, rendering, reporting, storyboard, thumbs
+from ..shell import arranging, caching, documents, editing, linking, overview, posing, rendering, reporting, storyboard, talking, thumbs
 from ..shell.common import Role, now
 from ..shell.subject import role_of
 from ..ui.base import library_folder, options, output_folder
@@ -75,6 +77,7 @@ SHAPES: Mapping[Kind, type] = {
     Kind.PROP_RIG: PropRig, Kind.ANIMATION: AnimationClip, Kind.CONSTRAINTS: LinkSetup, Kind.LIGHT_RIG: LightSetup, Kind.CAMERA_RIG: CameraRig,
     Kind.SHADER: ShaderRecipe, Kind.LOOK: Look, Kind.STORYBOARD: Storyboard, Kind.EDIT: CutList, Kind.RENDER_PRESET: RenderPreset,
     Kind.SCENE_VIEW: SceneView, Kind.EFFECT: Effect, Kind.TEXTURE_SET: TextureSet, Kind.CACHE_SETUP: CacheSetup,
+    Kind.MOUTH_SHAPES: MouthLibrary, Kind.EXPRESSIONS: ExpressionLibrary,
 }
 VIEWS: Mapping[str, tuple[float, float]] = {
     "angle": (32.0, 12.0), "front": (0.0, 6.0), "back": (180.0, 6.0), "left": (90.0, 6.0), "right": (-90.0, 6.0), "top": (0.0, 89.0),
@@ -470,6 +473,16 @@ _THINGS = Arg("things", Form.LIST, "Names; leave out to use the selection", [])
 _NAMED = Arg("things", Form.LIST, "Names of things, or of controls written as Rig/control", needed=True)
 
 
+def _talk(context: Context, op: Any) -> Result[Any]:
+    chosen = context.scene.objects.get(op.face)
+    if op.face and chosen is None:
+        return Err(Problem.NOT_FOUND, f"There's nothing called {op.face}")
+    face = talking.face_for(context, chosen)
+    if face is None or (chosen and face != chosen):
+        return Err(Problem.WRONG_SELECTION, "Name a character rig, or a mesh with mouth shape keys")
+    return talking.talk(context, face, op.sound, op.first, op.strength)
+
+
 def _hand(name: str, tool: str, tip: str, run: Callable[[Context, Any], Result[Any]], *args: Arg, changes: bool = True) -> tuple[str, Hand]:
     return name, Hand(Action(name, tool, tip, args, changes), run)
 
@@ -493,6 +506,9 @@ HANDS: Mapping[str, Hand] = dict((
           Arg("ground", Form.SWITCH, "Rest it on the floor", False)),
     _hand("key", "animation", "Animate things by where they are on some frames", _key, _THINGS,
           Arg("keys", Form.LIST, 'Such as [{"frame": 1, "at": [0,0,0]}, {"frame": 48, "at": [2,0,0], "turn": [0,0,90]}]. turn is in degrees; size is scale', needed=True)),
+    _hand("talk", "voice", "Make a face say what's in a recording: it hears the mouth shapes, keys them and adds the sound. Again on the same face replaces them", _talk,
+          Arg("sound", Form.TEXT, "The WAV file", needed=True), Arg("face", Form.TEXT, "A character rig, or a mesh with mouth shape keys; leave out for the selected or only one", ""),
+          Arg("first", Form.WHOLE, "The frame it starts on", 1), Arg("strength", Form.NUMBER, "1 is normal speech; lower mumbles, higher overdoes it", 1.0, low=0.1, high=2.0)),
     _hand("copy", "scene", "Copy things, in a row if you like", _copy, _THINGS, Arg("count", Form.WHOLE, "How many", 1, low=1, high=500),
           Arg("step", Form.LIST, "How far each copy is from the last"), Arg("turn", Form.LIST, "Degrees each copy turns further")),
     _hand("remove", "scene", "Delete things and what hangs from them", _remove, Arg("things", Form.LIST, "Names", needed=True)),

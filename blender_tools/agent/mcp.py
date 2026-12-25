@@ -122,7 +122,7 @@ def reply(message: Mapping[str, Any], ask: Ask) -> dict[str, Any] | None:
         asked = params.get("protocolVersion")
         result: dict[str, Any] = {
             "protocolVersion": asked if asked in VERSIONS else VERSIONS[0], "capabilities": {"tools": {}},
-            "serverInfo": {"name": "blender_tools", "version": "1.1.0"},
+            "serverInfo": {"name": "blender_tools", "version": "1.2.0"},
         }
     elif method == "ping":
         result = {}

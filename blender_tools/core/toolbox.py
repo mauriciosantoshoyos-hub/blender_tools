@@ -30,6 +30,7 @@ TOOLS: Mapping[str, Tool] = {
     "prop": Tool("Prop", "rig", "PACKAGE", "Rig doors, drawers, ropes and more"),
     "constraints": Tool("Constraints", "rig", "CONSTRAINT", "Tie anything to anything"),
     "animation": Tool("Animation", "animate", "ACTION", "Clean curves, set tangents and add motion"),
+    "voice": Tool("Voice to Mouth Shapes", "animate", "OUTLINER_OB_SPEAKER", "Make a face say what's in a recording"),
     "effects": Tool("Effects", "animate", "PARTICLES", "Fire, water, rain, shattering and cloth"),
     "lights": Tool("Lights", "animate", "LIGHT", "Light a subject in one click"),
     "cameras": Tool("Cameras", "animate", "CAMERA_DATA", "Frame a shot and move the camera"),

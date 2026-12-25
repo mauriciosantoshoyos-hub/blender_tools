@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 import bpy.utils.previews
+import numpy as np
 
 from ..core.document import Kind
 from ..core.library import Entry, search
@@ -17,6 +19,7 @@ class Session:
 
     def __init__(self) -> None:
         self.pictures = bpy.utils.previews.new()
+        self.looks: dict[str, object] = {}
         self.known: Known = {}
         self.fresh = False
         self.workers: dict[int, Worker] = {}
@@ -38,6 +41,26 @@ class Session:
             if not path.exists():
                 return 0
             self.pictures.load(key, key, "IMAGE")
+        return int(self.pictures[key].icon_id)
+
+    def drawing(self, key: str, look: object, draw: Callable[[], np.ndarray]) -> int:
+        """Return the number Blender shows a drawing by. It's drawn again only when what it shows has changed.
+
+        Args:
+            key: Which drawing.
+            look: What it shows.
+            draw: Returns its pixels.
+        """
+        if key not in self.pictures:
+            self.pictures.new(key)
+        if self.looks.get(key) != look:
+            pixels, shown = draw(), self.pictures[key]
+            size = (pixels.shape[1], pixels.shape[0])
+            shown.icon_size = shown.image_size = size
+            flat = pixels.ravel()
+            shown.icon_pixels_float.foreach_set(flat)
+            shown.image_pixels_float.foreach_set(flat)
+            self.looks[key] = look
         return int(self.pictures[key].icon_id)
 
     def forget_picture(self, path: Path) -> None:

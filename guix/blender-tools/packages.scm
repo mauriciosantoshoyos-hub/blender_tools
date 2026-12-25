@@ -430,7 +430,7 @@ tracking and Wayland.")
 (define-public blender-tools
   (package
     (name "blender-tools")
-    (version "1.1.0")
+    (version "1.2.0")
     (source (local-file "../../blender_tools" "blender-tools-source"
                         #:recursive? #t))
     (build-system copy-build-system)
@@ -441,8 +441,8 @@ tracking and Wayland.")
     (home-page "https://github.com/mauriciosantoshoyos-hub/blender_tools")
     (synopsis "Production tools for Blender, from storyboard to final cut")
     (description
-     "Blender Tools adds nineteen tools to Blender for planning, modeling,
+     "Blender Tools adds twenty tools to Blender for planning, modeling,
 rigging, animating, rendering and editing.  They share one file format and one
 library, so work moves between them.  An assistant can use every one of them
 too.")
-    (license license:gpl3+)))
+    (license (list license:gpl3+ license:bsd-2))))

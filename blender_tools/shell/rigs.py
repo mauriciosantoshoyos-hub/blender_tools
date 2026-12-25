@@ -11,6 +11,7 @@ from bpy.types import Context, Object
 
 from ..core.character import CharacterRig, build_character, place_markers
 from ..core.document import Document, Kind, open_as
+from ..core.lips import FACE_BONES
 from ..core.prop import BENDS, PropRig, build_prop, plan_prop
 from ..core.prop import slots as prop_slots
 from ..core.refit import refit_character, refit_prop, refit_vehicle
@@ -20,6 +21,7 @@ from ..core.vectors import Vec3, bounds
 from ..core.vehicle import VehicleRig, build_vehicle, plan_vehicle
 from ..core.vehicle import slots as vehicle_slots
 from .common import Role, activate, collection, object_mode, recall, remember, selected, set_role, skinned_meshes, vec, world_points
+from .faces import dress_mouth
 from .rig_builder import build_rig
 from .skin import attach_rigid, attach_soft, pieces
 
@@ -91,7 +93,7 @@ def show_markers(context: Context, role: Role, plan: Plan, objects: Sequence[Obj
 
 
 def _is_small(name: str) -> bool:
-    return name.split(".")[0].split("_")[0] in {"thumb", "index", "middle", "ring", "pinky", "eye", "ear"}
+    return name.split(".")[0].split("_")[0] in {"thumb", "index", "middle", "ring", "pinky", "eye", "ear", "mouth", "lip"}
 
 
 def _spots(plan: Plan) -> dict[str, tuple[Vec3, float]]:
@@ -202,6 +204,8 @@ def build_from_markers(context: Context, options: Mapping[str, bool | int]) -> R
     remember(rig, KINDS[role], plan)
     if existing is None:
         attach(context, rig, plan, meshes)
+    elif isinstance(plan, CharacterRig):
+        dress_mouth(context, rig, plan)
     activate(context, rig)
     return Ok(rig)
 
@@ -215,11 +219,18 @@ def attach(context: Context, rig: Object, plan: Plan, meshes: Sequence[Object]) 
     if isinstance(plan, CharacterRig):
         eyes = [m for m in meshes if "eye" in m.name.lower() and f"{DEFORM}eye.L" in rig.data.bones]
         jaws = [m for m in meshes if any(w in m.name.lower() for w in ("teeth", "tongue")) and f"{DEFORM}jaw" in rig.data.bones]
+        # Automatic weights can't tell two touching lips apart, so faces get their own treatment below.
+        lips = [bone for bone in rig.data.bones if bone.name in FACE_BONES]
+        for bone in lips:
+            bone.use_deform = False
         attach_soft(context, rig, [m for m in meshes if m not in eyes and m not in jaws])
+        for bone in lips:
+            bone.use_deform = True
         attach_rigid(rig, jaws, (), f"{DEFORM}jaw")
         for eye in eyes:
             side = ".L" if sum(p[0] for p in world_points([eye])) > 0.0 else ".R"
             attach_rigid(rig, [eye], (), f"{DEFORM}eye{side}")
+        dress_mouth(context, rig, plan)
     elif isinstance(plan, VehicleRig):
         attach_rigid(rig, meshes, vehicle_slots(plan), f"{DEFORM}body")
     elif plan.style in BENDS:

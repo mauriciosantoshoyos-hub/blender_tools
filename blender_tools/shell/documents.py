@@ -16,9 +16,11 @@ from ..core.correctives import CorrectiveSet
 from ..core.document import Document, Kind, file_name, from_text, make_document, open_as, to_text
 from ..core.edit import CutList
 from ..core.effects import Effect
+from ..core.expressions import ExpressionLibrary
 from ..core.lights import LightSetup
 from ..core.links import LinkSetup
 from ..core.looks import Look
+from ..core.mouth import MouthLibrary
 from ..core.poses import Pose
 from ..core.render import RenderPreset
 from ..core.result import Err, Ok, Problem, Result
@@ -32,6 +34,7 @@ from . import (
     correcting,
     editing,
     effects,
+    expressing,
     filming,
     finishing,
     lighting,
@@ -44,6 +47,7 @@ from . import (
     rigs,
     skin,
     storyboard,
+    talking,
     texturing,
     thumbs,
 )
@@ -411,6 +415,51 @@ def _put_caches(context: Context, document: Document, options: Options) -> Resul
     return Ok(f"{len(used)} cache ranges set") if used else Err(Problem.INVALID_INPUT, "None of these caches are in this scene")
 
 
+def _get_mouth(context: Context) -> Result[Captured]:
+    face = talking.face_for(context, context.scene.bt.voice_face)
+    if face is None or not talking.can_talk(face):
+        return Err(Problem.WRONG_SELECTION, "Select a face that has a mouth first")
+    library = talking.read_library(face)
+
+    def draw(path: Path) -> bool:
+        return thumbs.picture_of_mouths(library, path)
+
+    return Ok(Captured(f"{face.name} mouth", library, draw))
+
+
+def _put_mouth(context: Context, document: Document, options: Options) -> Result[str]:
+    face, library = talking.face_for(context, context.scene.bt.voice_face), open_as(document, Kind.MOUTH_SHAPES, MouthLibrary)
+    if face is None:
+        return Err(Problem.WRONG_SELECTION, "Select a face first")
+    return library if isinstance(library, Err) else talking.write_library(face, library.value)
+
+
+def _face_rig(context: Context) -> Result[Object]:
+    rig = find_rig(context, Role.CHARACTER)
+    if isinstance(rig, Err) or expressing.has_expressions(rig.value):
+        return rig
+    return Err(Problem.WRONG_SELECTION, f"{rig.value.name} has no face to show expressions with yet. Give it one first")
+
+
+def _get_expressions(context: Context) -> Result[Captured]:
+    rig = _face_rig(context)
+    if isinstance(rig, Err):
+        return rig
+    library = expressing.read_expressions(rig.value)
+
+    def draw(path: Path) -> bool:
+        return thumbs.picture_of_faces(library, path)
+
+    return Ok(Captured(f"{rig.value.name} expressions", library, draw))
+
+
+def _put_expressions(context: Context, document: Document, options: Options) -> Result[str]:
+    rig, library = _face_rig(context), open_as(document, Kind.EXPRESSIONS, ExpressionLibrary)
+    if isinstance(rig, Err):
+        return rig
+    return library if isinstance(library, Err) else expressing.write_expressions(rig.value, library.value)
+
+
 def model_things(context: Context) -> tuple[Object, ...]:
     """Return the selected things with everything they need: rigs, meshes and parts."""
     found: dict[str, Object] = {}
@@ -454,6 +503,8 @@ HANDLERS: Mapping[Kind, tuple[Getter, Putter]] = {
     Kind.EFFECT: (_get_effect, _put_effect),
     Kind.TEXTURE_SET: (_get_textures, _put_textures),
     Kind.CACHE_SETUP: (_get_caches, _put_caches),
+    Kind.MOUTH_SHAPES: (_get_mouth, _put_mouth),
+    Kind.EXPRESSIONS: (_get_expressions, _put_expressions),
 }
 
 

@@ -126,11 +126,28 @@ class Constraint:
 
 @dataclass(frozen=True, slots=True)
 class Switch:
-    """A slider from 0 to 1 on the root control."""
+    """A slider from 0 to 1 on a control."""
 
     name: str
     default: float
     label: str
+    owner: str = ROOT
+
+
+@dataclass(frozen=True, slots=True)
+class Drive:
+    """A bone moved by sliders.
+
+    `path` is "location" or "rotation_euler" and `axis` counts from 0, both in
+    the bone's own space. `parts` says how far each slider takes it. The
+    sliders are on the control `owner`.
+    """
+
+    bone: str
+    path: str
+    axis: int
+    parts: tuple[tuple[str, float], ...]
+    owner: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -159,6 +176,7 @@ class RigSpec:
     switches: tuple[Switch, ...] = ()
     limbs: tuple[Limb, ...] = ()
     size: float = 1.0
+    drives: tuple[Drive, ...] = ()
 
 
 def join(size: float, *parts: RigSpec) -> RigSpec:
@@ -174,6 +192,7 @@ def join(size: float, *parts: RigSpec) -> RigSpec:
         switches=tuple(s for part in parts for s in part.switches),
         limbs=tuple(limb for part in parts for limb in part.limbs),
         size=size,
+        drives=tuple(d for part in parts for d in part.drives),
     )
 
 
@@ -200,6 +219,9 @@ def check(spec: RigSpec) -> tuple[str, ...]:
         found.extend(f"{item.bone} points at missing bone {name}" for name in missing)
         if item.switch and item.switch not in switches:
             found.append(f"{item.bone} uses missing slider {item.switch}")
+    for drive in spec.drives:
+        found.extend(f"{drive.bone} uses missing slider {name}" for name, _ in drive.parts if name not in switches)
+        found.extend(f"{drive.bone} points at missing bone {name}" for name in (drive.bone, drive.owner) if name not in seen)
     return tuple(found)
 
 

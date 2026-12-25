@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Callable
+from pathlib import Path
 
 import bpy
 import numpy as np
@@ -25,6 +26,7 @@ def fingerprint() -> dict[str, str]:
             parts.append(str([k.name for k in keys.key_blocks]) if keys else "")
         if obj.pose:
             parts += [str([(b.name, [round(v, 4) for v in (*b.location, *b.rotation_quaternion, *b.rotation_euler)], len(b.constraints)) for b in obj.pose.bones])]
+            parts += [str(obj.get("bt_source", "")), str([(k, round(v, 4)) for b in obj.pose.bones for k, v in b.items() if isinstance(v, float)])]
         if obj.type == "LIGHT":
             parts.append(f"{obj.data.energy:.4f} {obj.data.temperature:.1f}")
         marks[obj.name] = hashlib.md5("|".join(parts).encode()).hexdigest()
@@ -65,6 +67,16 @@ def _car() -> None:
     bpy.ops.bt.markers(role="vehicle", style="car")
 
 
+def _face() -> None:
+    _rigged()
+    bpy.ops.bt.add_mouth(style="simple")
+
+
+def _speaking() -> None:
+    _face()
+    bpy.context.scene.bt.voice_file = str(Path(__file__).parent / "speech.wav")
+
+
 CASES: list[tuple[str, Callable[[], None], Callable[[], None]]] = [
     ("starter", _mesh, lambda: press("starter", starter="barrel")),
     ("fix everything", _mesh, lambda: press("step", step="fix")),
@@ -84,6 +96,13 @@ CASES: list[tuple[str, Callable[[], None], Callable[[], None]]] = [
     ("sparks", _mesh, lambda: press("effect", effect="sparks")),
     ("look", _mesh, lambda: press("look", look="noir")),
     ("storyboard", _mesh, lambda: press("board_open")),
+    ("add a mouth", _rigged, lambda: press("add_mouth", style="simple")),
+    ("speak", _speaking, lambda: press("talk")),
+    ("new mouth shape", _face, lambda: press("mouth_add", name="Grin", like="Ee")),
+    ("move a sound", _face, lambda: press("mouth_sound", sound="W", shape="Oh")),
+    ("key an expression", _face, lambda: press("express", name="Happy")),
+    ("new expression", _face, lambda: press("expression_add", name="Grin", like="Happy")),
+    ("delete an expression", _face, lambda: press("expression_drop", name="Sad")),
     ("tidy up", _rigged, lambda: press("scene_tidy")),
 ]
 

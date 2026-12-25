@@ -21,6 +21,7 @@ from ..core.weights import mirror, tidy
 from ..shell import correcting, linking, motion, posing, rigs, skin
 from ..shell.common import Role, find_rig, nearest_in, object_mode, selected, skinned_meshes
 from .base import big, gallery, note, operator, save_row, section, shelf_strip
+from .express import draw_expressions
 
 KINDS = {Role.CHARACTER: Kind.CHARACTER_RIG, Role.VEHICLE: Kind.VEHICLE_RIG, Role.PROP: Kind.PROP_RIG}
 STYLES: dict[Role, Any] = {Role.CHARACTER: BODIES, Role.VEHICLE: VEHICLES, Role.PROP: PROPS}
@@ -242,6 +243,8 @@ def draw_rig(role: Role) -> Any:
         if role is Role.VEHICLE:
             _draw_driving(layout, settings)
         _draw_poses(layout, context, rig, role)
+        if role is Role.CHARACTER and (body := section(layout, "character_expressions", "Expressions")):
+            draw_expressions(body, context, rig)
         _draw_weights(layout, context, role)
         _draw_correctives(layout, context, rig, role)
         save_row(layout, KINDS[role], "rig")

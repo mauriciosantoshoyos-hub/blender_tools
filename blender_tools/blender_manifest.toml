@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "blender_tools"
-version = "1.1.0"
+version = "1.2.0"
 name = "Blender Tools"
 tagline = "Production tools from storyboard to final cut"
 maintainer = "mauriciosantoshoyos-hub"

@@ -13,14 +13,16 @@ from bpy.types import Context
 from ..core.calls import Action, Arg, Form
 from ..core.character import BODIES
 from ..core.codec import Json
+from ..core.expressions import EXPRESSION_CONTROLS, USUAL_EXPRESSIONS
 from ..core.mesh_checks import ABOUT
+from ..core.mouth import CONTROLS, SOUNDS
 from ..core.poses import HAND_POSES
 from ..core.prop import PROPS
 from ..core.result import Result
 from ..core.rig import Layer
 from ..core.toolbox import TOOLS
 from ..core.vehicle import VEHICLES
-from ..ui import animate, build, finish, plan, rig, settings
+from ..ui import animate, build, express, finish, plan, rig, settings, talk
 from ..ui.base import Button
 from .hands import HANDS
 
@@ -37,10 +39,12 @@ TOOL_BUTTONS: Mapping[str, tuple[str, ...]] = {
     "character": (
         "markers", "both_sides", "build_rig", "cancel_markers", "edit_rig", "attach", "reset_pose", "flip_pose", "key_pose", "hand", "switch_limb",
         "rig_layer", "tidy_weights", "mirror_weights", "auto_fix", "sculpt_fix", "sculpt_done", "sculpt_cancel", "mirror_fixes", "drop_fix",
+        "add_mouth", "express", "expression_add", "expression_drop", "expression_pose", "expression_usual",
     ),
     "vehicle": ("drive",),
     "constraints": ("link", "unlink", "grab", "release", "bake_links"),
     "animation": ("motion", "capture", "clean_curves", "calm_curves", "tangent", "between", "time", "hold", "snap_keys", "loop"),
+    "voice": ("talk", "mouth_add", "mouth_drop", "mouth_sound", "mouth_pose", "mouth_usual", "mouth_key", "voice_clear"),
     "effects": ("effect", "solid", "pin", "drop_effect"),
     "lights": ("lights", "drop_lights"),
     "cameras": ("camera", "camera_move", "camera_follow", "film_with"),
@@ -55,7 +59,7 @@ TOOL_BUTTONS: Mapping[str, tuple[str, ...]] = {
 
 # Buttons that only turn pages or open windows. An assistant has other ways to do what they're for.
 WINDOW_ONLY = frozenset({
-    "scene_select", "scene_group", "scene_page", "library_page", "library_kind", "library_folder", "open_folder", "board_pen", "layer_open", "show", "paint",
+    "scene_select", "scene_group", "scene_page", "library_page", "library_kind", "library_folder", "open_folder", "board_pen", "layer_open", "show", "paint", "voice_open", "mouth_pick", "expression_pick",
 })
 
 _ROLES = ("character", "vehicle", "prop")
@@ -104,11 +108,21 @@ MEANING: Mapping[tuple[str, str], tuple[str, tuple[str, ...]]] = {
     ("queue_add", "edit"): ("The final cut", ()),
     ("queue_change", "index"): ("The job, counted from 0", ()),
     ("queue_change", "change"): ("What to do with it", ("stop", "again", "remove")),
+    ("add_mouth", "style"): ("simple makes lips, teeth, a tongue and eyes, for a face without a mouth. own rigs the mouth the mesh already has", ("simple", "own")),
+    **{(button, "shape"): ("The mouth shape's name; read the kind mouth_shapes to see them all", ()) for button in ("mouth_drop", "mouth_pose", "mouth_key")},
+    **{(button, "name"): ("The expression's name; read the kind expressions to see them all", ()) for button in ("expression_drop", "expression_pose")},
+    ("express", "name"): (f"Usually one of {', '.join(USUAL_EXPRESSIONS.names)}. Leave out to go back to rest", ()),
+    ("expression_add", "name"): ("What to call it", ()),
+    ("expression_add", "like"): ("One to start from. Leave out to start from the face at rest", ()),
+    ("mouth_add", "name"): ("What to call it", ()),
+    ("mouth_add", "like"): ("A shape to start from. Leave out to start from the mouth at rest", ()),
+    ("mouth_sound", "sound"): ("; ".join(f"{key}: {sound.letters} as in {sound.word}" for key, sound in SOUNDS.items()), tuple(SOUNDS)),
+    ("mouth_sound", "shape"): ("The mouth shape that should be used for it. Leave out to have the mouth rest", ()),
     ("time", "shift"): ("Frames to move keys by", ()),
 }
 _CAN_SKIP = frozenset({
     ("fix", "thing"), ("fix", "trouble"), ("scene_flag", "role"), ("scene_flag", "thing"), ("cache", "owner"), ("cache", "slot"),
-    ("queue_change", "index"),
+    ("queue_change", "index"), ("mouth_add", "like"), ("mouth_sound", "shape"), ("express", "name"), ("expression_add", "like"),
 })
 _FORMS: Mapping[str, Form] = {
     "BoolProperty": Form.SWITCH, "IntProperty": Form.WHOLE, "FloatProperty": Form.NUMBER, "StringProperty": Form.TEXT, "EnumProperty": Form.TEXT,
@@ -140,7 +154,7 @@ def _button_action(tool: str, button: Button) -> Action:
 
 def buttons() -> dict[str, Button]:
     """Return every button of every panel, by name."""
-    return {cls.bt_button.name: cls.bt_button for part in (plan, build, rig, animate, finish) for cls in part.OPERATORS}
+    return {cls.bt_button.name: cls.bt_button for part in (plan, build, rig, express, animate, talk, finish) for cls in part.OPERATORS}
 
 
 def actions() -> dict[str, Action]:
@@ -171,7 +185,8 @@ def told(args: Mapping[str, Json]) -> SimpleNamespace:
 # Settings of the panels that are really notes the panels keep for themselves.
 _NOTES = frozenset({
     "tool", "findings", "concerns", "render_queue", "scene_group", "scene_page", "scene_sort", "scene_words", "library_words", "library_kind", "library_page", "shader_layer",
-    "onion", "tone", "pen",
+    "onion", "tone", "pen", "voice_file", "voice_face", "voice_start", "voice_strength", "mouth_shape", "mouth_name", *(f"mouth_{name}" for name in CONTROLS),
+    "expression", "expression_name", "expression_use", "expression_amount", "expression_frames", *(f"expression_{name}" for name in EXPRESSION_CONTROLS),
 })
 
 

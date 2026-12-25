@@ -3,12 +3,25 @@
 from __future__ import annotations
 
 import bpy
+from bpy.app.handlers import persistent
 
 from .agent import command, live
-from .shell import rendering
-from .ui import animate, base, build, finish, panels, pictures, plan, rig, settings
+from .shell import rendering, talking
+from .ui import animate, base, build, express, finish, panels, pictures, plan, rig, settings, talk
 
-CLASSES = (*plan.OPERATORS, *build.OPERATORS, *rig.OPERATORS, *animate.OPERATORS, *finish.OPERATORS, *panels.OPERATORS, *panels.PANELS)
+CLASSES = (*plan.OPERATORS, *build.OPERATORS, *rig.OPERATORS, *animate.OPERATORS, *express.OPERATORS, *talk.OPERATORS, *finish.OPERATORS, *panels.OPERATORS, *panels.PANELS)
+
+
+# Blender's way of marking these has no types.
+@persistent  # type: ignore[untyped-decorator]
+def _time_moved(scene: bpy.types.Scene, graph: object = None) -> None:
+    if scene.bt.mouth_shape or scene.bt.expression:
+        talking.time_moved(scene)
+
+
+@persistent  # type: ignore[untyped-decorator]
+def _render_starts(scene: bpy.types.Scene, graph: object = None) -> None:
+    talking.let_go(scene)
 
 
 # The terminal command Blender knows, kept so it can be taken away again.
@@ -20,6 +33,8 @@ def register() -> None:
     settings.register()
     for cls in CLASSES:
         bpy.utils.register_class(cls)
+    bpy.app.handlers.frame_change_pre.append(_time_moved)
+    bpy.app.handlers.render_init.append(_render_starts)
     COMMANDS.append(bpy.utils.register_cli_command(command.NAME, command.main))
     # Blender reads the preferences only after this returns.
     bpy.app.timers.register(_greet_assistant, first_interval=0.5)
@@ -36,6 +51,8 @@ def unregister() -> None:
     """Take the tools out of Blender, stopping any render they started."""
     if bpy.app.timers.is_registered(_greet_assistant):
         bpy.app.timers.unregister(_greet_assistant)
+    bpy.app.handlers.frame_change_pre.remove(_time_moved)
+    bpy.app.handlers.render_init.remove(_render_starts)
     live.switch(False, base.home_folder())
     while COMMANDS:
         bpy.utils.unregister_cli_command(COMMANDS.pop())

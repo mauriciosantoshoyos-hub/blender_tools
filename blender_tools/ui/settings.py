@@ -8,11 +8,15 @@ import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, PointerProperty, StringProperty
 from bpy.types import AddonPreferences, Context, PropertyGroup, UILayout
 
+from ..core.expressions import EXPRESSION_CONTROLS, change_expression, rename_expression
+from ..core.mouth import CONTROLS, change_shape, clean_name, rename_shape
+from ..core.result import Ok
 from ..core.scene import Sort
 from ..core.story import TONES
 from ..core.textures import SIZES
 from ..core.weights import Match
-from ..shell import lighting, storyboard
+from ..shell import expressing, lighting, storyboard, talking
+from ..shell.common import Role, find_rig
 
 PACKAGE = __package__.rsplit(".", 1)[0] if __package__ else ""
 
@@ -58,6 +62,79 @@ def _panel_field(name: str, usual: object) -> tuple[Any, Any]:
     return get, put
 
 
+def _shape_field(name: str, usual: object) -> tuple[Any, Any]:
+    """Return the two functions that let a field show and change the mouth shape being edited."""
+
+    def get(self: Any) -> Any:
+        face = talking.face_for(bpy.context, self.voice_face)
+        shape = talking.read_library(face).find(self.mouth_shape) if face else None
+        return getattr(shape, name) if shape else usual
+
+    def put(self: Any, value: Any) -> None:
+        face, old = talking.face_for(bpy.context, self.voice_face), self.mouth_shape
+        if face is None:
+            return
+        library = talking.read_library(face)
+        if name != "name":
+            changed = change_shape(library, old, **{name: value})
+            if isinstance(changed, Ok):
+                talking.write_library(face, changed.value)
+            return
+        renamed, new = rename_shape(library, old, value), clean_name(value) or old
+        if isinstance(renamed, Ok) and isinstance(talking.write_library(face, renamed.value, {old: new}), Ok):
+            self.mouth_shape = new
+
+    return get, put
+
+
+def _shape_control(name: str) -> Any:
+    """Return a slider for one thing about the mouth shape being edited."""
+    about, (get, put) = CONTROLS[name], _shape_field(name, 0.0)
+    # Typing can go a little past what dragging offers, for faces that need it.
+    return FloatProperty(name=about.label, description=about.tip, min=about.low * 2.0 - 0.5, max=about.high * 2.0, soft_min=about.low, soft_max=about.high, get=get, set=put)
+
+
+_SHAPE_NAME = _shape_field("name", "")
+
+
+def _expression_field(name: str, usual: object) -> tuple[Any, Any]:
+    """Return the two functions that let a field show and change the expression being edited."""
+
+    def rig() -> Any:
+        found = find_rig(bpy.context, Role.CHARACTER)
+        return found.value if isinstance(found, Ok) and expressing.has_expressions(found.value) else None
+
+    def get(self: Any) -> Any:
+        owner = rig()
+        face = expressing.read_expressions(owner).find(self.expression) if owner else None
+        return getattr(face, name) if face else usual
+
+    def put(self: Any, value: Any) -> None:
+        owner, old = rig(), self.expression
+        if owner is None:
+            return
+        library = expressing.read_expressions(owner)
+        if name != "name":
+            changed = change_expression(library, old, **{name: value})
+            if isinstance(changed, Ok):
+                expressing.write_expressions(owner, changed.value)
+            return
+        renamed, new = rename_expression(library, old, value), clean_name(value) or old
+        if isinstance(renamed, Ok) and isinstance(expressing.write_expressions(owner, renamed.value, {old: new}), Ok):
+            self.expression = new
+
+    return get, put
+
+
+def _expression_control(name: str) -> Any:
+    """Return a slider for one thing about the expression being edited."""
+    about, (get, put) = EXPRESSION_CONTROLS[name], _expression_field(name, 0.0)
+    return FloatProperty(name=about.label, description=about.tip, min=about.low * 2.0 - 0.5, max=about.high * 2.0, soft_min=about.low, soft_max=about.high, get=get, set=put)
+
+
+_FACE_NAME, _FACE_USE = _expression_field("name", ""), _expression_field("use", "")
+
+
 def _onion(self: Any, context: Context) -> None:
     scene = storyboard.board_scene()
     if scene:
@@ -96,6 +173,38 @@ class BT_Settings(PropertyGroup):
     clean: FloatProperty(name="Cleanup", description="From lossless on the left to bold on the right", default=0.2, min=0.0, max=1.0, subtype="FACTOR")
     travel: BoolProperty(name="Move forward", description="Travel through the scene instead of staying on the spot", default=False)
     pace: FloatProperty(name="Speed", description="1 is the usual speed", default=1.0, min=0.25, max=4.0)
+    # Voice to mouth shapes
+    voice_file: StringProperty(name="Recording", description="The WAV file to speak")
+    voice_face: PointerProperty(name="Face", description="Who speaks", type=bpy.types.Object, poll=lambda self, obj: talking.is_face(obj))
+    voice_start: IntProperty(name="Starts on frame", description="Where in time the recording goes", default=1)
+    voice_strength: FloatProperty(name="Strength", description="1 is normal speech. Lower mumbles, higher overdoes it", default=1.0, min=0.1, max=2.0, subtype="FACTOR")
+    mouth_shape: StringProperty()
+    mouth_name: StringProperty(name="Name", description="What this mouth shape is called", get=_SHAPE_NAME[0], set=_SHAPE_NAME[1])
+    mouth_drop: _shape_control("drop")
+    mouth_wide: _shape_control("wide")
+    mouth_up: _shape_control("up")
+    mouth_down: _shape_control("down")
+    mouth_lift: _shape_control("lift")
+    mouth_push: _shape_control("push")
+    mouth_tuck: _shape_control("tuck")
+    mouth_tongue: _shape_control("tongue")
+    # Expressions
+    expression: StringProperty()
+    expression_name: StringProperty(name="Name", description="What this expression is called", get=_FACE_NAME[0], set=_FACE_NAME[1])
+    expression_use: StringProperty(name="When", description="When to use it. It's shown under the picture", get=_FACE_USE[0], set=_FACE_USE[1])
+    expression_amount: FloatProperty(name="Strength", description="How strong the expression is", default=1.0, min=0.0, max=2.0, soft_max=1.0, subtype="FACTOR")
+    expression_frames: IntProperty(name="Takes", description="How many frames the face takes to change", default=6, min=0, max=500)
+    expression_lift: _expression_control("lift")
+    expression_wide: _expression_control("wide")
+    expression_drop: _expression_control("drop")
+    expression_up: _expression_control("up")
+    expression_down: _expression_control("down")
+    expression_push: _expression_control("push")
+    expression_inner: _expression_control("inner")
+    expression_outer: _expression_control("outer")
+    expression_knit: _expression_control("knit")
+    expression_lids: _expression_control("lids")
+    expression_squint: _expression_control("squint")
     # Lights and cameras
     brightness: FloatProperty(name="Brightness", description="Brightness of the whole light rig", min=0.01, max=20.0, soft_max=4.0, get=_brightness, set=_set_brightness)
     warmth: FloatProperty(name="Warmth", description="Cooler to warmer, for the whole light rig", min=-1.0, max=1.0, get=_warmth, set=_set_warmth)
