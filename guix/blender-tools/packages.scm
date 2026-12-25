@@ -131,12 +131,23 @@ simulation, rendering, compositing and video editing.  This is the official,
 complete build from blender.org.")
     (license license:gpl3+)))
 
+;; The folder of this repository.  Guix can't always tell where a file it reads
+;; is, so a path relative to this one isn't enough.  This looks the file up the
+;; way Guix found it, and makes the answer absolute.
+(define repository
+  (let ((here (or (search-path %load-path "blender-tools/packages.scm")
+                  (current-filename)
+                  "guix/blender-tools/packages.scm")))
+    (if (file-exists? here)
+        (dirname (dirname (dirname (canonicalize-path here))))
+        (getcwd))))
+
 (define-public blender-tools
   (package
     (name "blender-tools")
     (version "1.2.0")
-    (source (local-file "../../blender_tools" "blender-tools-source"
-                        #:recursive? #t))
+    (source (local-file (string-append repository "/blender_tools")
+                        "blender-tools-source" #:recursive? #t))
     (build-system copy-build-system)
     (arguments
      (list #:install-plan
