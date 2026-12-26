@@ -1,5 +1,7 @@
 # Blender Tools
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/mauriciosarr)
+
 Twenty production tools for Blender 5.2 and newer, in one sidebar panel.
 
 | Plan | Build | Rig | Animate | Finish |
