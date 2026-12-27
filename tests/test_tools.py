@@ -508,3 +508,25 @@ def test_poses_are_only_offered_to_the_right_kind_of_rig(context: bpy.types.Cont
     activate(context, car)
     shelf.keep(context, Kind.POSE, "Doors open", tmp_path)
     assert {e.name: e.rig for _, e in shelf.scan(tmp_path, {}).values()} == {"Wave": "character", "Doors open": "vehicle"}
+
+
+def test_a_render_keeps_the_fades_and_the_sound(context: bpy.types.Context, tmp_path: Path) -> None:
+    from blender_tools.shell import editing
+
+    source = context.scene
+    source.camera = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    source.collection.objects.link(source.camera)
+    source.frame_end = 40
+    sound = source.sequence_editor_create().strips.new_sound("line", str(Path(__file__).parent / "speech.wav"), 1, 11)
+    cut = editing.make_edit(source)
+    live = editing.add_scene(cut, source, 21).value
+    editing.fade_ends(cut, 12)
+    picture = bpy.data.images.new("frame", 8, 8)
+    for number in range(1, 41):
+        picture.filepath_raw, picture.file_format = str(tmp_path / f"shot_{number:04d}.png"), "PNG"
+        picture.save()
+    new = editing.swap_in_render(cut, live, tmp_path).value
+    assert (new.type, new.left_handle, new.right_handle) == ("IMAGE", 21, 61)
+    assert editing._fade_keys(cut, new) == ((21, 0.0), (33, 1.0), (49, 1.0), (61, 0.0))
+    heard = [s for s in cut.sequence_editor.strips if s.type == "SOUND"]
+    assert [(s.left_handle, s.right_handle) for s in heard] == [(31, 61)] and sound.right_handle > 41

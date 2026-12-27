@@ -7,9 +7,9 @@ from bpy.app.handlers import persistent
 
 from .agent import command, live
 from .shell import rendering, talking
-from .ui import animate, base, build, express, finish, panels, pictures, plan, project, rig, settings, talk
+from .ui import animate, base, build, express, finish, learn, panels, pictures, plan, project, rig, settings, talk
 
-CLASSES = (*project.OPERATORS, *plan.OPERATORS, *build.OPERATORS, *rig.OPERATORS, *animate.OPERATORS, *express.OPERATORS, *talk.OPERATORS, *finish.OPERATORS, *panels.OPERATORS, *panels.PANELS)
+CLASSES = (*learn.OPERATORS, *project.OPERATORS, *plan.OPERATORS, *build.OPERATORS, *rig.OPERATORS, *animate.OPERATORS, *express.OPERATORS, *talk.OPERATORS, *finish.OPERATORS, *panels.OPERATORS, *panels.PANELS)
 
 
 # Blender's way of marking these has no types.

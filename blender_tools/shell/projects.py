@@ -115,6 +115,24 @@ def choose(folder: str) -> None:
         scene.bt.project, scene.bt.project_for = folder, bpy.data.filepath
 
 
+def make_portable(folder: Path) -> int:
+    """Write paths to the project's own files relative to the saved scene. Returns how many changed.
+
+    Args:
+        folder: The project's folder. Files from outside keep their whole path.
+    """
+    changed: list[str] = []
+
+    def shorten(block: object, path: str, about: object) -> str | None:
+        if path.startswith("//") or not Path(path).is_relative_to(folder):
+            return None
+        changed.append(path)
+        return str(bpy.path.relpath(path))
+
+    bpy.data.file_path_foreach(shorten)
+    return len(changed)
+
+
 def scene_rate(scene: Scene) -> float:
     """Return a scene's real frames per second."""
     return float(scene.render.fps / scene.render.fps_base)

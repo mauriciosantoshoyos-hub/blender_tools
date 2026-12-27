@@ -113,6 +113,9 @@ def _save(context: Context, op: Any) -> Result[str]:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)
+        # The project can only be moved or shared when its files find each other without its old address.
+        if projects.make_portable(here.value.folder):
+            bpy.ops.wm.save_mainfile(compress=True)
     except (OSError, RuntimeError) as error:
         return Err(Problem.UNAVAILABLE, f"Couldn't save: {error}")
     return Ok(f"{path.stem} is in {here.value.project.name}")
@@ -151,6 +154,8 @@ def _narrow(row: UILayout) -> UILayout:
 def _draw_start(layout: UILayout, desk: Desk) -> None:
     note(layout, "Keep a production's scenes, renders and settings together", "FILE_FOLDER")
     big(layout).operator("bt.project_open", text="Choose a folder", icon="FILE_FOLDER")
+    learn = layout.operator("bt.tool", text="Learn by making a film", icon="HELP")
+    learn.tool = "learn"
     there = [(Path(f), projects.read(Path(f), session().projects)) for f in desk.recent]
     known = [(folder, found.value.name) for folder, found in there if isinstance(found, Ok)]
     if known and (body := section(layout, "projects_recent", "Recent")):

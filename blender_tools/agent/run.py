@@ -72,7 +72,16 @@ def _failed(name: str, problem: Err) -> dict[str, Json]:
     return {"do": name, "ok": False, "why": problem.kind.value, "message": problem.message}
 
 
-def _run(given: Json) -> dict[str, Json]:
+def act(step: Mapping[str, Json]) -> dict[str, Json]:
+    """Run one step as part of something bigger, without an undo step of its own.
+
+    Args:
+        step: The request, as `do` takes it.
+    """
+    return _run(step, alone=False)
+
+
+def _run(given: Json, alone: bool = True) -> dict[str, Json]:
     step = read_step(given)
     if isinstance(step, Err):
         return _failed("", step)
@@ -84,7 +93,7 @@ def _run(given: Json) -> dict[str, Json]:
     if isinstance(ready, Err):
         return _failed(step.value.do, ready)
     with _window() as context:
-        return _perform(context, action.value, step.value, ready.value)
+        return _perform(context, action.value, step.value, ready.value, alone)
 
 
 def _check(action: Action, step: Step) -> Result[tuple[Mapping[str, Json], Mapping[str, Json]]]:
@@ -95,10 +104,10 @@ def _check(action: Action, step: Step) -> Result[tuple[Mapping[str, Json], Mappi
     return chosen if isinstance(chosen, Err) else Ok((args.value, chosen.value))
 
 
-def _perform(context: Context, action: Action, step: Step, ready: tuple[Mapping[str, Json], Mapping[str, Json]]) -> dict[str, Json]:
+def _perform(context: Context, action: Action, step: Step, ready: tuple[Mapping[str, Json], Mapping[str, Json]], alone: bool) -> dict[str, Json]:
     before = _tops()
     # Selecting things or going to another frame is a change too, as it is for a person.
-    kept = action.name not in _OWN_HISTORY and (action.changes or step.select is not None or step.frame is not None or bool(ready[1]))
+    kept = alone and action.name not in _OWN_HISTORY and (action.changes or step.select is not None or step.frame is not None or bool(ready[1]))
     if kept:
         history.before()
     try:

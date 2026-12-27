@@ -12,7 +12,8 @@ from mathutils import Matrix
 from ..core.cameras import CameraKey, CameraRig, camera_keys, sensor_used
 from ..core.document import Kind, open_as
 from ..core.result import Err, Ok, Problem, Result
-from .common import Role, collection, get_role, recall, remember, set_role
+from ..core.vectors import Vec3
+from .common import Role, collection, get_role, recall, remember, set_role, vec
 from .curve_tools import clear_keys, curves_of
 from .subject import find_subject
 
@@ -35,6 +36,20 @@ def current_camera_rig(context: Context) -> Object | None:
             if candidate and candidate.type == "EMPTY" and get_role(candidate) is Role.CAMERA:
                 return candidate
     return next(iter(camera_rigs(context)), None)
+
+
+# Shots that aim this high are about a face. A grown-up is about this many heads tall, with room for a hat.
+FACE_AIM, HEADS_TALL = 0.8, 6.5
+
+
+def _face_of(context: Context, name: str) -> tuple[Vec3, float] | None:
+    """Return the middle of a character's face and how tall its head is, or None when it has no head."""
+    rig = bpy.data.objects.get(name)
+    head = rig.pose.bones.get("DEF-head") if rig and rig.pose and get_role(rig) is Role.CHARACTER else None
+    if rig is None or head is None:
+        return None
+    low, high = rig.matrix_world @ head.head, rig.matrix_world @ head.tail
+    return vec(low.lerp(high, 0.42)), float((high - low).length)
 
 
 def add_camera(context: Context, plan: CameraRig, name: str = "", first: int | None = None) -> Result[Object]:
@@ -64,6 +79,12 @@ def add_camera(context: Context, plan: CameraRig, name: str = "", first: int | N
     x, y, _ = seen.center
     rig.location = (x, y, seen.low[2] + seen.height * plan.shot.aim)
     rig["bt_height"], rig["bt_width"] = seen.height, seen.width
+    face = _face_of(context, seen.rig) if plan.shot.aim >= FACE_AIM else None
+    if face:
+        rig.location, tall = face
+        # Heads differ a lot in size, so a close shot goes by the head and not by the body.
+        rig["bt_height"] = min(seen.height * 2.0, tall * HEADS_TALL)
+        rig["bt_width"] = 0.0
     apply_plan(context, rig, plan, context.scene.frame_start if first is None else first)
     context.scene.camera = camera
     context.view_layer.objects.active = rig

@@ -14,6 +14,7 @@ from ..core.calls import Action, Arg, Form
 from ..core.character import BODIES
 from ..core.codec import Json
 from ..core.expressions import EXPRESSION_CONTROLS, USUAL_EXPRESSIONS
+from ..core.lessons import CHAPTERS
 from ..core.mesh_checks import ABOUT
 from ..core.mouth import CONTROLS, SOUNDS
 from ..core.poses import HAND_POSES
@@ -22,7 +23,7 @@ from ..core.result import Result
 from ..core.rig import Layer
 from ..core.toolbox import TOOLS
 from ..core.vehicle import VEHICLES
-from ..ui import animate, build, express, finish, plan, project, rig, settings, talk
+from ..ui import animate, build, express, finish, learn, plan, project, rig, settings, talk
 from ..ui.base import Button
 from .hands import HANDS
 
@@ -31,6 +32,7 @@ type Runner = Callable[[Context, Any], Result[Any]]
 # Which tool each button belongs to, in the order a person would use them.
 TOOL_BUTTONS: Mapping[str, tuple[str, ...]] = {
     "project": ("project_open", "project_move", "project_save", "project_fit", "project_close"),
+    "learn": ("lesson_go", "lesson_turn", "lesson_show", "lesson_film", "lesson_close"),
     "storyboard": ("board_open", "board_close", "board_add", "board_copy", "board_earlier", "board_later", "board_delete", "board_go", "board_shot", "board_film"),
     "scene": ("scene_flag", "scene_isolate", "scene_tidy"),
     "library": ("save", "use", "forget", "export_file", "load_file"),
@@ -60,7 +62,7 @@ TOOL_BUTTONS: Mapping[str, tuple[str, ...]] = {
 
 # Buttons that only turn pages or open windows. An assistant has other ways to do what they're for.
 WINDOW_ONLY = frozenset({
-    "project_recent", "project_track", "scene_select", "scene_group", "scene_page", "library_page", "library_kind", "library_folder", "open_folder", "board_pen", "layer_open", "show", "paint", "voice_open", "mouth_pick", "expression_pick",
+    "project_recent", "project_track", "lesson_resume", "scene_select", "scene_group", "scene_page", "library_page", "library_kind", "library_folder", "open_folder", "board_pen", "layer_open", "show", "paint", "voice_open", "mouth_pick", "expression_pick",
 })
 
 _ROLES = ("character", "vehicle", "prop")
@@ -83,6 +85,8 @@ MEANING: Mapping[tuple[str, str], tuple[str, tuple[str, ...]]] = {
     ("scene_flag", "on"): ("True to hide, to render, or to lock", ()),
     ("project_open", "directory"): ("The project's folder. It's made if it isn't there", ()),
     ("project_move", "directory"): ("The new folder", ()),
+    ("lesson_go", "chapter"): ("The chapter to start. Everything before it is made for you, in a new file", tuple(c.key for c in CHAPTERS)),
+    ("lesson_turn", "by"): ("1 for the next step, -1 for the one before", ()),
     ("board_go", "index"): ("The panel, counted from 0", ()),
     ("use", "path"): ("The saved file; the library action lists them", ()),
     ("forget", "path"): ("The saved file to delete for good", ()),
@@ -157,7 +161,7 @@ def _button_action(tool: str, button: Button) -> Action:
 
 def buttons() -> dict[str, Button]:
     """Return every button of every panel, by name."""
-    return {cls.bt_button.name: cls.bt_button for part in (project, plan, build, rig, express, animate, talk, finish) for cls in part.OPERATORS}
+    return {cls.bt_button.name: cls.bt_button for part in (learn, project, plan, build, rig, express, animate, talk, finish) for cls in part.OPERATORS}
 
 
 def actions() -> dict[str, Action]:

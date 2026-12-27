@@ -1,13 +1,15 @@
 """Render the gallery pictures from the real presets.
 
-Run with a Python that has Blender's module: `python scripts/make_thumbnails.py [group ...]`.
+Run with a Python that has Blender's module: `python scripts/make_thumbnails.py [--new] [group ...]`.
 """
 
 from __future__ import annotations
 
 import math
+import os
 import random
 import sys
+import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
@@ -149,10 +151,20 @@ def shoot(group: str, key: str) -> None:
     image.save(filepath=str(path))
 
 
+def wanted(group: str, key: str) -> bool:
+    """Whether to make a picture. With --new, only the ones that aren't there yet."""
+    return "--new" not in sys.argv or not (OUT / group / f"{key}.png").exists()
+
+
 def starters() -> None:
     """Starter models."""
     for key in STARTERS:
-        made = shapes.add_starter(fresh(), key)
+        if not wanted("starters", key):
+            continue
+        # The lighthouse's beams reach so far that there'd be nothing else to see.
+        made = tuple(o for o in shapes.add_starter(fresh(), key) if o.name != "Beam")
+        for beam in [o for o in bpy.data.objects if o.name == "Beam"]:
+            bpy.data.objects.remove(beam)
         paint(made)
         studio(made, 34.0, 14.0)
         shoot("starters", key)
@@ -307,6 +319,9 @@ def props() -> None:
 def shader_balls() -> None:
     """Materials on a ball, or on a block for things that come in blocks."""
     for key, recipe in SHADERS.items():
+        # A beam of light only shows in the dark, so its picture comes from the film.
+        if key == "beam" or not wanted("shaders", key):
+            continue
         fresh()
         if key in ("brick", "oak", "concrete", "stone"):
             bpy.ops.mesh.primitive_cube_add(size=1.25)
@@ -585,11 +600,90 @@ def _drop() -> None:
         bpy.context.object.data.materials.append(plain(f"b{index}", ACCENT if index == 5 else CLAY))
 
 
+# What each chapter's picture shows: things on their own, or the real shot; then the frame, and where to crop it.
+CHAPTER_PICTURES: dict[str, tuple[tuple[str, ...], str, int, float]] = {
+    "project": ((), "camera", 330, 0.56),
+    "color": (("Tower", "Roof", "Gallery", "Base", "Lamp", "Door", "Windows"), "angle", 1, 0.5), "car": (("Body", "Cabin", "Wheel*"), "angle", 60, 0.5),
+    "keeper": (("Keeper*", "Hat", "Coat", "Boots"), "front", 1, 0.5), "chest": (("Chest*", "Lid*", "Lantern", "Light"), "angle", 134, 0.5),
+    "acting": ((), "camera", 205, 0.52), "light": ((), "camera", 40, 0.42), "camera": ((), "camera", 136, 0.42), "render": ((), "camera", 300, 0.44),
+    "set": (("Island", "Tower", "Roof", "Gallery", "Base", "Lamp", "Door", "Windows", "Branches*", "Trunk*"), "angle", 1, 0.5),
+}
+
+
+def lessons() -> None:
+    """The tutorial's chapters, from the film itself."""
+    from fnmatch import fnmatch
+
+    import blender_tools
+    from blender_tools.agent import do
+    from blender_tools.agent.teach import play
+    from blender_tools.core.lessons import CHAPTERS
+
+    os.environ["XDG_DATA_HOME"] = home = tempfile.mkdtemp()
+    blender_tools.register()
+    bpy.ops.wm.read_factory_settings()
+    play((lesson for c in CHAPTERS for lesson in c.lessons), Path(home) / "film", skip=frozenset({"project_save", "bake", "ship", "edit_open", "edit_scene", "edit_title", "edit_fades", "edit_close"}))
+
+    def picture(**request: object) -> np.ndarray:
+        answer = do({"do": "picture", "size": 640, **request} if request else {"do": "board_picture"})[0]
+        return pixels_of(Path(answer["pictures"][0]))
+
+    for key, (names, view, frame, middle) in CHAPTER_PICTURES.items():
+        bpy.context.scene.frame_set(frame)
+        for marker in bpy.context.scene.timeline_markers:
+            if marker.camera and marker.frame <= frame:
+                bpy.context.scene.camera = marker.camera
+        things = [o.name for o in bpy.context.scene.objects if o.type == "MESH" and any(fnmatch(o.name, n) for n in names)]
+        if key == "set":
+            # At that point nothing has a color yet.
+            paint(bpy.data.objects[n] for n in things)
+        keep(picture(view=view, of=things), "lessons", key, middle, 0.80 if names else 1.0)
+    bpy.context.scene.frame_set(330)
+    beam = picture(view="camera")
+    keep(beam[beam.shape[0] // 2 - 20 :], "shaders", "beam", 0.68, 1.0)
+    board = picture()
+    keep(board[board.shape[0] // 2 :, : board.shape[1] // 2], "lessons", "story", 0.60, 1.0)
+    strip = [pixels_of(OUT / "lessons" / f"{key}.png")[50:142] for key in ("light", "camera", "render")]
+    gap = np.zeros((4, strip[0].shape[1], 4), dtype=np.float32)
+    keep(np.concatenate([strip[2][:60], gap, strip[1][:64], gap, strip[0][:60]]), "lessons", "cut", 0.5, 1.0)
+
+
+def pixels_of(path: Path) -> np.ndarray:
+    """Return an image's pixels, bottom row first."""
+    image = bpy.data.images.load(str(path))
+    pixels = np.empty(image.size[0] * image.size[1] * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    return pixels.reshape(image.size[1], image.size[0], 4)
+
+
+def keep(pixels: np.ndarray, group: str, key: str, middle: float, zoom: float) -> None:
+    """Save the square part of a picture that matters.
+
+    Args:
+        pixels: The picture, bottom row first.
+        group: The gallery it's for.
+        key: Its name.
+        middle: How far across the middle of the square is.
+        zoom: How much of the shortest side to use.
+    """
+    tall, wide = pixels.shape[:2]
+    side = int(min(tall, wide) * zoom)
+    left = min(max(int(wide * middle - side / 2), 0), wide - side)
+    low = (tall - side) // 2
+    image = bpy.data.images.new(key, side, side)
+    image.pixels.foreach_set(pixels[low : low + side, left : left + side].copy().ravel())
+    image.scale(SIZE, SIZE)
+    path = OUT / group / f"{key}.png"
+    path.parent.mkdir(exist_ok=True)
+    image.filepath_raw, image.file_format = str(path), "PNG"
+    image.save()
+
+
 GROUPS: dict[str, Callable[[], None]] = {
     "starters": starters, "characters": characters, "vehicles": vehicles, "props": props, "shaders": shader_balls, "lights": light_setups,
-    "cameras": shots, "motions": motions, "looks": looks, "effects": effect_pictures,
+    "cameras": shots, "motions": motions, "looks": looks, "effects": effect_pictures, "lessons": lessons,
 }
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or GROUPS:
+    for name in [a for a in sys.argv[1:] if a != "--new"] or GROUPS:
         GROUPS[name]()

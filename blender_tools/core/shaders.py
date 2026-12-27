@@ -40,12 +40,13 @@ class Place(StrEnum):
     CAVITIES = "cavities"
     TOP = "top"
     RIM = "rim"
+    OUTER = "outer"
 
 
 PATTERN_LABELS: Mapping[Pattern, str] = {p: p.value.capitalize() for p in Pattern}
 PLACE_LABELS: Mapping[Place, str] = {
     Place.ALL: "Everywhere", Place.PATTERN: "In its pattern", Place.EDGES: "Worn edges",
-    Place.CAVITIES: "In the cracks", Place.TOP: "On top", Place.RIM: "Around the rim",
+    Place.CAVITIES: "In the cracks", Place.TOP: "On top", Place.RIM: "Around the rim", Place.OUTER: "Away from the middle",
 }
 
 
@@ -76,6 +77,7 @@ DIALS: tuple[Dial, ...] = (
 FINISH: Mapping[str, str] = {
     "Transmission Weight": "Glass", "IOR": "Bending of light", "Coat Weight": "Clear coat",
     "Coat Roughness": "Coat roughness", "Subsurface Weight": "Skin glow", "Sheen Weight": "Fabric sheen",
+    "Specular IOR Level": "Shine", "Alpha": "Solidness",
 }
 BUILT_IN_DIALS = frozenset(dial.name for dial in DIALS)
 
@@ -173,6 +175,14 @@ SHADERS: Mapping[str, ShaderRecipe] = {
         _layer("Cracks", "cracks", "pattern", "2C2B29", "383633", rough=0.95, scale=2.2, warp=1.2, spread=0.16, soft=0.2, bump=-0.4),
         _layer("Moss", "clouds", "top", "4F6B22", "2F4715", rough=0.98, scale=7, detail=12, spread=0.52, soft=0.25, bump=0.3),
     )),
+    "grass": ShaderRecipe("Grass", (
+        _layer("Grass", "clouds", "all", "5E8A34", "2F5420", rough=0.95, scale=5, detail=12, bump=0.35),
+        _layer("Blades", "speckles", "pattern", "8DB24A", "3C6424", rough=0.9, scale=70, spread=0.45, amount=0.6, bump=0.12),
+    )),
+    "water": ShaderRecipe("Sea water", (
+        _layer("Deep", "clouds", "all", "0A3346", "041A2B", rough=0.10, scale=1.4, detail=6, bump=0.35),
+        _layer("Ripples", "clouds", "pattern", "1B5A70", "0C3A50", rough=0.14, scale=7, detail=4, warp=0.8, spread=0.42, soft=0.6, amount=0.6, bump=0.2),
+    ), {"IOR": 1.33, "Coat Weight": 0.4, "Coat Roughness": 0.05}),
     "sand": ShaderRecipe("Sand", (
         _layer("Sand", "stripes", "all", "D9B583", "C49A66", rough=0.92, scale=2.2, warp=3.0, bump=0.12),
         _layer("Grains", "speckles", "pattern", "F0D9B0", "8E6C45", rough=0.9, scale=90, spread=0.5, amount=0.6, bump=0.05),
@@ -210,6 +220,14 @@ SHADERS: Mapping[str, ShaderRecipe] = {
         _layer("Tube", "plain", "all", "FF2E88", "FF2E88", rough=0.3, glow=2.2),
         _layer("Hot core", "plain", "rim", "7A0F4A", "7A0F4A", rough=0.3, spread=0.5, soft=0.8, glow=1),
     )),
+    "lamp": ShaderRecipe("Warm light", (
+        _layer("Glow", "plain", "all", "FFD48A", "FFD48A", rough=0.4, glow=12.0),
+    )),
+    "beam": ShaderRecipe("Light beam", (
+        _layer("Light", "plain", "all", "FFE3A8", "FFE3A8", rough=1.0, glow=7.0),
+        _layer("Soft edge", "plain", "rim", "000000", "000000", rough=1.0, spread=0.62, soft=1.0),
+        _layer("Fade", "plain", "outer", "000000", "000000", rough=1.0, spread=0.62, soft=1.0),
+    ), {"Alpha": 0.035, "Specular IOR Level": 0.0}),
     "candy": ShaderRecipe("Candy stripe", (
         _layer("Sugar", "plain", "all", "FFF6F2", "FFF6F2", rough=0.16),
         _layer("Stripes", "stripes", "pattern", "E3142E", "C40C24", rough=0.14, scale=2.6, spread=0.5, soft=0.03),

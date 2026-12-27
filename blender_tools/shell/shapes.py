@@ -6,7 +6,8 @@ import bpy
 import numpy as np
 from bpy.types import Context, Mesh, Object
 
-from ..core.shapes import STARTERS, Model, Piece
+from ..core.shapes import STARTERS
+from ..core.solids import Model, Piece
 from .common import Role, activate, set_role
 
 

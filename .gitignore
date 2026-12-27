@@ -7,3 +7,4 @@ __pycache__/
 dist/
 *.blend1
 waveletNoiseTile.bin
+examples/*/renders/frames/

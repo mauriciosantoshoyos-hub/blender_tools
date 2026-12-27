@@ -1,3 +1,6 @@
+keeper.wav is the keeper's line in the tutorial's film. It was spoken by the
+SVOX Pico voice (en-GB), which has the Apache License 2.0.
+
 speech.npz holds the context-independent part of the US English acoustic model
 of CMU Sphinx (https://cmusphinx.github.io), in another file format. Its license:
 

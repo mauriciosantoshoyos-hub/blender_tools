@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -311,10 +312,12 @@ def _edit_open(context: Context, op: Any) -> Result[str]:
         area = next((a for a in context.screen.areas if a.type == "SEQUENCE_EDITOR"), None) or context.area
         if area and area.type != "SEQUENCE_EDITOR":
             area.type = "SEQUENCE_EDITOR"
+            scene["bt_took_view"] = True
             area.spaces.active.view_type = "SEQUENCER_PREVIEW"
             area.spaces.active.show_region_ui = True
-            # Its regions only get their size once it has been drawn.
-            bpy.app.timers.register(_frame_the_cut, first_interval=0.2)
+            # Its regions only get their size once it has been drawn. A slow computer needs a second try.
+            for wait in (0.2, 1.0):
+                bpy.app.timers.register(partial(_frame_the_cut), first_interval=wait)
     return Ok("")
 
 
@@ -336,9 +339,13 @@ def _edit_close(context: Context, op: Any) -> Result[str]:
     back = bpy.data.scenes.get(str(context.scene.get("bt_from", ""))) or next((s for s in bpy.data.scenes if not s.get("bt_edit")), None)
     if back is None or not context.window:
         return Err(Problem.NOT_FOUND, "There's no other scene to go back to")
-    context.window.scene = back
-    if context.area and context.area.type == "SEQUENCE_EDITOR":
-        context.area.type = "VIEW_3D"
+    scene, context.window.scene = context.scene, back
+    # Only a view that the edit took over goes back; an editor that was there already stays.
+    if scene.get("bt_took_view"):
+        area = next((a for a in context.window.screen.areas if a.type == "SEQUENCE_EDITOR"), None)
+        if area:
+            area.type = "VIEW_3D"
+        del scene["bt_took_view"]
     return Ok("")
 
 

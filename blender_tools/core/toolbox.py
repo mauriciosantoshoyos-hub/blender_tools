@@ -40,6 +40,8 @@ TOOLS: Mapping[str, Tool] = {
     "compositing": Tool("Compositing", "finish", "NODE_COMPOSITING", "Give the picture its final look"),
     "editor": Tool("Editor", "finish", "SEQUENCE", "Cut shots, footage and scenes together"),
     "export": Tool("Export", "finish", "EXPORT", "Send models to game engines and printers"),
+    # This one belongs to no stage, so the panel offers it on its own.
+    "learn": Tool("Learn", "learn", "HELP", "Make a short film with every tool, one small step at a time"),
 }
 
 

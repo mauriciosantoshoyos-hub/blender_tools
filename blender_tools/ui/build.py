@@ -191,6 +191,10 @@ def _shader(context: Context, op: Any) -> Result[str]:
         return NO_MESH
     materials.give_material(meshes, SHADERS[op.shader])
     context.scene.bt.shader_layer = 0
+    for area in context.screen.areas if context.screen else ():
+        # A plain gray view would hide what was just picked.
+        if area.type == "VIEW_3D" and area.spaces.active.shading.type in {"SOLID", "WIREFRAME"}:
+            area.spaces.active.shading.type = "MATERIAL"
     return Ok("")
 
 

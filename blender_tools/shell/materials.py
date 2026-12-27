@@ -300,6 +300,12 @@ def _reach(graph: _Graph, place: Place, inside: NodeOutputs) -> NodeSocket:
         parts = graph.add("ShaderNodeSeparateXYZ")
         graph.join(graph.add("ShaderNodeNewGeometry").outputs["Normal"], parts.inputs[0])
         return graph.spread(parts.outputs["Z"], -0.2, 1.0)
+    if place is Place.OUTER:
+        middle = graph.vector("SUBTRACT", graph.add("ShaderNodeTexCoord").outputs["Generated"], (0.5, 0.5, 0.5))
+        far = graph.add("ShaderNodeVectorMath", operation="LENGTH")
+        graph.join(middle, far.inputs[0])
+        # The middle of a side is half a length away, and that counts as all the way out.
+        return graph.math("MULTIPLY", far.outputs["Value"], 2.0)
     node = graph.add("ShaderNodeAmbientOcclusion", inside=place is Place.EDGES, samples=8)
     graph.join(inside["Reach"], node.inputs["Distance"])
     open_air = node.outputs["AO"]
@@ -340,6 +346,8 @@ def build_material(material: Material, recipe: ShaderRecipe, size: float) -> Non
     for name, value in recipe.finish.items():
         if name in FINISH:
             surface.inputs[name].default_value = value
+    # Without this the fast renderer draws see-through things as a cloud of dots.
+    material.surface_render_method = "BLENDED" if recipe.finish.get("Alpha", 1.0) < 1.0 else "DITHERED"
     if recipe.finish.get("Subsurface Weight", 0.0) > 0.0:
         surface.inputs["Subsurface Scale"].default_value = size * 0.012
     material["bt_label"] = recipe.label

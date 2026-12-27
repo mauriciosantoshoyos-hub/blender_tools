@@ -10,6 +10,7 @@ from bpy.types import Scene, Strip
 
 from ..core.edit import Clip, CutList, Media, Source, end_to_end, group_files, overlaps
 from ..core.result import Err, Ok, Problem, Result
+from .curve_tools import curves_of
 from .storyboard import board_scene, read_board
 
 SCENE = "Edit"
@@ -119,7 +120,7 @@ def _trim(strip: Strip, start: int, offset: int, length: int) -> None:
 
 
 def swap_in_render(scene: Scene, strip: Strip, folder: Path) -> Result[Strip]:
-    """Replace a clip with rendered frames, keeping its place and length in the edit.
+    """Replace a clip with rendered frames, keeping its place, its length, its fades and what's heard in it.
 
     Args:
         scene: The edit's scene.
@@ -130,13 +131,46 @@ def swap_in_render(scene: Scene, strip: Strip, folder: Path) -> Result[Strip]:
     if not found:
         return Err(Problem.NOT_FOUND, "There's no image sequence or movie in that folder")
     start, end, track, name = strip.left_handle, strip.right_handle, strip.channel, strip.name
+    see_through, blend, source, began = _fade_keys(scene, strip), strip.blend_type, strip.scene if strip.type == "SCENE" else None, strip.content_start
     _drop_fades(scene, (strip,))
     scene.sequence_editor.strips.remove(strip)
     new = add_media(scene, folder, found[0], start)
     new.channel, new.name = track, name
     if new.right_handle > end:
         new.right_handle = end
+    new.blend_type = blend
+    for frame, value in see_through:
+        new.blend_alpha = value
+        new.keyframe_insert("blend_alpha", frame=frame)
+    if source:
+        # Frames are silent, so what the scene was playing comes along as clips of its own.
+        _bring_sounds(scene, source, round(began) - source.frame_start, start, end)
     return Ok(new)
+
+
+def _fade_keys(scene: Scene, strip: Strip) -> tuple[tuple[int, float], ...]:
+    """Return when a clip fades: frames, and how solid it is there."""
+    path = strip.path_from_id("blend_alpha")
+    return tuple((round(k.co.x), float(k.co.y)) for c in curves_of(scene) if c.data_path == path for k in c.keyframe_points)
+
+
+def _bring_sounds(scene: Scene, source: Scene, shift: int, start: int, end: int) -> None:
+    """Copy the sounds of a scene to the edit.
+
+    Args:
+        scene: The edit's scene.
+        source: The scene whose sounds to copy.
+        shift: How many frames later the scene plays in the edit.
+        start: The first frame of the clip. Nothing is heard before it.
+        end: The frame after its last one.
+    """
+    editor = source.sequence_editor
+    for sound in [s for s in editor.strips if s.type == "SOUND" and s.sound] if editor else ():
+        if sound.right_handle + shift <= start or sound.left_handle + shift >= end:
+            continue
+        copy = scene.sequence_editor.strips.new_sound(sound.name, sound.sound.filepath, _SOUND_TRACK, round(sound.content_start) + shift)
+        copy.left_handle, copy.right_handle = max(sound.left_handle + shift, start), min(sound.right_handle + shift, end)
+        copy.volume, copy.pan = sound.volume, sound.pan
 
 
 def _drop_fades(scene: Scene, touching: Sequence[Strip] = ()) -> None:

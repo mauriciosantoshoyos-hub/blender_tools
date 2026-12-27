@@ -16,6 +16,21 @@ Twenty-one production tools for Blender 5.2 and newer, in one sidebar panel.
 
 *Blender 5.3.1.*
 
+## Learn it by making a film
+
+![Four shots from The Light Delivery](docs/film.jpg)
+
+*The Light Delivery, made with these tools and nothing else. [Watch it](examples/the_light_delivery/renders/the_light_delivery.mp4), or open the [project](examples/the_light_delivery).*
+
+The tutorial is inside the tool. Press the question mark in the panel's title, then **Start**. In twelve chapters you make this film yourself, and use every tool on the way.
+
+![The chapters, and a step of the tutorial](docs/learn.png)
+
+- A card stays with you in every tool. It says what to press and why, and ticks itself when you've done it.
+- **Show me** does the step for you, as one undo step.
+- Start with any chapter. It opens with everything before it already made.
+- **Build the finished film** makes all of it in a new file, to play and take apart.
+
 ## Projects
 
 ![The Project panel, empty and in use](docs/project.png)
@@ -42,13 +57,13 @@ Mouth shapes and expressions are two libraries. Every picture opens a shape you 
 
 It also works on any mesh with shape keys for talking, such as game avatars and face tracking sets. It was made for English; other languages work, less exactly.
 
-## Learn Blender
+## Learn Blender itself
 
 `tutorials/` is a web app that explains all of Blender with pictures, from the first cube to a finished film. See its [README](tutorials/README.md).
 
 ## Install
 
-1. Run `python scripts/build.py`. It writes `dist/blender_tools-1.3.0.zip`.
+1. Run `python scripts/build.py`. It writes `dist/blender_tools-1.4.0.zip`.
 2. In Blender, open Edit > Preferences > Get Extensions, choose Install from Disk in the top right menu, and pick the zip.
 3. In the 3D view, press N and open the **Tools** tab.
 
@@ -99,7 +114,7 @@ pip install bpy==5.3.1 pytest hypothesis mypy ruff
 ruff check . && mypy && python -m pytest tests
 ```
 
-The gallery pictures come from the presets themselves: `python scripts/make_thumbnails.py`.
+The gallery pictures come from the presets themselves: `python scripts/make_thumbnails.py`. The example project comes from the tutorial's own steps: `python scripts/make_example.py`.
 
 ## How it's built
 

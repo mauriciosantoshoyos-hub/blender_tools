@@ -279,6 +279,15 @@ def note(layout: UILayout, text: str, icon: str = "INFO") -> None:
         row.label(text=line, icon=icon if index == 0 else "BLANK1")
 
 
+def paragraph(layout: UILayout, text: str) -> None:
+    """Draw some lines to read, as wide as the sidebar allows."""
+    column = layout.column(align=True)
+    column.scale_y = 0.8
+    # There's no icon beside these, so a few more letters fit.
+    for line in wrap(text, _letters() + 1):
+        column.label(text=line)
+
+
 def _letters() -> int:
     """Return about how many letters fit on a line, beside an icon."""
     region, chosen = bpy.context.region, bpy.context.preferences

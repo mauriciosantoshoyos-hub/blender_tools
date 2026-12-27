@@ -53,10 +53,25 @@ def _look_through(context: Context) -> None:
     for area in context.screen.areas if context.screen else ():
         if area.type == "VIEW_3D":
             space = area.spaces.active
+            if "bt_look" not in context.scene:
+                context.scene["bt_look"] = [space.shading.type, space.region_3d.view_perspective]
             space.region_3d.view_perspective = "CAMERA"
             space.shading.type = "MATERIAL"
             space.shading.use_scene_world = True
             space.overlay.show_floor = space.overlay.show_axis_x = space.overlay.show_axis_y = False
+
+
+def _look_back(context: Context, board: Any) -> None:
+    """Show the 3D view the way it was before the storyboard took it. Paper is lit by its own world, and a scene isn't."""
+    shading, perspective = board.get("bt_look", ("SOLID", "PERSP"))
+    for area in context.screen.areas if context.screen else ():
+        if area.type == "VIEW_3D":
+            space = area.spaces.active
+            space.region_3d.view_perspective = perspective if perspective != "CAMERA" or context.scene.camera else "PERSP"
+            space.shading.type, space.shading.use_scene_world = shading, False
+            space.overlay.show_floor = space.overlay.show_axis_x = space.overlay.show_axis_y = True
+    if "bt_look" in board:
+        del board["bt_look"]
 
 
 def _board_open(context: Context, op: Any) -> Result[str]:
@@ -78,6 +93,7 @@ def _board_close(context: Context, op: Any) -> Result[str]:
         return Err(Problem.NOT_FOUND, "There's no other scene to go back to")
     _refresh_pictures(scene)
     _show_scene(context, back)
+    _look_back(context, scene)
     return Ok("")
 
 

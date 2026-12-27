@@ -169,6 +169,20 @@ def _particles(context: Context, effect: Effect, objects: Sequence[Object]) -> l
     return [source] if effect.falls else [_marker(context, effect, source)]
 
 
+def _nothing() -> Material:
+    """Return a material that light and eyes go straight through."""
+    name = "BT Unseen"
+    known = bpy.data.materials.get(name)
+    if known:
+        return known
+    material = bpy.data.materials.new(name)
+    tree = material.node_tree
+    tree.nodes.clear()
+    clear, output = tree.nodes.new("ShaderNodeBsdfTransparent"), tree.nodes.new("ShaderNodeOutputMaterial")
+    tree.links.new(clear.outputs[0], output.inputs["Surface"])
+    return material
+
+
 def _marker(context: Context, effect: Effect, source: Object) -> Object:
     """A small handle that stands for an effect that lives on another object."""
     handle = bpy.data.objects.new(f"{effect.label} on {source.name}", None)
@@ -189,6 +203,8 @@ def _sky(context: Context, effect: Effect, low: Vec3, high: Vec3, size: float) -
     collection(context, "Effects").objects.link(sheet)
     sheet.location.z = high[2] + size * 1.5
     sheet.display_type, sheet.show_instancer_for_render = "WIRE", False
+    # In a rendered view it would still show up as a ceiling, and keep the moon out.
+    sheet.data.materials.append(_nothing())
     set_role(sheet, Role.EFFECT)
     return sheet
 

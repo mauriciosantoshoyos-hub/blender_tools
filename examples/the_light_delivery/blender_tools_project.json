@@ -1,0 +1,19 @@
+{
+  "format": "blender_tools_project",
+  "version": 1,
+  "project": {
+    "name": "The Light Delivery",
+    "tracker": "",
+    "fps": 24.0,
+    "width": 2048,
+    "height": 858,
+    "folders": {
+      "scenes": "scenes",
+      "renders": "renders",
+      "exports": "exports",
+      "textures": "textures",
+      "caches": "caches"
+    },
+    "own_library": true
+  }
+}

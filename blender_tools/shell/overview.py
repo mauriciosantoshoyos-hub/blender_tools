@@ -11,7 +11,7 @@ from ..core.scene import GROUPS, Item, SceneView
 from .common import RIG_ROLES, Role, activate, object_mode, skinned_meshes
 from .subject import role_of
 
-_FOLDERS = {role: label for role, (label, _) in GROUPS.items()}
+FOLDERS = {role: label for role, (label, _) in GROUPS.items()}
 
 
 def family(context: Context, obj: Object) -> tuple[Object, ...]:
@@ -119,7 +119,7 @@ def tidy(context: Context) -> int:
     top, moved = context.scene.collection, 0
     for obj in tuple(context.scene.objects):
         role = role_of(_head(obj)).value
-        home = _folder(top, _FOLDERS[role])
+        home = _folder(top, FOLDERS[role])
         places = [c for c in obj.users_collection if c.name != "RigidBodyWorld"]
         own = [c for c in places if c not in (top, home) and c.name not in _DEFAULTS]
         if own or home in places:
@@ -155,7 +155,7 @@ def _folder(top: Collection, label: str) -> Collection:
 
 def _sort_folders(top: Collection) -> None:
     """Put the collections in the same order as the scene manager's groups."""
-    order = list(_FOLDERS.values())
+    order = list(FOLDERS.values())
     ours = sorted((c for c in top.children if c.name in order), key=lambda c: order.index(c.name))
     others = [c for c in top.children if c.name not in order]
     for child in (*ours, *others):

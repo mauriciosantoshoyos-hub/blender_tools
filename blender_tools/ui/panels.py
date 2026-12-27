@@ -9,10 +9,10 @@ from bpy.types import Context, Panel, UILayout
 
 from ..core.result import Ok, Result
 from ..core.toolbox import STAGES, TOOLS, tools_in
-from . import animate, build, finish, plan, project, rig, talk
+from . import animate, build, finish, learn, plan, project, rig, talk
 from .base import operator
 
-DRAWS = {**project.DRAWS, **plan.DRAWS, **build.DRAWS, **rig.DRAWS, **animate.DRAWS, **talk.DRAWS, **finish.DRAWS}
+DRAWS = {**learn.DRAWS, **project.DRAWS, **plan.DRAWS, **build.DRAWS, **rig.DRAWS, **animate.DRAWS, **talk.DRAWS, **finish.DRAWS}
 
 
 def _tool(context: Context, op: Any) -> Result[str]:
@@ -49,9 +49,16 @@ class BT_PT_tools(Panel):
     bl_label = "Blender Tools"
     bl_space_type, bl_region_type, bl_category = "VIEW_3D", "UI", "Tools"
 
+    def draw_header_preset(self, context: Context) -> None:
+        """Draw the way to the tutorial, out of the way in the title."""
+        self.layout.operator("bt.tool", text="", icon="HELP", emboss=False).tool = "learn"
+        self.layout.separator()
+
     def draw(self, context: Context) -> None:
         """Draw the open tool."""
         current = _header(self.layout, context)
+        if current != "learn":
+            learn.draw_card(self.layout, context, current)
         self.layout.separator(type="LINE")
         DRAWS[current](self.layout, context)
 
@@ -69,6 +76,7 @@ class _Here:
         row.label(text=TOOLS[self.tool].label, icon=TOOLS[self.tool].icon)
         row.operator("ed.undo", text="", icon="LOOP_BACK")
         row.operator("ed.redo", text="", icon="LOOP_FORWARDS")
+        learn.draw_card(layout, context, self.tool)
         DRAWS[self.tool](layout, context)
 
 
