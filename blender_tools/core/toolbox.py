@@ -19,6 +19,7 @@ class Tool:
 STAGES: Mapping[str, str] = {"plan": "Plan", "build": "Build", "rig": "Rig", "animate": "Animate", "finish": "Finish"}
 
 TOOLS: Mapping[str, Tool] = {
+    "project": Tool("Project", "plan", "FILE_FOLDER", "Keep a production's files, settings and tracking page together"),
     "storyboard": Tool("Storyboard", "plan", "GREASEPENCIL", "Sketch your shots and time them"),
     "scene": Tool("Scene", "plan", "OUTLINER", "See and organize everything at a glance"),
     "library": Tool("Library", "plan", "ASSET_MANAGER", "Browse everything you've saved, by picture"),

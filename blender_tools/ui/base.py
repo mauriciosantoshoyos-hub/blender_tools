@@ -14,9 +14,12 @@ import bpy
 from bpy.props import StringProperty
 from bpy.types import Context, Operator, UILayout
 
+from ..core.codec import Json
 from ..core.document import Kind
 from ..core.places import data_folder
-from ..core.result import Err, Result
+from ..core.project import changed
+from ..core.result import Err, Ok, Problem, Result
+from ..shell import projects
 from ..shell.documents import Options
 from .pictures import icon_for, session
 
@@ -89,7 +92,7 @@ def operator(
             context.window_manager.fileselect_add(self)
             return {"RUNNING_MODAL"}
         if ask:
-            return set(context.window_manager.invoke_props_dialog(self, width=320))
+            return set(context.window_manager.invoke_props_dialog(self, width=320, confirm_text=label))
         if confirm:
             return set(context.window_manager.invoke_confirm(self, event, title=label, message=confirm, confirm_text=label))
         return execute(self, context)
@@ -141,14 +144,52 @@ def home_folder() -> Path:
     return Path(data_folder(sys.platform, os.environ, str(Path.home())))
 
 
+def open_project(context: Context) -> Result[projects.Place | None]:
+    """Return the project the open file belongs to, None when there isn't one, or what's wrong with it."""
+    return projects.current(context, projects.read_desk(home_folder()), session().projects)
+
+
+def project_here(context: Context) -> projects.Place | None:
+    """Return the open project, or None when there isn't one that can be read."""
+    found = open_project(context)
+    return found.value if isinstance(found, Ok) else None
+
+
+def change_project(context: Context, changes: Mapping[str, Json]) -> Result[projects.Place]:
+    """Change some of the open project's settings, and save them.
+
+    Args:
+        context: The current context.
+        changes: New values by name; `folders` can name just some of the folders.
+    """
+    found = open_project(context)
+    if isinstance(found, Err):
+        return found
+    if found.value is None:
+        return Err(Problem.NOT_FOUND, "No project is open")
+    project = changed(found.value.project, changes)
+    return project if isinstance(project, Err) else projects.save(projects.Place(found.value.folder, project.value), session().projects)
+
+
 def library_folder(context: Context) -> Path:
-    """Return the library's folder."""
+    """Return the library's folder: the project's own when it has one, or the one that everything shares."""
+    place = project_here(context)
+    if place and place.project.own_library:
+        return place.path("library")
     chosen = getattr(preferences(context), "library", "")
     return Path(bpy.path.abspath(chosen)) if chosen else home_folder() / "library"
 
 
 def output_folder(context: Context, name: str) -> Path:
-    """Return where files go: next to the saved project, or in our own folder before it's saved."""
+    """Return where files go: in the project, or next to the saved file, or in our own folder before it's saved.
+
+    Args:
+        context: The current context.
+        name: Which files, such as "renders".
+    """
+    place = project_here(context)
+    if place:
+        return place.path(name)
     base = Path(bpy.data.filepath).parent if bpy.data.filepath else home_folder()
     return base / name
 

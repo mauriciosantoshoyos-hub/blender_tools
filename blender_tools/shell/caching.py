@@ -81,17 +81,23 @@ def _point_cache(context: Context, cache: Cache) -> PointCache | None:
     return modifier.particle_system.point_cache if cache.kind == "particles" else modifier.point_cache
 
 
-def bake(context: Context, cache: Cache) -> Result[str]:
-    """Work a cache out now, so it plays and renders the same every time."""
-    return _run(context, cache, True)
+def bake(context: Context, cache: Cache, folder: Path | None = None) -> Result[str]:
+    """Work a cache out now, so it plays and renders the same every time.
+
+    Args:
+        context: The current context.
+        cache: The one to bake.
+        folder: Where big files go, or None for Blender's own place next to the saved file.
+    """
+    return _run(context, cache, True, folder)
 
 
 def clear(context: Context, cache: Cache) -> Result[str]:
     """Throw a cache away, so the simulation can change again."""
-    return _run(context, cache, False)
+    return _run(context, cache, False, None)
 
 
-def _run(context: Context, cache: Cache, on: bool) -> Result[str]:
+def _run(context: Context, cache: Cache, on: bool, folder: Path | None) -> Result[str]:
     object_mode(context)
     done = f"{cache.label} on {cache.owner} is {'baked' if on else 'cleared'}"
     if cache.kind in {"cloth", "soft_body", "particles", "rigid"}:
@@ -111,10 +117,14 @@ def _run(context: Context, cache: Cache, on: bool) -> Result[str]:
         return Ok(done) if on else _drop_file(obj)
     activate(context, obj)
     if cache.kind == "fluid":
-        if on and not bpy.data.filepath:
-            settings = obj.modifiers[cache.slot].domain_settings
+        settings = obj.modifiers[cache.slot].domain_settings
+        if on and not folder and not bpy.data.filepath:
             settings.cache_directory = str(Path(bpy.app.tempdir) / f"cache_{obj.name}")
         bpy.ops.fluid.free_all()
+        usual = Path(bpy.path.abspath(settings.cache_directory)).name
+        # Only Blender's own name for it is moved; a folder that someone picked stays.
+        if on and folder and usual.startswith("cache_"):
+            settings.cache_directory = str(folder / usual)
         if on:
             bpy.ops.fluid.bake_all()
         return Ok(done)

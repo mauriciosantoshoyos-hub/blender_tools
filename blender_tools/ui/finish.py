@@ -20,7 +20,7 @@ from ..core.render import PRESETS, Job, QueuedJob, QueueState, Status, clock, fr
 from ..core.result import Err, Ok, Problem, Result
 from ..shell import caching, editing, finishing, rendering, shipping
 from ..shell.common import RIG_ROLES, find_rig, get_role, now
-from .base import big, gallery, note, operator, output_folder, preferences, redraw, save_row, section
+from .base import big, gallery, note, operator, output_folder, preferences, project_here, redraw, save_row, section
 from .pictures import session
 
 # Caches
@@ -41,8 +41,9 @@ def _bake(context: Context, op: Any) -> Result[str]:
     wanted = [c for c in caches if (c.owner, c.slot) == (op.owner, op.slot)] if op.owner else list(not_ready(caches) if op.on else caches)
     if not wanted:
         return Ok("Everything is baked already")
+    folder = output_folder(context, "caches") if project_here(context) else None
     for cache in wanted:
-        done = caching.bake(context, cache) if op.on else caching.clear(context, cache)
+        done = caching.bake(context, cache, folder) if op.on else caching.clear(context, cache)
         if isinstance(done, Err):
             return done
     return Ok(f"{len(wanted)} {'baked' if op.on else 'cleared'}")
@@ -103,7 +104,8 @@ def write_queue(scene: Any, queue: QueueState) -> None:
 
 def _render_folder(context: Context) -> Path:
     chosen = getattr(preferences(context), "renders", "")
-    return Path(bpy.path.abspath(chosen)) if chosen else output_folder(context, "renders")
+    # A project says where its own renders go; the preference is for everything else.
+    return Path(bpy.path.abspath(chosen)) if chosen and not project_here(context) else output_folder(context, "renders")
 
 
 def _preset(context: Context, op: Any) -> Result[str]:

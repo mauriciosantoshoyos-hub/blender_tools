@@ -10,13 +10,16 @@ from bpy.types import AddonPreferences, Context, PropertyGroup, UILayout
 
 from ..core.expressions import EXPRESSION_CONTROLS, change_expression, rename_expression
 from ..core.mouth import CONTROLS, change_shape, clean_name, rename_shape
-from ..core.result import Ok
+from ..core.project import Folders, Project
+from ..core.result import Err, Ok
 from ..core.scene import Sort
 from ..core.story import TONES
 from ..core.textures import SIZES
 from ..core.weights import Match
 from ..shell import expressing, lighting, storyboard, talking
 from ..shell.common import Role, find_rig
+from .base import change_project, home_folder, project_here
+from .pictures import session
 
 PACKAGE = __package__.rsplit(".", 1)[0] if __package__ else ""
 
@@ -152,7 +155,6 @@ _MATCHES = (
 def _assistant(self: Any, context: Context) -> None:
     # Loaded here because the assistant's actions are made from the panels, which are made from these settings.
     from ..agent import live
-    from .base import home_folder
 
     live.switch(self.assistant, home_folder())
 
@@ -161,6 +163,9 @@ class BT_Settings(PropertyGroup):
     """The panels' settings, saved with the scene."""
 
     tool: StringProperty(default="modeling")
+    # The project this file was put in by hand, and where the file was at the time
+    project: StringProperty()
+    project_for: StringProperty()
     # Rigging
     fingers: BoolProperty(name="Fingers", description="Add controls for every finger", default=True)
     face: BoolProperty(name="Face", description="Add controls for the eyes and jaw", default=True)
@@ -243,12 +248,55 @@ class BT_Settings(PropertyGroup):
     concerns: StringProperty()
 
 
+def _project_field(name: str) -> tuple[Any, Any]:
+    """Return the two functions that let a field show and change one of the open project's settings."""
+    folder = name in Folders.__slots__
+
+    def get(self: Any) -> Any:
+        place = project_here(bpy.context)
+        project = place.project if place else Project("")
+        return getattr(project.folders if folder else project, name)
+
+    def put(self: Any, value: Any) -> None:
+        done = change_project(bpy.context, {"folders": {name: value}} if folder else {name: value})
+        session().complaint = done.message if isinstance(done, Err) else ""
+
+    return get, put
+
+
+_TITLE, _TRACKER, _RATE, _WIDTH, _HEIGHT, _OWN = (_project_field(n) for n in ("name", "tracker", "fps", "width", "height", "own_library"))
+_SCENES, _RENDERS, _EXPORTS, _TEXTURES, _CACHES = (_project_field(n) for n in Folders.__slots__)
+_INSIDE = "Inside the project's folder, or a whole path to somewhere else"
+
+
+class BT_Project(PropertyGroup):
+    """The open project's settings.
+
+    They're kept in the project's own file and not in the scene. That's why
+    they hang from the window: Blender's undo only covers the scene, and
+    would otherwise get steps that take nothing back.
+    """
+
+    name: StringProperty(name="Name", description="What the project is called", get=_TITLE[0], set=_TITLE[1])
+    tracker: StringProperty(name="Tracking page", description="The web page where this project's work is tracked", get=_TRACKER[0], set=_TRACKER[1])
+    fps: FloatProperty(name="Frames per second", min=1.0, max=240.0, precision=3, step=100, get=_RATE[0], set=_RATE[1])
+    width: IntProperty(name="Width", description="Pixels across", min=4, max=65536, subtype="PIXEL", get=_WIDTH[0], set=_WIDTH[1])
+    height: IntProperty(name="Height", description="Pixels down", min=4, max=65536, subtype="PIXEL", get=_HEIGHT[0], set=_HEIGHT[1])
+    own_library: BoolProperty(
+        name="Its own library", description="Keep what you save from the tools in this project, instead of in the library every project shares", get=_OWN[0], set=_OWN[1])
+    scenes: StringProperty(name="Scenes", description=_INSIDE, get=_SCENES[0], set=_SCENES[1])
+    renders: StringProperty(name="Renders", description=_INSIDE, get=_RENDERS[0], set=_RENDERS[1])
+    exports: StringProperty(name="Exports", description=_INSIDE, get=_EXPORTS[0], set=_EXPORTS[1])
+    textures: StringProperty(name="Textures", description=_INSIDE, get=_TEXTURES[0], set=_TEXTURES[1])
+    caches: StringProperty(name="Caches", description=_INSIDE, get=_CACHES[0], set=_CACHES[1])
+
+
 class BT_Preferences(AddonPreferences):
     """Where things are kept."""
 
     bl_idname = PACKAGE
     library: StringProperty(name="Library folder", description="Leave empty for the usual place", subtype="DIR_PATH")
-    renders: StringProperty(name="Render folder", description="Leave empty to render next to the project", subtype="DIR_PATH")
+    renders: StringProperty(name="Render folder", description="For files that aren't in a project. Leave empty to render next to the file", subtype="DIR_PATH")
     assistant: BoolProperty(
         name="Let an AI assistant use the tools", default=False, update=_assistant,
         description="Programs on this computer can then use every tool in this window. They can't run code, and nothing is open to other computers")
@@ -262,18 +310,19 @@ class BT_Preferences(AddonPreferences):
         layout.prop(self, "assistant")
 
 
-CLASSES = (BT_Settings, BT_Preferences)
+CLASSES = (BT_Settings, BT_Project, BT_Preferences)
 
 
 def register() -> None:
-    """Add the settings to every scene."""
+    """Add the settings to every scene, and the open project's to the window."""
     for cls in CLASSES:
         bpy.utils.register_class(cls)
     bpy.types.Scene.bt = PointerProperty(type=BT_Settings)
+    bpy.types.WindowManager.bt_project = PointerProperty(type=BT_Project)
 
 
 def unregister() -> None:
     """Take the settings away again."""
-    del bpy.types.Scene.bt
+    del bpy.types.Scene.bt, bpy.types.WindowManager.bt_project
     for cls in reversed(CLASSES):
         bpy.utils.unregister_class(cls)

@@ -145,7 +145,7 @@ complete build from blender.org.")
 (define-public blender-tools
   (package
     (name "blender-tools")
-    (version "1.2.0")
+    (version "1.3.0")
     (source (local-file (string-append repository "/blender_tools")
                         "blender-tools-source" #:recursive? #t))
     (build-system copy-build-system)
@@ -156,7 +156,7 @@ complete build from blender.org.")
     (home-page "https://github.com/mauriciosantoshoyos-hub/blender_tools")
     (synopsis "Production tools for Blender, from storyboard to final cut")
     (description
-     "Blender Tools adds twenty tools to Blender for planning, modeling,
+     "Blender Tools adds twenty-one tools to Blender for planning, modeling,
 rigging, animating, rendering and editing.  They share one file format and one
 library, so work moves between them.  An assistant can use every one of them
 too.")

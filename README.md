@@ -2,19 +2,33 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/mauriciosarr)
 
-Twenty production tools for Blender 5.2 and newer, in one sidebar panel.
+Twenty-one production tools for Blender 5.2 and newer, in one sidebar panel.
 
 | Plan | Build | Rig | Animate | Finish |
 | --- | --- | --- | --- | --- |
-| Storyboard | Modeling | Character | Animation | Caches |
-| Scene | Shaders | Vehicle | Voice to Mouth Shapes | Render |
-| Library | Textures | Prop | Effects | Compositing |
-| | | Constraints | Lights | Editor |
+| Project | Modeling | Character | Animation | Caches |
+| Storyboard | Shaders | Vehicle | Voice to Mouth Shapes | Render |
+| Scene | Textures | Prop | Effects | Compositing |
+| Library | | Constraints | Lights | Editor |
 | | | | Cameras | Export |
 
 ![Six of the panels](docs/panels.png)
 
 *Blender 5.3.1.*
+
+## Projects
+
+![The Project panel, empty and in use](docs/project.png)
+
+A project keeps a production together. In Plan > Project, press **Choose a folder**: it opens the project that's there, or starts one.
+
+- **Folder.** Renders, exports, textures and caches go in the project's folder, whichever scene is open. Under Folders, send any of them somewhere else, such as a bigger disk.
+- **Tracking page.** Paste the address of the board or issue list, and **Open** takes you there.
+- **Scenes.** Every .blend in the project, one click away. Files in the project's folder belong to it by themselves.
+- **Picture.** One size and frame rate for the whole project, with a button to use them in a scene.
+- **Library.** Share one library between projects, or give a project its own.
+
+The settings are in `blender_tools_project.json` in that folder, so the project can be moved, copied or shared with a team. Without a project, files go next to the .blend.
 
 ## Faces that talk and feel
 
@@ -34,7 +48,7 @@ It also works on any mesh with shape keys for talking, such as game avatars and 
 
 ## Install
 
-1. Run `python scripts/build.py`. It writes `dist/blender_tools-1.2.0.zip`.
+1. Run `python scripts/build.py`. It writes `dist/blender_tools-1.3.0.zip`.
 2. In Blender, open Edit > Preferences > Get Extensions, choose Install from Disk in the top right menu, and pick the zip.
 3. In the 3D view, press N and open the **Tools** tab.
 

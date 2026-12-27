@@ -36,10 +36,10 @@ from ..core.textures import TextureSet
 from ..core.vectors import Vec3
 from ..core.vehicle import VehicleRig
 from ..core.weights import MeshWeights
-from ..shell import arranging, caching, documents, editing, linking, overview, posing, rendering, reporting, storyboard, talking, thumbs
+from ..shell import arranging, caching, documents, editing, linking, overview, posing, projects, rendering, reporting, storyboard, talking, thumbs
 from ..shell.common import Role, now
 from ..shell.subject import role_of
-from ..ui.base import library_folder, options, output_folder
+from ..ui.base import change_project, home_folder, library_folder, open_project, options, output_folder
 from ..ui.pictures import session
 from . import history
 
@@ -437,6 +437,32 @@ def _look_at_board(context: Context, op: Any) -> Result[Any]:
     return Ok(Reply("", {"path": str(whole)}, (str(whole),)))
 
 
+# The project
+
+
+def _project(context: Context, op: Any) -> Result[Any]:
+    found = open_project(context)
+    if isinstance(found, Err):
+        return found
+    recent: list[Json] = list(projects.read_desk(home_folder()).recent)
+    place = found.value
+    if place is None:
+        return Ok(Reply("No project is open", {"recent": recent}))
+    return Ok(Reply("", {
+        "folder": str(place.folder), "settings": encode(place.project), "fits": projects.fits(context.scene, place.project),
+        "scenes": [str(p) for p in projects.scene_files(place)], "library": str(library_folder(context)), "recent": recent,
+    }))
+
+
+def _project_set(context: Context, op: Any) -> Result[Any]:
+    given = {name: getattr(op, name) for name in ("name", "tracker", "fps", "width", "height", "own_library", "folders")}
+    changes = {name: value for name, value in given.items() if value is not None}
+    if not changes:
+        return Err(Problem.INVALID_INPUT, "Say what to change")
+    done = change_project(context, changes)
+    return done if isinstance(done, Err) else Ok(Reply(f"{done.value.project.name} is saved", encode(done.value.project)))
+
+
 # Reading and writing anything
 
 
@@ -493,6 +519,14 @@ HANDS: Mapping[str, Hand] = dict((
     _hand("save_file", "file", "Save the .blend file", _save_file, Arg("path", Form.TEXT, "Where; leave out to save it where it is", ""), changes=False),
     _hand("undo", "file", "Take back the last steps", lambda c, o: _repeat(o.steps, history.undo), Arg("steps", Form.WHOLE, "How many", 1, low=1, high=50), changes=False),
     _hand("redo", "file", "Do undone steps again", lambda c, o: _repeat(o.steps, history.redo), Arg("steps", Form.WHOLE, "How many", 1, low=1, high=50), changes=False),
+    _hand("project", "project", "Say which project is open: its folder, tracking page, settings and scenes, and the ones opened before", _project, changes=False),
+    _hand("project_set", "project", "Change the open project's settings. Leave out what stays the same", _project_set,
+          Arg("name", Form.TEXT, "What it's called"), Arg("tracker", Form.TEXT, "The web page where the work is tracked; empty for none"),
+          Arg("fps", Form.NUMBER, "Frames per second", low=1, high=240), Arg("width", Form.WHOLE, "The picture's width in pixels", low=4, high=65536),
+          Arg("height", Form.WHOLE, "The picture's height in pixels", low=4, high=65536),
+          Arg("own_library", Form.SWITCH, "Keep what's saved in the project instead of in the shared library"),
+          Arg("folders", Form.DATA, 'Where files go, such as {"renders": "/mnt/big/renders"}. A name alone is inside the project. '
+              "The folders are scenes, renders, exports, textures and caches"), changes=False),
     _hand("report", "scene", "Say what's in the scene: names, places, sizes, materials, rigs, cameras and what's selected", _report, changes=False),
     _hand("picture", "scene", "Take a quick picture to look at. Check your work with this", _picture,
           Arg("view", Form.TEXT, "From where; camera shows the real shot with its own lights", "angle", choices=(*VIEWS, "camera")),

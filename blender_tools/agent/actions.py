@@ -22,7 +22,7 @@ from ..core.result import Result
 from ..core.rig import Layer
 from ..core.toolbox import TOOLS
 from ..core.vehicle import VEHICLES
-from ..ui import animate, build, express, finish, plan, rig, settings, talk
+from ..ui import animate, build, express, finish, plan, project, rig, settings, talk
 from ..ui.base import Button
 from .hands import HANDS
 
@@ -30,6 +30,7 @@ type Runner = Callable[[Context, Any], Result[Any]]
 
 # Which tool each button belongs to, in the order a person would use them.
 TOOL_BUTTONS: Mapping[str, tuple[str, ...]] = {
+    "project": ("project_open", "project_move", "project_save", "project_fit", "project_close"),
     "storyboard": ("board_open", "board_close", "board_add", "board_copy", "board_earlier", "board_later", "board_delete", "board_go", "board_shot", "board_film"),
     "scene": ("scene_flag", "scene_isolate", "scene_tidy"),
     "library": ("save", "use", "forget", "export_file", "load_file"),
@@ -59,7 +60,7 @@ TOOL_BUTTONS: Mapping[str, tuple[str, ...]] = {
 
 # Buttons that only turn pages or open windows. An assistant has other ways to do what they're for.
 WINDOW_ONLY = frozenset({
-    "scene_select", "scene_group", "scene_page", "library_page", "library_kind", "library_folder", "open_folder", "board_pen", "layer_open", "show", "paint", "voice_open", "mouth_pick", "expression_pick",
+    "project_recent", "project_track", "scene_select", "scene_group", "scene_page", "library_page", "library_kind", "library_folder", "open_folder", "board_pen", "layer_open", "show", "paint", "voice_open", "mouth_pick", "expression_pick",
 })
 
 _ROLES = ("character", "vehicle", "prop")
@@ -80,6 +81,8 @@ MEANING: Mapping[tuple[str, str], tuple[str, tuple[str, ...]]] = {
     ("scene_flag", "thing"): ("Or change just this one thing", ()),
     ("scene_flag", "flag"): ("What to change: hide it, whether it renders, or lock it", ("hide", "render", "lock")),
     ("scene_flag", "on"): ("True to hide, to render, or to lock", ()),
+    ("project_open", "directory"): ("The project's folder. It's made if it isn't there", ()),
+    ("project_move", "directory"): ("The new folder", ()),
     ("board_go", "index"): ("The panel, counted from 0", ()),
     ("use", "path"): ("The saved file; the library action lists them", ()),
     ("forget", "path"): ("The saved file to delete for good", ()),
@@ -154,7 +157,7 @@ def _button_action(tool: str, button: Button) -> Action:
 
 def buttons() -> dict[str, Button]:
     """Return every button of every panel, by name."""
-    return {cls.bt_button.name: cls.bt_button for part in (plan, build, rig, express, animate, talk, finish) for cls in part.OPERATORS}
+    return {cls.bt_button.name: cls.bt_button for part in (project, plan, build, rig, express, animate, talk, finish) for cls in part.OPERATORS}
 
 
 def actions() -> dict[str, Action]:
@@ -184,7 +187,7 @@ def told(args: Mapping[str, Json]) -> SimpleNamespace:
 
 # Settings of the panels that are really notes the panels keep for themselves.
 _NOTES = frozenset({
-    "tool", "findings", "concerns", "render_queue", "scene_group", "scene_page", "scene_sort", "scene_words", "library_words", "library_kind", "library_page", "shader_layer",
+    "tool", "project", "project_for", "findings", "concerns", "render_queue", "scene_group", "scene_page", "scene_sort", "scene_words", "library_words", "library_kind", "library_page", "shader_layer",
     "onion", "tone", "pen", "voice_file", "voice_face", "voice_start", "voice_strength", "mouth_shape", "mouth_name", *(f"mouth_{name}" for name in CONTROLS),
     "expression", "expression_name", "expression_use", "expression_amount", "expression_frames", *(f"expression_{name}" for name in EXPRESSION_CONTROLS),
 })

@@ -10,6 +10,7 @@ import numpy as np
 
 from ..core.document import Kind
 from ..core.library import Entry, search
+from ..shell.projects import Read
 from ..shell.rendering import Worker
 from ..shell.shelf import Known, scan
 
@@ -22,6 +23,10 @@ class Session:
         self.looks: dict[str, object] = {}
         self.known: Known = {}
         self.fresh = False
+        self.folder = Path()
+        # Projects that were read, and what was wrong with the last thing typed into one.
+        self.projects: Read = {}
+        self.complaint = ""
         self.workers: dict[int, Worker] = {}
         self.points = -1
         # Steps an assistant took with no window: True for a step, False for the state before one.
@@ -30,8 +35,8 @@ class Session:
 
     def entries(self, folder: Path, words: str = "", kind: Kind | None = None) -> tuple[Entry, ...]:
         """Return what's in the library. The folder is only read again after something changed."""
-        if not self.fresh:
-            self.known, self.fresh = scan(folder, self.known), True
+        if not self.fresh or folder != self.folder:
+            self.known, self.fresh, self.folder = scan(folder, self.known), True, folder
         return search((entry for _, entry in self.known.values()), words, kind)
 
     def picture(self, path: Path) -> int:
