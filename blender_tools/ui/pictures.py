@@ -29,6 +29,10 @@ class Session:
         self.complaint = ""
         self.workers: dict[int, Worker] = {}
         self.points = -1
+        # How often each picture was drawn anew, so the window knows when to load it again.
+        self.versions: dict[int, int] = {}
+        # What was said last, whether it was a problem, and when.
+        self.said: tuple[str, bool, float] = ("", False, 0.0)
         # Steps an assistant took with no window: True for a step, False for the state before one.
         self.marks: list[bool] = []
         self.undone: list[int] = []
@@ -46,6 +50,8 @@ class Session:
             if not path.exists():
                 return 0
             self.pictures.load(key, key, "IMAGE")
+            number = int(self.pictures[key].icon_id)
+            self.versions[number] = self.versions.get(number, 0) + 1
         return int(self.pictures[key].icon_id)
 
     def drawing(self, key: str, look: object, draw: Callable[[], np.ndarray]) -> int:
@@ -66,7 +72,21 @@ class Session:
             shown.icon_pixels_float.foreach_set(flat)
             shown.image_pixels_float.foreach_set(flat)
             self.looks[key] = look
+            number = int(shown.icon_id)
+            self.versions[number] = self.versions.get(number, 0) + 1
         return int(self.pictures[key].icon_id)
+
+    def pixels(self, number: int) -> np.ndarray | None:
+        """Return a picture's colors by the number Blender shows it by, top row first, or None when it isn't one of ours."""
+        shown = next((p for p in self.pictures.values() if p.icon_id == number), None)
+        if shown is None:
+            return None
+        wide, tall = shown.image_size
+        if not wide or not tall:
+            return None
+        flat = np.empty(wide * tall * 4, dtype=np.float32)
+        shown.image_pixels_float.foreach_get(flat)
+        return flat.reshape(tall, wide, 4)[::-1]
 
     def forget_picture(self, path: Path) -> None:
         """Load a picture again next time, because it changed."""

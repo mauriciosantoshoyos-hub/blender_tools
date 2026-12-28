@@ -242,7 +242,7 @@ def draw_storyboard(layout: UILayout, context: Context) -> None:
 def _pens(layout: UILayout, context: Context) -> None:
     settings = context.scene.bt
     row = layout.row(align=True)
-    row.scale_y = 1.4
+    row.scale_y = 1.3
     for key, (label, _) in TONES.items():
         button = row.operator("bt.board_pen", text=label, depress=settings.tone == key)
         button.tone, button.fill, button.erase = key, False, False

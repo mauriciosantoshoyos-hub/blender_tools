@@ -297,6 +297,7 @@ class BT_Preferences(AddonPreferences):
     bl_idname = PACKAGE
     library: StringProperty(name="Library folder", description="Leave empty for the usual place", subtype="DIR_PATH")
     renders: StringProperty(name="Render folder", description="For files that aren't in a project. Leave empty to render next to the file", subtype="DIR_PATH")
+    sidebar: BoolProperty(name="Show the tools in the sidebars too", description="The window has everything. This also puts it in the 3D view's sidebar, and in the curve, key and film editors", default=False)
     assistant: BoolProperty(
         name="Let an AI assistant use the tools", default=False, update=_assistant,
         description="Programs on this computer can then use every tool in this window. They can't run code, and nothing is open to other computers")
@@ -307,6 +308,7 @@ class BT_Preferences(AddonPreferences):
         layout.use_property_split = True
         layout.prop(self, "library")
         layout.prop(self, "renders")
+        layout.prop(self, "sidebar")
         layout.prop(self, "assistant")
 
 

@@ -145,7 +145,7 @@ complete build from blender.org.")
 (define-public blender-tools
   (package
     (name "blender-tools")
-    (version "1.4.0")
+    (version "1.5.0")
     (source (local-file (string-append repository "/blender_tools")
                         "blender-tools-source" #:recursive? #t))
     (build-system copy-build-system)

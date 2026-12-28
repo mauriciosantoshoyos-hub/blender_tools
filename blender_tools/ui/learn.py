@@ -1,4 +1,4 @@
-"""The tutorial, inside the panel: a page of chapters, and a card that stays with the reader in every tool."""
+"""The tutorial, inside the tools: a page of chapters, and a card that stays with the reader in every tool."""
 
 from __future__ import annotations
 
@@ -88,7 +88,7 @@ def _show(context: Context, op: Any) -> Result[str]:
 
 def _close(context: Context, op: Any) -> Result[str]:
     saved = learning.save_spot(home_folder(), replace(learning.read_spot(home_folder()), on=False))
-    return saved if isinstance(saved, Err) else Ok("Your place is kept. The question mark brings it back")
+    return saved if isinstance(saved, Err) else Ok("Your place is kept. Learn brings it back")
 
 
 def _resume(context: Context, op: Any) -> Result[str]:

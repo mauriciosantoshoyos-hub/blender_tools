@@ -12,4 +12,4 @@ Open `scenes/light_delivery.blend` in Blender 5.2 or newer with Blender Tools in
 | `textures` | The chest's material, baked for games |
 | `renders` | The finished film |
 
-To make it yourself, press the question mark in the title of the Blender Tools panel. All of this was built by playing that tutorial from start to end, with `python scripts/make_example.py`.
+To make it yourself, press **Learn** in the Blender Tools window. All of this was built by playing that tutorial from start to end, with `python scripts/make_example.py`.

@@ -7,9 +7,9 @@ from bpy.app.handlers import persistent
 
 from .agent import command, live
 from .shell import rendering, talking
-from .ui import animate, base, build, express, finish, learn, panels, pictures, plan, project, rig, settings, talk
+from .ui import animate, base, build, express, finish, learn, panels, pictures, plan, project, rig, settings, talk, window
 
-CLASSES = (*learn.OPERATORS, *project.OPERATORS, *plan.OPERATORS, *build.OPERATORS, *rig.OPERATORS, *animate.OPERATORS, *express.OPERATORS, *talk.OPERATORS, *finish.OPERATORS, *panels.OPERATORS, *panels.PANELS)
+CLASSES = (*learn.OPERATORS, *project.OPERATORS, *plan.OPERATORS, *build.OPERATORS, *rig.OPERATORS, *animate.OPERATORS, *express.OPERATORS, *talk.OPERATORS, *finish.OPERATORS, *panels.OPERATORS, *panels.PANELS, *window.CLASSES)
 
 
 # Blender's way of marking these has no types.
@@ -33,6 +33,7 @@ def register() -> None:
     settings.register()
     for cls in CLASSES:
         bpy.utils.register_class(cls)
+    window.connect()
     bpy.app.handlers.frame_change_pre.append(_time_moved)
     bpy.app.handlers.render_init.append(_render_starts)
     COMMANDS.append(bpy.utils.register_cli_command(command.NAME, command.main))
@@ -54,6 +55,7 @@ def unregister() -> None:
     bpy.app.handlers.frame_change_pre.remove(_time_moved)
     bpy.app.handlers.render_init.remove(_render_starts)
     live.switch(False, base.home_folder())
+    window.disconnect()
     while COMMANDS:
         bpy.utils.unregister_cli_command(COMMANDS.pop())
     for worker in pictures.session().workers.values():

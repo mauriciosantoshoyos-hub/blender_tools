@@ -21,7 +21,7 @@ from ..core.render import PRESETS, Job, QueuedJob, QueueState, Status, clock, fr
 from ..core.result import Err, Ok, Problem, Result
 from ..shell import caching, editing, finishing, rendering, shipping
 from ..shell.common import RIG_ROLES, find_rig, get_role, now
-from .base import big, gallery, note, operator, output_folder, preferences, project_here, redraw, save_row, section
+from .base import big, gallery, note, operator, output_folder, preferences, project_here, redraw, save_row, section, sidebar_wanted
 from .pictures import session
 
 # Caches
@@ -314,7 +314,7 @@ def _edit_open(context: Context, op: Any) -> Result[str]:
             area.type = "SEQUENCE_EDITOR"
             scene["bt_took_view"] = True
             area.spaces.active.view_type = "SEQUENCER_PREVIEW"
-            area.spaces.active.show_region_ui = True
+            area.spaces.active.show_region_ui = sidebar_wanted(context)
             # Its regions only get their size once it has been drawn. A slow computer needs a second try.
             for wait in (0.2, 1.0):
                 bpy.app.timers.register(partial(_frame_the_cut), first_interval=wait)
@@ -328,7 +328,7 @@ def _frame_the_cut() -> None:
             if area.type != "SEQUENCE_EDITOR":
                 continue
             for region in area.regions:
-                if region.type == "UI" and not region.is_property_readonly("active_panel_category"):
+                if region.type == "UI" and sidebar_wanted(bpy.context) and not region.is_property_readonly("active_panel_category"):
                     region.active_panel_category = "Tools"
                 if region.type == "WINDOW" and editing.pictures(window.scene):
                     with bpy.context.temp_override(window=window, area=area, region=region):

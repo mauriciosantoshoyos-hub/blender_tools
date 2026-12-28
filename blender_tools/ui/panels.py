@@ -10,7 +10,7 @@ from bpy.types import Context, Panel, UILayout
 from ..core.result import Ok, Result
 from ..core.toolbox import STAGES, TOOLS, tools_in
 from . import animate, build, finish, learn, plan, project, rig, talk
-from .base import operator
+from .base import operator, sidebar_wanted
 
 DRAWS = {**learn.DRAWS, **project.DRAWS, **plan.DRAWS, **build.DRAWS, **rig.DRAWS, **animate.DRAWS, **talk.DRAWS, **finish.DRAWS}
 
@@ -49,6 +49,11 @@ class BT_PT_tools(Panel):
     bl_label = "Blender Tools"
     bl_space_type, bl_region_type, bl_category = "VIEW_3D", "UI", "Tools"
 
+    @classmethod
+    def poll(cls, context: Context) -> bool:
+        """Only when it's wanted, since the window has everything."""
+        return sidebar_wanted(context)
+
     def draw_header_preset(self, context: Context) -> None:
         """Draw the way to the tutorial, out of the way in the title."""
         self.layout.operator("bt.tool", text="", icon="HELP", emboss=False).tool = "learn"
@@ -68,6 +73,11 @@ class _Here:
 
     bl_region_type, bl_category, bl_label = "UI", "Tools", "Blender Tools"
     tool = "animation"
+
+    @classmethod
+    def poll(cls, context: Context) -> bool:
+        """Only when it's wanted, since the window has everything."""
+        return sidebar_wanted(context)
 
     def draw(self, context: Context) -> None:
         """Draw this editor's tool."""

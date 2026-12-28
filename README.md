@@ -2,7 +2,7 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/mauriciosarr)
 
-Twenty-one production tools for Blender 5.2 and newer, in one sidebar panel.
+Twenty-one production tools for Blender 5.2 and newer, in one window of their own.
 
 | Plan | Build | Rig | Animate | Finish |
 | --- | --- | --- | --- | --- |
@@ -12,9 +12,31 @@ Twenty-one production tools for Blender 5.2 and newer, in one sidebar panel.
 | Library | | Constraints | Lights | Editor |
 | | | | Cameras | Export |
 
-![Six of the panels](docs/panels.png)
+![Blender Tools next to a scene](docs/window.jpg)
+
+## The window
+
+Press **Tools** at the top of Blender, next to the scene's name, or Ctrl+Shift+T.
+
+- **Home** has every tool, sorted by stage. Each stage has its own color.
+- **Search** with Ctrl+F or `/`. Type "walk", "copper" or "rain", and Enter takes you to it.
+- **Numbers**: drag them, or click and type. Sums and units work too, such as `2*3` or `20cm`. Tab goes to the next one.
+- **The bottom line** explains whatever the mouse is on, and says what just happened.
+- **Undo, redo and adjust** are at the top right. Adjust changes the settings of the last thing you did.
+- **A A** makes the letters smaller or bigger, and the bulb switches between dark and light. Both are remembered.
+
+![Shaders, Voice, Cameras, Effects, Character, and the light look](docs/pages.png)
 
 *Blender 5.3.1.*
+
+**It can also be part of Blender's screen.** Every area has a menu in its corner that says which editor it is; choose **Blender Tools** there. To have the tools in the 3D view's sidebar as well, tick "Show the tools in the sidebars too" in Preferences > Add-ons > Blender Tools.
+
+**On i3**, new windows share the screen. To let this one float over Blender instead:
+
+1. Open i3's settings in a terminal: `nano ~/.config/i3/config` (or `~/.i3/config`, if that's where yours are).
+2. Add this line at the end: `for_window [title="^Blender Tools$"] floating enable`
+3. Save with Ctrl+O and Enter, and close with Ctrl+X.
+4. Press Mod+Shift+R to restart i3 in place. Your windows stay open.
 
 ## Learn it by making a film
 
@@ -22,7 +44,7 @@ Twenty-one production tools for Blender 5.2 and newer, in one sidebar panel.
 
 *The Light Delivery, made with these tools and nothing else. [Watch it](examples/the_light_delivery/renders/the_light_delivery.mp4), or open the [project](examples/the_light_delivery).*
 
-The tutorial is inside the tool. Press the question mark in the panel's title, then **Start**. In twelve chapters you make this film yourself, and use every tool on the way.
+The tutorial is inside the tool. Press **Learn** in the window, then **Start**. In twelve chapters you make this film yourself, and use every tool on the way.
 
 ![The chapters, and a step of the tutorial](docs/learn.png)
 
@@ -33,7 +55,7 @@ The tutorial is inside the tool. Press the question mark in the panel's title, t
 
 ## Projects
 
-![The Project panel, empty and in use](docs/project.png)
+![A project](docs/project.png)
 
 A project keeps a production together. In Plan > Project, press **Choose a folder**: it opens the project that's there, or starts one.
 
@@ -63,9 +85,9 @@ It also works on any mesh with shape keys for talking, such as game avatars and 
 
 ## Install
 
-1. Run `python scripts/build.py`. It writes `dist/blender_tools-1.4.0.zip`.
+1. Run `python scripts/build.py`. It writes `dist/blender_tools-1.5.0.zip`.
 2. In Blender, open Edit > Preferences > Get Extensions, choose Install from Disk in the top right menu, and pick the zip.
-3. In the 3D view, press N and open the **Tools** tab.
+3. Press **Tools** at the top of Blender.
 
 ## Install on Guix
 
@@ -76,7 +98,7 @@ git clone https://github.com/mauriciosantoshoyos-hub/blender_tools
 guix install -L blender_tools/guix blender5.3 blender-tools
 ```
 
-Then start it with `blender`. The first time, open Edit > Preferences > Add-ons and tick Blender Tools.
+Then start it with `blender`. The first time, open Edit > Preferences > Add-ons and tick Blender Tools. Then press **Tools** at the top.
 
 To update, run this from the folder that holds `blender_tools`:
 
@@ -94,7 +116,7 @@ Or let `./blender_tools/start.scm` do all of it: it pulls, installs or updates, 
 
 ## Let an AI assistant drive
 
-Every tool can be used without the panels, so you can say "Using blender_tools, make a car drive past a crate at sunset" and it happens. Each request is a list of steps:
+Every tool can be used without the window, so you can say "Using blender_tools, make a car drive past a crate at sunset" and it happens. Each request is a list of steps:
 
 ```json
 [{"do": "starter", "starter": "crate"}, {"do": "shader", "shader": "oak"}, {"do": "picture"}]
@@ -114,13 +136,13 @@ pip install bpy==5.3.1 pytest hypothesis mypy ruff
 ruff check . && mypy && python -m pytest tests
 ```
 
-The gallery pictures come from the presets themselves: `python scripts/make_thumbnails.py`. The example project comes from the tutorial's own steps: `python scripts/make_example.py`.
+The gallery pictures come from the presets themselves: `python scripts/make_thumbnails.py`. The window's icons come from Blender's source code: `python scripts/make_window_art.py`. The example project comes from the tutorial's own steps: `python scripts/make_example.py`.
 
 ## How it's built
 
 - `blender_tools/core` is all the thinking: plain functions on plain data, with no Blender in it.
 - `blender_tools/shell` is the thin layer that reads from and writes to Blender.
-- `blender_tools/ui` is the panels and buttons.
+- `blender_tools/ui` is the buttons, the pages they're on, and the window. A tool draws its page once, and both the window and the sidebar show it.
 - `blender_tools/agent` lets an assistant press every button. It's made from the same list, so nothing is missing from it.
 
-Licensed under the GPL, version 3 or later. The speech model in `blender_tools/data` comes from CMU Sphinx and has its own [license](blender_tools/data/NOTICE.txt).
+Licensed under the GPL, version 3 or later. The speech model in `blender_tools/data` comes from CMU Sphinx and has its own license, and the window's icons are Blender's; see the [notices](blender_tools/data/NOTICE.txt).

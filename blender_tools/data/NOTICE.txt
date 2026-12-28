@@ -1,3 +1,8 @@
+icons.npz holds icons from Blender itself (https://www.blender.org), drawn
+small. They're under the GNU General Public License, version 2 or later, like
+the rest of Blender. still.npz is a frame of The Light Delivery, the film in
+the tutorial, and has the same license as these tools.
+
 keeper.wav is the keeper's line in the tutorial's film. It was spoken by the
 SVOX Pico voice (en-GB), which has the Apache License 2.0.
 

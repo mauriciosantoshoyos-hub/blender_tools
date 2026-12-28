@@ -8,12 +8,13 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, slots=True)
 class Tool:
-    """One tool: its name, the stage it belongs to, its icon and what it's for."""
+    """One tool: its name, the stage it belongs to, its icon and what it's for. `short` is for where there's less room."""
 
     label: str
     stage: str
     icon: str
     tip: str
+    short: str = ""
 
 
 STAGES: Mapping[str, str] = {"plan": "Plan", "build": "Build", "rig": "Rig", "animate": "Animate", "finish": "Finish"}
@@ -31,7 +32,7 @@ TOOLS: Mapping[str, Tool] = {
     "prop": Tool("Prop", "rig", "PACKAGE", "Rig doors, drawers, ropes and more"),
     "constraints": Tool("Constraints", "rig", "CONSTRAINT", "Tie anything to anything"),
     "animation": Tool("Animation", "animate", "ACTION", "Clean curves, set tangents and add motion"),
-    "voice": Tool("Voice to Mouth Shapes", "animate", "OUTLINER_OB_SPEAKER", "Make a face say what's in a recording"),
+    "voice": Tool("Voice to Mouth Shapes", "animate", "OUTLINER_OB_SPEAKER", "Make a face say what's in a recording", "Voice"),
     "effects": Tool("Effects", "animate", "PARTICLES", "Fire, water, rain, shattering and cloth"),
     "lights": Tool("Lights", "animate", "LIGHT", "Light a subject in one click"),
     "cameras": Tool("Cameras", "animate", "CAMERA_DATA", "Frame a shot and move the camera"),
@@ -42,6 +43,14 @@ TOOLS: Mapping[str, Tool] = {
     "export": Tool("Export", "finish", "EXPORT", "Send models to game engines and printers"),
     # This one belongs to no stage, so the panel offers it on its own.
     "learn": Tool("Learn", "learn", "HELP", "Make a short film with every tool, one small step at a time"),
+}
+
+
+# What each stage is for, and the icon that stands for it.
+ABOUT: Mapping[str, tuple[str, str]] = {
+    "plan": ("GREASEPENCIL", "Set up the project and sketch the story"), "build": ("MESH_ICOSPHERE", "Make things and give them color"),
+    "rig": ("ARMATURE_DATA", "Give things joints and controls"), "animate": ("KEY_HLT", "Make it move, light it and film it"),
+    "finish": ("RENDER_ANIMATION", "Render, cut and deliver"),
 }
 
 

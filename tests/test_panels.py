@@ -6,8 +6,12 @@ import bpy
 import pytest
 from fake_layout import OPEN_ALL, Layout
 
+from blender_tools.core.canvas import Surface, hit_of
 from blender_tools.core.toolbox import TOOLS
+from blender_tools.ui.pages import compose
 from blender_tools.ui.panels import DRAWS, _header
+from blender_tools.ui.sheet import tip_of
+from blender_tools.ui.stand import stand
 
 
 def draw_all(context: bpy.types.Context) -> None:
@@ -20,6 +24,30 @@ def draw_all(context: bpy.types.Context) -> None:
             assert _header(layout, context) == name
             DRAWS[name](layout, context)
             assert layout.items
+    for size in ((480.0, 600.0), (1500.0, 900.0)):
+        window_all(context, *size)
+
+
+def window_all(context: bpy.types.Context, w: float, h: float) -> None:
+    """Lay the window out for every tool, and check that everything has its own place and does something real."""
+    for name in TOOLS:
+        context.scene.bt.tool = name
+        state = stand()
+        state.home, state.failed = False, ""
+        state.folds.clear()
+        page = next(la for la in compose(context, w, h) if la.name == "page")
+        assert not state.failed
+        assert page.spots
+        pressed = [s for s in page.spots if hit_of(s.item) >= 0 and not isinstance(s.item, Surface)]
+        for spot in page.spots:
+            assert page.x <= spot.x and spot.x + spot.w <= page.x + page.w + 0.5, f"{name}: {spot} sticks out"
+        for spot in pressed:
+            deed = page.deeds[hit_of(spot.item)]
+            assert isinstance(tip_of(deed), str)
+        for k, one in enumerate(pressed):
+            for two in pressed[k + 1:]:
+                apart = one.x + one.w <= two.x + 0.5 or two.x + two.w <= one.x + 0.5 or one.y + one.h <= two.y + 0.5 or two.y + two.h <= one.y + 0.5
+                assert apart, f"{name}: {one} is on top of {two}"
 
 
 def press(button: str, /, **settings: object) -> None:

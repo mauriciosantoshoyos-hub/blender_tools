@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import sys
+import time
 import traceback
 from collections.abc import Callable, Iterable, Mapping
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from textwrap import wrap
@@ -22,6 +24,7 @@ from ..core.result import Err, Ok, Problem, Result
 from ..shell import projects
 from ..shell.documents import Options
 from .pictures import icon_for, session
+from .sheet import Sheet
 
 type Action = Callable[[Context, Any], Result[str]]
 
@@ -36,6 +39,8 @@ class Button:
     run: Action
     props: Mapping[str, Any]
     undo: bool
+    # Whether it first opens something: its settings, a question or a file picker.
+    opens: bool = False
 
 
 PRESETS = Path(__file__).resolve().parents[1] / "thumbnails"
@@ -73,17 +78,23 @@ def operator(
 
     def execute(self: Any, context: Context) -> set[str]:
         try:
-            result = run(context, self)
+            with working_view(context):
+                result = run(context, self)
         except Exception:
             # A bug, not an expected failure. The step is still kept, so undo brings everything back.
             traceback.print_exc()
-            self.report({"ERROR"}, f"{label} hit a problem. Press Undo to go back; details are in the console")
+            said = f"{label} hit a problem. Press Undo to go back; details are in the console"
+            self.report({"ERROR"}, said)
+            session().said = (said, True, time.monotonic())
             return {"FINISHED"}
         if isinstance(result, Err):
             self.report({"WARNING"}, result.message)
+            session().said = (result.message, True, time.monotonic())
+            redraw(context)
             return {"CANCELLED"}
         if result.value:
             self.report({"INFO"}, result.value)
+            session().said = (result.value, False, time.monotonic())
         redraw(context)
         return {"FINISHED"}
 
@@ -107,8 +118,12 @@ def operator(
         # The corner of the view only gets a box for settings when there are some to change.
         "bl_options": {"UNDO", *(("REGISTER",) if _shown(fields) else ())} if undo else {"INTERNAL"},
         "__annotations__": fields, "execute": execute, "invoke": invoke, "__module__": __name__,
-        "bt_button": Button(name, label, tip, run, fields, undo),
+        "bt_button": Button(name, label, tip, run, fields, undo, bool(ask or pick or confirm)),
     }
+    words = next((key for key, prop in fields.items() if ask and prop.function is StringProperty and "HIDDEN" not in prop.keywords.get("options", ())), "")  # type: ignore[attr-defined]  # Blender has no types for its properties
+    if words:
+        # The box is ready to type in when the small window opens.
+        body["bl_property"] = words
     if ready:
         body["poll"] = classmethod(lambda cls, context: ready(context))
     return type(f"BT_OT_{name}", (Operator,), body)
@@ -121,6 +136,37 @@ def _forgetful(prop: Any) -> object:
 
 def _shown(fields: Mapping[str, Any]) -> bool:
     return any("HIDDEN" not in prop.keywords.get("options", ()) for prop in fields.values())
+
+
+def sidebar_wanted(context: Context) -> bool:
+    """Whether the tools should be in the sidebars as well. Without preferences they are, so they can't be lost."""
+    chosen = preferences(context)
+    return bool(chosen.sidebar) if chosen else True
+
+
+# The editor that our own window is, by the name Blender knows it by.
+EDITOR = "BlenderToolsTree"
+
+
+def is_ours(area: Any) -> bool:
+    """Whether an area of the screen is our own window."""
+    return bool(area) and area.type == "NODE_EDITOR" and area.ui_type == EDITOR
+
+
+def main_view(context: Context) -> dict[str, Any]:
+    """Return where the scene is being worked on: the main window, and its biggest 3D view or whatever is there instead."""
+    windows = [w for w in context.window_manager.windows if not w.screen.is_temporary] or list(context.window_manager.windows)
+    chosen = context.window if context.window in windows else context.window.parent if context.window and context.window.parent in windows else windows[0]
+    ranks = {"VIEW_3D": 2, "SEQUENCE_EDITOR": 1}
+    area = max((a for a in chosen.screen.areas if not is_ours(a)), key=lambda a: (ranks.get(a.type, 0), a.width * a.height), default=None)
+    if area is None:
+        return {"window": chosen}
+    return {"window": chosen, "area": area, "region": next((r for r in area.regions if r.type == "WINDOW"), None)}
+
+
+def working_view(context: Context) -> AbstractContextManager[Any]:
+    """Return a way to act as if a button had been pressed in the 3D view, when it was pressed in our own window."""
+    return context.temp_override(**main_view(context)) if is_ours(context.area) else nullcontext()
 
 
 def redraw(context: Context) -> None:
@@ -271,6 +317,9 @@ def shelf_strip(layout: UILayout, context: Context, kind: Kind, empty: str, rig:
 
 def note(layout: UILayout, text: str, icon: str = "INFO") -> None:
     """Draw a quiet hint, on more than one line when the sidebar is narrow."""
+    if isinstance(layout, Sheet):
+        layout.words(text, icon)
+        return
     column = layout.column(align=True)
     column.active = False
     for index, line in enumerate(wrap(text, _letters())):
@@ -281,6 +330,9 @@ def note(layout: UILayout, text: str, icon: str = "INFO") -> None:
 
 def paragraph(layout: UILayout, text: str) -> None:
     """Draw some lines to read, as wide as the sidebar allows."""
+    if isinstance(layout, Sheet):
+        layout.words(text, quiet=False)
+        return
     column = layout.column(align=True)
     column.scale_y = 0.8
     # There's no icon beside these, so a few more letters fit.
